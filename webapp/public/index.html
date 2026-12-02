@@ -162,7 +162,7 @@
 
     <div class="page" id="page-weapon-xp">
       <div class="card weapon-xp-page-card">
-        <div class="page-head feature-page-head"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11h10l3-3h5v4h-4l-2 3h-4l-1 5H7l1-5H3z"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Weapon progression</span><h2>Weapon XP</h2><p>Weapons level from 1 to 50, and handling improves with each level (multiplier values are read from the game files; their meaning is inferred). Level 50 needs 100,000 XP. Set an individual weapon to any level, or raise the currently filtered selection to Level 50 (weapons already above 100,000 XP are left alone).</p></div></div>
+        <div class="page-head feature-page-head"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11h10l3-3h5v4h-4l-2 3h-4l-1 5H7l1-5H3z"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Weapon progression</span><h2>Weapon XP</h2><p>Set the level or exact XP for weapons with XP recorded in your save. Level 50 needs 100,000 XP. Raise the filtered selection to that level in one batch. The handling multiplier is inferred from game data.</p></div></div>
         <div class="filter-bar filter-bar--sticky weapon-xp-controls" role="search" aria-label="Filter weapon experience">
           <label class="filter-search">Search weapons<input type="search" id="weaponXpSearch" placeholder="Weapon name or ID…" autocomplete="off"></label>
           <label>Category
@@ -251,7 +251,7 @@
 
     <div class="page" id="page-vendors">
       <div class="card vendor-page-card">
-        <div class="page-head feature-page-head feature-page-head--amber"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 20V8l8-5 8 5v12M8 20v-7h8v7M9 9h.01M15 9h.01"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Innards marketplace</span><h2>Vendors</h2><p>Review faction relationships, control vendor access, and inspect the save’s recent stock activity.</p></div></div>
+        <div class="page-head feature-page-head feature-page-head--amber"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 20V8l8-5 8 5v12M8 20v-7h8v7M9 9h.01M15 9h.01"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Innards marketplace</span><h2>Vendors</h2><p>Review faction relationships, control vendor access, and review sales and restock history.</p></div></div>
         <div id="vendorsOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>
         <div id="vendorsList">Loading…</div>
       </div>
@@ -266,7 +266,7 @@
 
     <div class="page" id="page-repair">
       <div class="card">
-        <div class="page-head feature-page-head feature-page-head--red"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M14 6a4 4 0 0 0-5 5L3 17l4 4 6-6a4 4 0 0 0 5-5l-3 3-4-4z"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Weapon recovery</span><h2>Repair Bench</h2><p>Track one destroyed weapon at a time, check matching faction IFF chips, and collect completed repairs to free the bench.</p></div></div>
+        <div class="page-head feature-page-head feature-page-head--red"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M14 6a4 4 0 0 0-5 5L3 17l4 4 6-6a4 4 0 0 0 5-5l-3 3-4-4z"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Weapon recovery</span><h2>Repair Bench</h2><p>Check repair materials or skip a running timer. Collect finished repairs in-game to free the bench.</p></div></div>
         <div id="repairOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>
         <div id="repairStatus">Loading…</div>
       </div>
@@ -416,31 +416,31 @@
         <div id="settingsStatus" class="settings-status"></div>
 
         <h3>Save location</h3>
-        <p class="char-hint">The folder with your live <code>.dat</code> save files. Defaults to <code id="settingsDefaultDir"></code> — set a custom path only if your saves live elsewhere.</p>
+        <p class="char-hint">Leave blank to use <code id="settingsDefaultDir"></code>. To use a different save, copy the full folder path from File Explorer’s address bar and paste it here.</p>
         <div class="settings-row">
           <label>Save directory
-            <input type="text" id="settingsSaveDir" placeholder="C:\Path\To\SaveGames">
+            <input type="text" id="settingsSaveDir" placeholder="C:\Path\To\SaveGames" spellcheck="false" autocomplete="off">
           </label>
-          <button id="pickSaveDirButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 6h6l2 3h10v10H3z"/></svg></span>Browse…</button>
           <button class="btn-ghost" id="clearSaveDirButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.6M4 13a8 8 0 0 0 13.7 4.7L20 15.4M4 4v5h5M15 20h5v-5"/></svg></span>Use default</button>
         </div>
 
         <h3 class="settings-section-heading">Database key</h3>
         <p class="char-hint" id="settingsKeySourceHint">Only needed if your save uses a different key (e.g. another build or region). Verified against your save, then stored encrypted.</p>
         <div class="settings-row">
-          <label>Database key
+          <div class="settings-key-field">
+            <label for="settingsDbKey">Database key</label>
             <span class="settings-key-input-wrap">
               <input type="password" id="settingsDbKey" placeholder="32-character key" maxlength="32" autocomplete="off" spellcheck="false">
               <button class="btn-ghost" id="toggleDbKeyVisibilityButton" type="button" aria-pressed="false"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>Show</button>
             </span>
-          </label>
+          </div>
           <button class="btn-ghost" id="clearDbKeyButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.6M4 13a8 8 0 0 0 13.7 4.7L20 15.4M4 4v5h5M15 20h5v-5"/></svg></span>Use default key</button>
         </div>
         <p class="char-hint" id="settingsDbKeyHint"></p>
 
         <div class="settings-actions">
           <button class="btn-primary" id="saveSettingsButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h11l3 3v13H5zM8 4v6h8V4M8 14h8v6H8z"/></svg></span>Save settings</button>
-          <span id="settingsMsg" class="settings-msg"></span>
+          <span id="settingsMsg" class="settings-msg" role="status"></span>
         </div>
       </div>
     </div>

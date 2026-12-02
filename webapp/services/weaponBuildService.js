@@ -152,9 +152,13 @@ function getWeapon(id) {
 }
 async function listBuilds(key) {
   const [inventory,xp] = await Promise.all([require('./gvasService').listInventoryItems(key), require('./saveService').listWeaponXp(key)]);
-  const owned=new Map(inventory.map(i=>[i.name,i.quantity])); const xpRow=xp instanceof Array?xp:[];
+  const owned = new Map(inventory.map(item => [item.name, item.quantity]));
+  const xpByScope = new Map(xp.map(row => [row.weapon, row.xp]));
   return { source:data.source, audit:audit.counts, categories:[...new Set(data.weapons.map(w=>w.category))].sort(), weapons:data.weapons.map(weapon=>{
-    const build=selectBuild(weapon); const currentXp=xpRow.find(row=>String(row.weapon||row.scope||'').endsWith(weapon.id))?.xp||0;
+    const build = selectBuild(weapon);
+    // Older saves can have the plain AK scope. The current game uses AKFamily.
+    const akFamilyXp = weapon.id === 'RFL01' ? xpByScope.get('Scope.Weapon.RFL01.AKFamily') : undefined;
+    const currentXp = akFamilyXp ?? xpByScope.get(`Scope.Weapon.${weapon.id}`) ?? 0;
     const parts=build.parts.map(part=>({...part,owned:owned.get(part.itemId)||0,missing:(owned.get(part.itemId)||0)<1,requirementMet:currentXp>=part.requiredXp}));
     return {...weapon,parts:undefined,weaponOwned:(owned.get(weapon.id)||0)>0,build:{...build,parts,owned:parts.filter(p=>!p.missing).length,missing:parts.filter(p=>p.missing).length},currentXp};
   })};

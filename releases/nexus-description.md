@@ -17,8 +17,8 @@ Windows SmartScreen may warn you about an unrecognised publisher, because this i
 ## What you can change
 
 **Your scavenger**
-- Set prestige level (0–50) and XP, for any character in your roster.
-- Open the full skill tree and grant nodes individually, or apply the exact skill set a maxed character is supposed to have.
+- Set prestige level (0–50) and prestige XP for any character in your roster.
+- Review the November 2026 skill trees, grant skill points, buy or refund skills, and equip Gunhead heads.
 
 **Your stash**
 - Search and filter every item you own, then set any quantity you like.
@@ -26,13 +26,14 @@ Windows SmartScreen may warn you about an unrecognised publisher, because this i
 - Top up Water and Credits.
 
 **Your guns**
-- See how far each weapon is from max level, then set weapon XP by hand or match a maxed reference in one click.
+- See progress for each weapon with XP recorded in your save. Set a level or exact XP, or raise the filtered weapons to Level 50.
 - Get a best-in-slot parts recommendation for any weapon, built from wiki stat data — and add every missing part for the guns you actually own with one button.
 
 **Your hub and standing**
-- Unlock, lock, or remove Innards upgrades. Prerequisites are enforced so you can't build an impossible hub; material costs are shown for planning but aren't charged.
+- Grant Innards upgrades for free or add materials to build them in-game. Review prerequisite chains, quest requirements, and build costs.
 - Raise faction scores to open up vendor stock, or flip trader-unlock flags directly.
-- Clear Repair Bench jobs, and mark quests ready to turn in (you still finish the hand-off in-game).
+- Plan Workshop and Munitions recipes, check repair materials, and skip an active Repair Bench timer. Collect finished repairs in-game.
+- Mark quests ready to turn in, then finish the hand-off in-game.
 
 **Your numbers**
 - A read-only Stats page: lifetime kills, extractions, damage by faction, per-map activity, and territory control, drawn straight from your save.

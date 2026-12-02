@@ -183,7 +183,7 @@ test('copy: "BIS" / "Best in slot" gaming slang never appears in rendered module
 test('copy: "Trader" does not appear in user-facing vendor headings (internal Trader.* keys/classes excluded)', () => {
   assert.doesNotMatch(featureJs, />Trader Unlock</);
   assert.match(featureJs, />Vendor unlock</);
-  assert.match(featureJs, />Vendor stock</);
+  assert.match(featureJs, />Sales and restock history</);
 });
 
 test('copy: confirmAction accept labels are sentence case, not Title Case', () => {

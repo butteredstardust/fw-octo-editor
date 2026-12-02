@@ -10,7 +10,7 @@ const { api, esc, appIcon, actionIcon, filterAndRank, filterSummaryHtml, technic
 // guess per product name) is the reliable signal available at render time.
 const STATION_ICON = { workshop: 'workshop', munitions: 'ammo' };
 
-let _settingsCloudDirInput = null;
+let resetDbKey = false;
 
 async function loadSettings() {
   const statusEl = document.getElementById('settingsStatus');
@@ -34,8 +34,11 @@ async function loadSettings() {
     // Write-only field: never populate it with the current key, even though
     // we can't know it (the server never returns key material either way).
     dbKeyEl.value = '';
+    resetDbKey = false;
+    if (dbKeyEl.type === 'text') toggleDbKeyVisibility();
+    document.getElementById('clearDbKeyButton').disabled = !s.hasCustomKey;
     dbKeyHintEl.textContent = s.hasCustomKey
-      ? 'Using your custom key. Leave the field blank and click "Use default key" to switch back to the bundled key.'
+      ? 'Your custom key is active. To switch back, choose Use default key and then Save settings.'
       : 'Using the bundled application key. Enter a key above only if your save needs a different one.';
     const active = s.activeSaveDir || s.defaultSaveDir || 'not set — using the default location';
     setRenderedHtml(statusEl,
@@ -55,44 +58,12 @@ function toggleDbKeyVisibility() {
   btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
 }
 
-async function clearDbKey() {
-  const msg = document.getElementById('settingsMsg');
-  msg.className = 'settings-msg';
-  msg.textContent = 'Switching to the default key…';
-  try {
-    await api('/settings', { method: 'POST', body: JSON.stringify({ dbKey: null }) });
-    msg.className = 'settings-msg ok';
-    msg.textContent = 'Now using the bundled application key.';
-    await loadSettings();
-  } catch (e) {
-    msg.className = 'settings-msg err';
-    msg.innerHTML = errorDetailHtml(e, 'Could not switch to the default key.');
-    showToast(`Could not switch key: ${userMessage(e, 'see the error for details')}`, 'error');
-  }
-}
-
-// Native directory picker (webkitdirectory) → fills the save-dir field.
-function pickSaveDir() {
-  if (!_settingsCloudDirInput) {
-    _settingsCloudDirInput = document.createElement('input');
-    _settingsCloudDirInput.type = 'file';
-    _settingsCloudDirInput.webkitdirectory = true;
-    _settingsCloudDirInput.style.display = 'none';
-    _settingsCloudDirInput.addEventListener('change', () => {
-      if (_settingsCloudDirInput.files && _settingsCloudDirInput.files.length) {
-        // The input gives file paths; derive the containing directory.
-        const p = _settingsCloudDirInput.files[0].webkitRelativePath || _settingsCloudDirInput.files[0].name;
-        const dir = p.split('/')[0];
-        const base = _settingsCloudDirInput.files[0].path
-          ? _settingsCloudDirInput.files[0].path.replace(/[\\/][^\\/]+$/, '')
-          : dir;
-        document.getElementById('settingsSaveDir').value = base;
-      }
-    });
-    document.body.appendChild(_settingsCloudDirInput);
-  }
-  _settingsCloudDirInput.value = '';
-  _settingsCloudDirInput.click();
+function clearDbKey() {
+  const input = document.getElementById('settingsDbKey');
+  input.value = '';
+  if (input.type === 'text') toggleDbKeyVisibility();
+  resetDbKey = true;
+  document.getElementById('settingsDbKeyHint').textContent = 'Save settings with this field blank to switch to the bundled key.';
 }
 
 function clearSaveDir() {
@@ -111,10 +82,8 @@ async function saveSettings() {
   }
   msg.textContent = 'Saving…';
   const body = { saveDir: saveDir || null };
-  // Only include dbKey when the user actually typed one -- an empty field
-  // means "leave the current key/override alone", not "clear it" (that's
-  // what the separate "Use default key" button/clearDbKey() is for).
   if (dbKey) body.dbKey = dbKey;
+  else if (resetDbKey) body.dbKey = null;
   try {
     const s = await api('/settings', {
       method: 'POST',
@@ -361,5 +330,5 @@ async function loadCrafting() {
   renderCraftingGrid();
 }
 
-expose({ loadSettings, pickSaveDir, clearSaveDir, saveSettings, toggleDbKeyVisibility, clearDbKey, loadCrafting, setCraftingKind, renderCraftingGrid, clearCraftingFilters, updateCraftQty, craftingAddMissing, craftingAddAll, addCanonicalComponents });
+expose({ loadSettings, clearSaveDir, saveSettings, toggleDbKeyVisibility, clearDbKey, loadCrafting, setCraftingKind, renderCraftingGrid, clearCraftingFilters, updateCraftQty, craftingAddMissing, craftingAddAll, addCanonicalComponents });
 

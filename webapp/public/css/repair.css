@@ -57,11 +57,13 @@
     .settings-msg.ok { color: var(--green); }
     .settings-msg.err { color: var(--red); }
     .settings-status { font-size: 0.82rem; margin-bottom: 1rem; padding: 0.5rem 0.7rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--gunmetal); }
+    .settings-status, #settingsDefaultDir { overflow-wrap: anywhere; }
     .settings-status code { color: var(--teal-soft); }
     .settings-status .active-dir { color: var(--amber-soft); }
     #page-settings h3 { color: var(--amber); margin: 0 0 0.4rem; font-size: 1rem; }
     #page-settings h3.settings-section-heading { margin-top: 1.25rem; }
     .settings-key-input-wrap { display: flex; gap: 0.4rem; align-items: center; }
+    .settings-key-field { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 0.3rem; }
     .settings-key-input-wrap input { flex: 1; min-width: 0; }
     .repair-bench-banner { margin:.7rem 0 0; padding:.55rem .8rem; border:1px solid var(--teal); border-left-width:3px; border-radius:6px; background:var(--teal-bg); color:var(--text); font-size:.8rem; line-height:1.4; }
     .repair-bench-banner.finished { border-color:var(--amber-warn); background:var(--warn-bg); }

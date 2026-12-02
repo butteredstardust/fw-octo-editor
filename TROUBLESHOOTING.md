@@ -123,8 +123,8 @@ decryption fails:
 - If your save needs a different key (different game build/region), use
   **Settings → Database Key** in the app to enter your own — it's verified
   against your live save before being accepted and stored encrypted at rest,
-  never as plain text. Use "Use default key" there to switch back to the
-  bundled key.
+  never as plain text. To switch back to the bundled key, choose "Use default
+  key" and then "Save settings".
 
 ## Integrity / foreign-key failures
 

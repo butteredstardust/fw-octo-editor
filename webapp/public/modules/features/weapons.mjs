@@ -221,22 +221,29 @@ function selectWeaponBuild(id) {
   select.value = id;
   sessionStorage.setItem('weaponBuildId', id);
   renderWeaponBuild();
-  renderWeaponBuildRanking(filteredBuildWeapons());
+  for (const row of document.querySelectorAll('#weaponBuildRanking .wbr-row')) {
+    const selected = row.dataset.id === id;
+    row.classList.toggle('active', selected);
+    row.setAttribute('aria-pressed', String(selected));
+  }
 }
 
-// Ranked-by-score list of every weapon matching the current filters, so
-// builds can be compared at a glance instead of stepping through the
-// dropdown one weapon at a time. Uses build data already returned by
-// /weapon-builds -- no extra requests.
+// Scores are calculated against peers in the same weapon category.
 function renderWeaponBuildRanking(rows) {
   const el = document.getElementById('weaponBuildRanking');
   if (!el) return;
   if (!rows.length) { el.innerHTML = ''; return; }
+  const category = rows[0].category;
+  if (rows.some(weapon => weapon.category !== category)) {
+    el.innerHTML = '<p class="wbr-title">Select a category to compare its builds by score.</p>';
+    return;
+  }
+  if (rows.length === 1) { el.innerHTML = ''; return; }
   const selectedId = document.getElementById('weaponBuildSelect').value;
   const ranked = rows.slice().sort((a, b) => b.build.score - a.build.score);
-  el.innerHTML = `<div class="wbr-title">Ranked by balanced score <span class="wbr-count">${ranked.length} match${ranked.length === 1 ? '' : 'es'}</span></div>
+  el.innerHTML = `<div class="wbr-title">${esc(category)} ranked by balanced score <span class="wbr-count">${ranked.length} matches</span></div>
     <div class="wbr-list">${ranked.map((w, i) => `
-      <button type="button" class="wbr-row${w.id === selectedId ? ' active' : ''}" data-action="select-weapon-build" data-id="${esc(w.id)}">
+      <button type="button" class="wbr-row${w.id === selectedId ? ' active' : ''}" aria-pressed="${w.id === selectedId}" data-action="select-weapon-build" data-id="${esc(w.id)}">
         <span class="wbr-rank">#${i + 1}</span>
         <span class="wbr-name">${esc(w.name)}<span class="wbr-cat">${esc(w.category)}</span></span>
         <span class="wbr-score">${esc(w.build.score)}</span>
@@ -304,7 +311,7 @@ async function addMissingForOwnedWeapons(){
     setOperationFeedback('weaponBuildsOperationStatus',userMessage(error,'Missing parts for owned weapons could not be added.'),error.payload,'error',error);
     showToast(userMessage(error,'Missing parts for owned weapons could not be added.'),'error');
   }finally{
-    button.disabled=false;
+    updateOwnedWeaponBuildAction();
   }
 }
 
@@ -322,8 +329,10 @@ async function loadWeaponXp() {
     // Populate category filter.
     const cats = [...new Set(xp.map(w => weaponLabel(w.weapon).cat))].sort();
     const sel = document.getElementById('weaponFilter');
+    const selectedCategory = sel.value;
     sel.innerHTML = '<option value="">All categories</option>' +
       cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (cats.includes(selectedCategory)) sel.value = selectedCategory;
 
     renderWeaponXp();
   } catch (err) {
@@ -348,7 +357,7 @@ function renderWeaponXp() {
   document.getElementById('weaponXpFilterSummary').innerHTML = filterSummaryHtml(rows.length, parts);
 
   if (!rows.length) {
-    setRenderedHtml(el, noMatchesHtml('No weapons found'));
+    setRenderedHtml(el, noMatchesHtml(_weaponXp.length ? 'No weapons match these filters' : 'No weapon XP recorded in this save yet'));
     return;
   }
 
@@ -405,7 +414,7 @@ function renderWeaponXp() {
         footerHtml: `${levelControl}<div class="weapon-exact"><span class="weapon-exact-label" id="xp-label-${encodeURIComponent(w.weapon)}">Exact XP</span><div class="weapon-actions value-editor-pair">
           <input type="number" class="value-editor" id="xp-${encodeURIComponent(w.weapon)}" value="${currentXp}" min="0" step="1" aria-label="XP for ${esc(w.meta.name)}" aria-describedby="xp-label-${encodeURIComponent(w.weapon)}">
           <button type="button" class="mini" data-value-submit data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" title="Set XP to the value above">${actionIcon('check')}Set</button>
-          <button type="button" class="ref mini" data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" data-value="${TARGET_XP}" title="Set XP to 100,000 (Level 50, the maximum)">${actionIcon('refresh')}Max (Lvl ${MAX_WEAPON_LEVEL})</button>
+          <button type="button" class="ref mini" data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" data-value="${TARGET_XP}" title="Raise XP to 100,000 (Level 50)" ${done ? 'disabled' : ''}>${actionIcon('refresh')}Raise to Lvl ${MAX_WEAPON_LEVEL}</button>
         </div></div>`
       });
     }

@@ -327,8 +327,8 @@ Replaces the former Inventory and Add Items pages. Code: `features/inventory/ite
 
 #### Settings (`page-settings`)
 - Loads `/api/settings`.
-- Save directory input with native directory picker (`webkitdirectory`) and "Use default" clear button.
-- Database Key section: status line (bundled vs. custom key), a write-only password field to enter a custom key (with a show/hide toggle), and a "Use default key" button to clear the override. A candidate key is verified against the live save before being accepted.
+- The save directory field accepts the full path from File Explorer. "Use default" clears the field.
+- The Database Key section shows the active key source and has a write-only field with a show/hide toggle. "Use default key" stages removal of the custom key. Save settings applies both choices after verifying the proposed key against the selected save.
 - Save Settings persists `saveDir` and (if provided) the AES-256-GCM-encrypted `dbKeyOverride` to `config/settings.json` (mode `0o600`); the plaintext key itself is never written to disk.
 
 ### Centralized Event Handling

@@ -58,6 +58,15 @@ visualizations to the Stats page and an internal modularization pass.
   control (Name A-Z / Ready first) joins the State filter.
 
 ### Fixed
+- Weapon Builds compares scores within a weapon category and uses the save's
+  AK-family XP for AK attachment requirements. The bulk add button stays
+  disabled once all recommended parts are present.
+- Weapon XP keeps the category filter after an edit and preserves XP above
+  100,000 when using either Level 50 shortcut.
+- Settings accepts a full save folder path copied from File Explorer. Both
+  default settings apply when you select "Save settings".
+- The phone-width header uses two rows and long save paths wrap in Settings.
+- Vendors labels the saved sales and restock history and marks elapsed timers.
 - Characters: the XP inputs were pre-filled with lifetime XP (`DataWindow.Persistent`) but Set wrote prestige progress (`DataWindow.Limit`), so clicking Set unchanged silently rewrote progress (and could exceed the level cap). `GET /api/characters` and `/details` now return `lifetimeXp`, `prestigeXp` and `prestigeCap` (`xp` stays as a deprecated alias of `lifetimeXp`); inputs pre-fill with prestige progress, and `PUT /characters/:id/xp` returns 422 above the current level's cap (client validates too).
 - Base character stats were shuffled for three Scavs. Health is now the extracted
   game value (Gunhead 2250, Bag Man 1500, Old Man 1000, Mask Man 1150, Shaman 900,

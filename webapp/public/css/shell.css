@@ -18,3 +18,14 @@
 .header h1 { font-family:'Black Ops One','Segoe UI',Tahoma,sans-serif; font-size:1.35rem; letter-spacing:.02em; color:var(--text); }.info-button { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:2.4rem; height:2.4rem; padding:0; border:1px solid var(--gunmetal); border-radius:50%; background:transparent; color:var(--text-2); cursor:pointer; }.info-button .info-icon { display:block; width:20px; height:20px; }.info-button:hover,.info-button:focus-visible { color:var(--text); border-color:var(--text-2); }.safety-value.truncate { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:help; }
 .app-frame { margin:var(--shell-gap) var(--shell-gutter) 0; }
 @media (max-width:780px) { .app-frame { margin:var(--shell-gap) var(--shell-gutter) 0; } }
+@media (max-width:500px) {
+  .header { padding:.625rem .75rem; column-gap:.5rem; }
+  .brand-lockup { flex:1 1 0; gap:.45rem; }
+  .brand-mark { width:1.5rem; height:1.5rem; }
+  .header h1 { font-size:1.05rem; }
+  .header-kicker { display:none; }
+  .header-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; gap:.35rem; }
+  .header .status { padding:.3rem .5rem; font-size:.75rem; white-space:normal; }
+  .header .status::before { flex:none; }
+  .info-button { width:44px; height:44px; }
+}

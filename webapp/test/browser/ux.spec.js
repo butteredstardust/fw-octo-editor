@@ -39,6 +39,7 @@ async function mockApi(page, options = {}) {
     else if (pathname === '/api/stats') body = options.stats || { player: {}, damage: {}, factions: {}, characters: {}, maps: [], territory: [] };
     else if (pathname === '/api/weapon-builds') body = options.weaponBuilds || { categories: [], weapons: [] };
     else if (pathname === '/api/presets') body = options.presets || { weapons: [], rigs: [], summary: { weaponPresets: 0, rigPresets: 0, activeWeaponPreset: null } };
+    else if (pathname === '/api/settings' && method === 'GET') body = options.settings || {};
     else if (pathname === '/api/rigs') body = options.rigs || { rigs: [], ownedCount: 0, totalCount: 0 };
     else if (pathname === '/api/hub-upgrades') body = options.hubUpgrades || [];
     else if (pathname === '/api/backups') body = options.backups || [];
@@ -198,7 +199,7 @@ test('weapon XP actions use clear labels and responsive control sizing', async (
   const input = card.locator('.weapon-actions input');
   const buttons = card.locator('.weapon-actions button');
   await expect(buttons).toHaveCount(2);
-  await expect(buttons).toHaveText(['Set', 'Max (Lvl 50)']);
+  await expect(buttons).toHaveText(['Set', 'Raise to Lvl 50']);
   const inputBox = await input.boundingBox();
   for (const button of await buttons.all()) {
     const buttonBox = await button.boundingBox();
@@ -341,7 +342,8 @@ test('Vendors prioritizes faction trust, integrates unlocks, and keeps stock sec
 
   const stock = page.locator('.vendor-stock-disclosure');
   await expect(stock).not.toHaveAttribute('open', '');
-  await expect(stock.locator(':scope > summary')).toContainText('1 shops');
+  await expect(stock.locator(':scope > summary')).toContainText('Sales and restock history');
+  await expect(stock.locator('.vendor-stock-count')).toHaveText('1 shop');
   expect(await page.locator('#page-vendors').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 });
 
@@ -574,6 +576,10 @@ test('mobile navigation isolates content and restores toggle focus', async ({ pa
   await page.setViewportSize({ width: 390, height: 740 });
   await mockApi(page);
   await page.goto(baseURL);
+  const header = page.locator('.header');
+  expect((await header.boundingBox()).height).toBeLessThan(130);
+  await expect(page.locator('#gameStatus')).toBeVisible();
+  await expect(page.locator('#writesStatus')).toBeVisible();
   await page.locator('#navToggle').click();
   await expect(page.locator('#main-content')).toHaveAttribute('inert', '');
   await expect(page.locator('#navBackdrop')).toBeVisible();
@@ -823,18 +829,58 @@ test('destructive actions keep the danger tone that routine adds gave up', async
 
 test('Weapon Builds bulk action reports positive and zero missing states', async ({ page }) => {
   const weapon = (id, missing) => ({ id, name: id, category: 'Rifle', weaponOwned: true, stats: {}, build: { missing, owned: 0, score: 50, parts: [], suppressed: false, suppressionMessage: '' } });
-  await mockApi(page, { weaponBuilds: { categories: ['Rifle'], weapons: [weapon('A', 2), weapon('B', 1)] } });
+  const weaponBuilds = { categories: ['Rifle'], weapons: [weapon('A', 2), weapon('B', 1)] };
+  await mockApi(page, { weaponBuilds, mutationResponse: { added: ['part1', 'part2', 'part3'], weaponCount: 2 } });
   await page.goto(baseURL);
   await page.locator('[data-page="weapon-builds"]').click();
   await expect(page.locator('#weaponBuildOwnedSummary')).toContainText('3 missing parts across 2 owned weapons');
   await expect(page.locator('#weaponBuildAddOwned')).toBeEnabled();
 
-  await page.unroute('**/api/**');
-  await mockApi(page, { weaponBuilds: { categories: ['Rifle'], weapons: [weapon('A', 0)] } });
-  await page.reload();
-  await page.locator('[data-page="weapon-builds"]').click();
+  await page.locator('#weaponBuildAddOwned').click();
+  weaponBuilds.weapons = [weapon('A', 0), weapon('B', 0)];
+  await page.locator('#appDialogAccept').click();
   await expect(page.locator('#weaponBuildOwnedSummary')).toContainText('Nothing missing');
   await expect(page.locator('#weaponBuildAddOwned')).toBeDisabled();
+});
+
+test('Weapon Builds compares scores within a category and keeps keyboard focus on selection', async ({ page }) => {
+  const weapon = (id, category, score) => ({ id, name: id, category, weaponOwned: true, stats: {}, build: { missing: 0, owned: 0, score, parts: [] } });
+  await mockApi(page, { weaponBuilds: {
+    categories: ['Rifles', 'Pistols'],
+    weapons: [weapon('Rifle A', 'Rifles', 50), weapon('Rifle B', 'Rifles', 75), weapon('Pistol A', 'Pistols', 85)]
+  } });
+  await page.goto(`${baseURL}/#weapon-builds`);
+  const ranking = page.locator('#weaponBuildRanking');
+  await expect(ranking).toContainText('Select a category');
+  await expect(ranking.getByRole('button')).toHaveCount(0);
+  await page.locator('#weaponBuildCategory').selectOption('Rifles');
+  const rows = ranking.getByRole('button');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('Rifle B');
+  await rows.first().press('Enter');
+  await expect(rows.first()).toBeFocused();
+  await expect(rows.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#weaponBuildContent h3')).toContainText('Rifle B');
+});
+
+test('Settings applies directory and default key changes together on Save', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  const mutations = await mockApi(page, {
+    settings: { saveDir: 'C:/Old/SaveGames', activeSaveDir: 'C:/' + 'LongFolderName'.repeat(10), defaultSaveDir: 'C:/Default/SaveGames', hasCustomKey: true }
+  });
+  await page.goto(`${baseURL}/#settings`);
+  const key = page.getByLabel('Database key', { exact: true });
+  await expect(key).toHaveValue('');
+  const summary = page.locator('#settingsStatus');
+  await expect(summary).toContainText('Active save directory');
+  expect(await summary.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Use default key' }).click();
+  await expect(page.locator('#settingsDbKeyHint')).toContainText('Save settings');
+  await page.getByLabel('Save directory').fill('C:/New/SaveGames');
+  expect(mutations).toHaveLength(0);
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.locator('#settingsMsg')).toContainText('Saved');
+  expect(mutations).toEqual([{ pathname: '/api/settings', method: 'POST', body: { saveDir: 'C:/New/SaveGames', dbKey: null } }]);
 });
 
 test('Stats renders exact accessible comparisons, unknown entities, and narrow layouts safely', async ({ page }) => {
@@ -988,10 +1034,17 @@ test('weapon XP cards show level, next-level XP and handling; Set level writes t
   await expect(flat).toContainText('No handling bonus');
   await expect(flat).toHaveClass(/done/);
   await expect(flat.locator('.weapon-progress-badge')).toHaveText('Lvl 50 / 50');
+  const aboveMax = page.locator('.weapon-card[data-weapon-scope="Scope.Weapon.PST02"]');
+  await expect(aboveMax.getByRole('button', { name: 'Raise to Lvl 50' })).toBeDisabled();
+  const category = page.locator('#weaponFilter');
+  await category.selectOption('Rifles');
   await m4.locator('.weapon-level-set select').selectOption('10');
   await m4.locator('[data-action="set-weapon-level"]').click();
   await expect.poll(() => mutations.length).toBe(1);
   expect(mutations[0]).toMatchObject({ pathname: '/api/weapon-xp/Scope.Weapon.RFL12', method: 'PUT', body: { xp: 5790 } });
+  await expect(m4).toBeVisible();
+  await expect(category).toHaveValue('Rifles');
+  await expect(aboveMax).toHaveCount(0);
 });
 
 test('Raise to Level 50 skips weapons already at or above 100,000 XP', async ({ page }) => {

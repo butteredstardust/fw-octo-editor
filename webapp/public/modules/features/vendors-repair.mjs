@@ -103,12 +103,12 @@ function renderVendorEconomy(economy) {
       : '<span class="dash-empty">Nothing sold to this vendor yet</span>';
     return `<div class="stats-row"><div class="stats-row-main"><div class="stats-row-name">${esc(prettyVendorName(v.name))}</div><div class="stats-row-detail">${esc(detail)}</div></div><div class="stats-chips">${items}</div></div>`;
   }).join('');
-  const overdue = economy.nextResetEvent && new Date(economy.nextResetEvent) < new Date();
+  const reset = economy.nextResetEvent && new Date(economy.nextResetEvent);
   const eventNote = economy.nextResetEvent
-    ? `<p class="char-hint">The save's shared restock event (one timer covering multiple shops) last pointed to ${esc(new Date(economy.nextResetEvent).toLocaleString())}${overdue ? ' — already elapsed, so a restock is due next time you play' : ''}. There's no separate per-vendor countdown recorded in the save.</p>`
+    ? `<p class="char-hint">Shared restock time in the save: ${esc(reset.toLocaleString())}${reset < new Date() ? ' (elapsed)' : ''}.</p>`
     : '';
   return `<details class="vendor-stock-disclosure">
-    <summary><span class="vendor-stock-summary-icon">${appIcon('pack')}</span><span><b>Vendor stock</b><small>Read-only sales history and shared restock timing</small></span><span class="vendor-stock-count">${economy.vendors.length} shops</span></summary>
+    <summary><span class="vendor-stock-summary-icon">${appIcon('pack')}</span><span><b>Sales and restock history</b><small>Read-only records from the save</small></span><span class="vendor-stock-count">${economy.vendors.length} ${economy.vendors.length === 1 ? 'shop' : 'shops'}</span></summary>
     <div class="vendor-stock-body">${eventNote}<div class="vendor-stock-list">${rows}</div></div>
   </details>`;
 }

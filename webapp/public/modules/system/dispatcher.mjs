@@ -28,7 +28,6 @@ const clearCraftingFilters = feature('clearCraftingFilters');
 const updateCraftQty = feature('updateCraftQty');
 const craftingAddMissing = feature('craftingAddMissing');
 const craftingAddAll = feature('craftingAddAll');
-const pickSaveDir = feature('pickSaveDir');
 const clearSaveDir = feature('clearSaveDir');
 const saveSettings = feature('saveSettings');
 const toggleDbKeyVisibility = feature('toggleDbKeyVisibility');
@@ -98,7 +97,6 @@ document.getElementById('craftingGrid').addEventListener('input', debounce(event
   const input = event.target.closest('.recipe-qty-input');
   if (input) updateCraftQty(decodeURIComponent(input.dataset.recipe), input.value);
 }, 200));
-bind('pickSaveDirButton', 'click', pickSaveDir);
 bind('clearSaveDirButton', 'click', clearSaveDir);
 bind('saveSettingsButton', 'click', saveSettings);
 bind('toggleDbKeyVisibilityButton', 'click', toggleDbKeyVisibility);
