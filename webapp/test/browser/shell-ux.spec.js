@@ -193,13 +193,13 @@ test('navigating sets the URL hash and a reload restores that page with focus on
 test('browser Back restores the previous page via popstate', async ({ page }) => {
   await mockApi(page);
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
-  await expect(page.locator('#page-inventory')).toHaveClass(/active/);
+  await page.locator('[data-page="items"]').click();
+  await expect(page.locator('#page-items')).toHaveClass(/active/);
   await page.locator('[data-page="rigs"]').click();
   await expect(page.locator('#page-rigs')).toHaveClass(/active/);
 
   await page.goBack();
-  await expect(page.locator('#page-inventory')).toHaveClass(/active/);
+  await expect(page.locator('#page-items')).toHaveClass(/active/);
   await page.goBack();
   await expect(page.locator('#page-dashboard')).toHaveClass(/active/);
 });

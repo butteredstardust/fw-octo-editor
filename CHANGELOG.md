@@ -61,6 +61,21 @@ visualizations to the Stats page and an internal modularization pass.
   Covered by `webapp/test/staticAssets.test.js`.
 
 ### Changed
+- Inventory and Add items are now one **Items** page (`#items`, nav entry "Items").
+  `#inventory` and `#add-items` still work as aliases (direct load, Back/Forward)
+  and open `#items` with Ownership preset to Owned / Not owned. One filter bar
+  (search, Ownership, category, sub-type, source, quantity, Needs review),
+  default view Owned, and a summary strip (owned types, owned units, catalog
+  coverage, items needing review). Owned cards show the quantity with a
+  "Quantity" editor and Set; stackable items (ammo, consumables, materials,
+  loot, drones, codex) get +10 / +100; unique types (weapons, attachments,
+  parts, equipment, large and quest items) do not. The 9999 "Max" shortcut is
+  removed, and setting 0 is an explicit Remove with a confirmation (the row stays
+  in the save with 0). Unowned items get Quantity + Add. Categories render cards
+  lazily (collapsed sections render nothing, expanded ones show 60 at a time).
+  Frontend only: `POST /api/inventory/update` and `/add` are unchanged. Removed
+  `inventory/list.mjs`, `inventory/add-items.mjs` and their CSS; added
+  `inventory/items.mjs` and `inventory/item-policy.mjs`.
 - Characters page polish: cards and the detail page show "Prestige progress X / cap" and "Lifetime XP" as separate lines (the "over cap" warning is gone; "Prestige ready" / "Max prestige" badges instead), the same readout is used on the Overview active-loadout card, and each Scav shows "Skill points: N available · M earned" with a "Skill available" badge (`points` in `GET /api/characters`, one batched query pair). The detail points panel explains the earned total (legacy XP, new XP, migration minimum).
 - One prestige control: "Set prestige" now calls `POST /api/characters/prestige` (level + prestige health rows, learned skills kept). The level-only `PUT /api/characters/:id/level` stays in the API but is legacy and unused by the UI. The prestige bonus grid is read-only (derived from the level) with a "Repair (re-apply prestige N)" button on a mismatch; `POST /characters/:id/skills` remains server-side only.
 - Apply prestige follows the game's post-update row set. `setPrestige`

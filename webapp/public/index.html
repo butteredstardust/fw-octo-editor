@@ -54,7 +54,7 @@
     <div class="nav-group"><div class="nav-group-title">Overview</div><button data-page="dashboard" class="active"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span>Overview</button></div>
     <div class="nav-group"><div class="nav-group-title">Progression</div><button data-page="characters"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>Characters</button><button data-page="weapon-builds"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></span>Weapon builds</button><button data-page="presets"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>Presets</button><button data-page="weapon-xp"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 20V10m6 10V4m6 16v-7m6 7V13"/></svg></span>Weapon XP</button><button data-page="vendors"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 8 6 3h12l2 5M4 8v12h16V8M4 8h16M9 20v-6h6v6"/></svg></span>Vendors</button><button data-page="stats"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 20h16M7 20v-6m5 6v-10m5 10v-4"/></svg></span>Stats</button></div>
     <div class="nav-group"><div class="nav-group-title">Innards</div><button data-page="hub-upgrades"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>Innards</button><button data-page="crafting"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 3h6v5l5 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l5-10z"/><path d="M8 14h8"/></svg></span>Crafting</button><button data-page="repair"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M14 5a5 5 0 0 0-6 6L3 16l5 5 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/></svg></span>Repair Bench</button></div>
-    <div class="nav-group"><div class="nav-group-title">Inventory</div><button data-page="inventory"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 9 12 4l9 5v9l-9 5-9-5z"/><path d="M3 9l9 5 9-5M12 14v9"/></svg></span>Inventory</button><button data-page="add-items"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></svg></span>Add items</button><button data-page="rigs"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14v13H5zM8 12h8M3 11h2m14 0h2"/></svg></span>Rigs</button></div>
+    <div class="nav-group"><div class="nav-group-title">Inventory</div><button data-page="items"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 9 12 4l9 5v9l-9 5-9-5z"/><path d="M3 9l9 5 9-5M12 14v9"/></svg></span>Items</button><button data-page="rigs"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14v13H5zM8 12h8M3 11h2m14 0h2"/></svg></span>Rigs</button></div>
     <div class="nav-group"><div class="nav-group-title">System</div><button data-page="backups"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h11l3 3v13H5zM8 4v6h8V4M8 14h8v6H8z"/></svg></span>Backups</button><button data-page="diagnostics"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></span>Diagnostics</button><button data-page="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.5M12 18.5V21M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M3 12h2.5M18.5 12H21M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></span>Settings</button></div>
     <div class="nav-scroll-hint" id="navScrollHint" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 9l6 6 6-6"/></svg></div>
   </nav>
@@ -178,81 +178,50 @@
       </div>
     </div>
 
-    <div class="page" id="page-inventory">
+    <div class="page" id="page-items">
       <div class="card">
-        <div class="page-head feature-page-head feature-page-head--amber"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16v13H4zM7 4h10v3M8 11h8M12 7v13"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Carried collection</span><h2>Inventory</h2><p>Find items by name, category, or technical ID and change quantities in place. Avoid rows marked “Needs review.”</p></div></div>
-        <div class="filter-bar filter-bar--sticky inv-filter-bar" role="search" aria-label="Filter inventory">
-          <label class="filter-search">Search items<input type="search" id="inventorySearch" placeholder="Name, category, or technical ID…" autocomplete="off"></label>
+        <div class="page-head feature-page-head feature-page-head--amber"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16v13H4zM7 4h10v3M8 11h8M12 7v13"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Inventory and catalog</span><h2>Items</h2><p>Edit quantities of items you own, or add any known item you do not. Rows marked “Needs review” have an unexpected layout, so leave them alone.</p></div></div>
+        <div id="itemsSummary" class="items-summary-wrap"></div>
+        <div class="filter-bar filter-bar--sticky items-filter-bar" role="search" aria-label="Filter items">
+          <label class="filter-search">Search items<input type="search" id="itemsSearch" placeholder="Name, category, or technical ID…" autocomplete="off"></label>
+          <label>Ownership
+            <select id="itemsOwnership">
+              <option value="all">All items</option>
+              <option value="owned" selected>Owned</option>
+              <option value="missing">Not owned</option>
+              <option value="empty">Empty (0)</option>
+            </select>
+          </label>
           <label>Category
-            <select id="inventoryFilter">
+            <select id="itemsCategory">
               <option value="">All</option>
             </select>
           </label>
           <label>Sub-type
-            <select id="inventorySubFilter">
+            <select id="itemsSubFilter">
               <option value="">All</option>
             </select>
           </label>
           <label>Source
-            <select id="inventorySource">
+            <select id="itemsSource">
               <option value="">All sources</option>
               <option value="Base Weapons">Base weapons</option>
               <option value="Damaged Weapons">Damaged weapons</option>
               <option value="Items">Items / parts</option>
             </select>
           </label>
-          <label>State
-            <select id="inventoryQty">
-              <option value="any">Any quantity</option>
-              <option value="gt0">Owned (&gt;0)</option>
-              <option value="eq0">Empty (0)</option>
+          <label>Quantity
+            <select id="itemsQty">
+              <option value="any">Any</option>
               <option value="gte10">≥ 10</option>
               <option value="gte100">≥ 100</option>
             </select>
           </label>
-          <div class="filter-checks"><label><input type="checkbox" id="inventoryInvalidOnly"> Needs review</label><button class="mini" id="clearInventoryFiltersButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button></div>
+          <div class="filter-checks"><label><input type="checkbox" id="itemsInvalidOnly"> Needs review</label><button class="mini" id="clearItemsFiltersButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button></div>
         </div>
-        <div id="invFilterSummary" class="filter-summary" role="status" aria-live="polite"></div>
-        <div id="inventoryOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>
-        <div id="inventoryList">Loading…</div>
-      </div>
-    </div>
-
-    <div class="page" id="page-add-items">
-      <div class="card">
-        <div class="page-head feature-page-head feature-page-head--green"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16v13H4zM7 4h10v3M12 10v7M8.5 13.5h7"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Item catalog</span><h2>Add items</h2><p>Browse known game items and add ones that are missing. Items you already own can be adjusted from Inventory.</p></div></div>
-        <div class="filter-bar filter-bar--sticky add-filter-bar" role="search" aria-label="Filter addable items">
-          <label class="filter-search">Search items<input type="search" id="addSearch" placeholder="Name, category, or technical ID…" autocomplete="off"></label>
-          <label>Category
-            <select id="addFilter">
-              <option value="">All</option>
-            </select>
-          </label>
-          <label>Sub-type
-            <select id="addSubFilter">
-              <option value="">All</option>
-            </select>
-          </label>
-          <label>Source
-            <select id="addSource">
-              <option value="">All sources</option>
-              <option value="Base Weapons">Base weapons</option>
-              <option value="Damaged Weapons">Damaged weapons</option>
-              <option value="Items">Items / parts</option>
-            </select>
-          </label>
-          <label>State
-            <select id="addState">
-              <option value="any">Any ownership</option>
-              <option value="missing">Missing</option>
-              <option value="owned">Owned</option>
-            </select>
-          </label>
-          <div class="filter-checks"><button class="mini" id="clearAddFiltersButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button></div>
-        </div>
-        <div id="addFilterSummary" class="filter-summary" role="status" aria-live="polite"></div>
-        <div id="addItemsOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>
-        <div id="addCatalogList">Loading…</div>
+        <div id="itemsFilterSummary" class="filter-summary" role="status" aria-live="polite"></div>
+        <div id="itemsOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>
+        <div id="itemsList">Loading…</div>
       </div>
     </div>
 

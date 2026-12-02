@@ -23,11 +23,11 @@ const readFeatureFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).fla
 ));
 const featureFiles = readFeatureFiles(path.join(publicRoot, 'modules', 'features'));
 const featureJs = featureFiles.map(f => f.text).join('\n');
-// inventory.mjs was split into a composition root plus cohesive catalog/list/
-// add-items/rigs modules under features/inventory/; these tests check
+// inventory.mjs was split into a composition root plus cohesive catalog/items/
+// rigs modules under features/inventory/; these tests check
 // properties of "what used to be inventory.mjs" as a whole, so read the
 // successor files back as one blob (mirrors the coreJs pattern above).
-const inventoryJs = ['catalog.mjs', 'list.mjs', 'add-items.mjs', 'rigs.mjs', 'index.mjs']
+const inventoryJs = ['catalog.mjs', 'items.mjs', 'item-policy.mjs', 'rigs.mjs', 'index.mjs']
   .map(name => fs.readFileSync(path.join(publicRoot, 'modules', 'features', 'inventory', name), 'utf8'))
   .join('\n');
 const frontendCss = [
@@ -76,7 +76,7 @@ test('setInlineFeedback centralizes safe inline states, live-region semantics, e
 });
 
 test('inventory mutations use shared inline feedback without duplicating receipt/error markup', () => {
-  for (const name of ['list.mjs', 'add-items.mjs', 'rigs.mjs']) {
+  for (const name of ['items.mjs', 'rigs.mjs']) {
     const text = featureFiles.find(file => file.name === name).text;
     assert.match(text, /setInlineFeedback\(/, `${name} does not use setInlineFeedback()`);
     assert.doesNotMatch(text.split('\n')[2] || '', /receiptHtml|errorDetailHtml/, `${name} still imports legacy inline render helpers`);

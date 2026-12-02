@@ -156,17 +156,17 @@ test('hash routing validates against a known-page allow-list and never injects t
 });
 
 test('showPage accepts a fromHistory option so history-originated navigation does not push duplicate entries', () => {
-  assert.match(systemJs, /function showPage\(pageName, \{ fromHistory = false, param = null \} = \{\}\)/);
+  assert.match(systemJs, /function showPage\(pageName, \{ fromHistory = false, param = null, ownership = null \} = \{\}\)/);
   assert.match(systemJs, /if \(!fromHistory && routable\)/);
 });
 
 test('router uses one immutable page-loader registry for page-specific refreshes', () => {
   assert.match(systemJs, /const PAGE_LOADERS = new Map\(\[/);
-  for (const page of ['weapon-builds', 'presets', 'vendors', 'stats', 'repair', 'add-items', 'rigs', 'settings', 'crafting', 'backups', 'diagnostics']) {
+  for (const page of ['weapon-builds', 'presets', 'vendors', 'stats', 'repair', 'items', 'rigs', 'settings', 'crafting', 'backups', 'diagnostics']) {
     assert.match(systemJs, new RegExp(`\\['${page.replace('-', '\\-')}',`));
   }
   assert.match(systemJs, /PAGE_LOADERS\.get\(pageName\)\?\.\(\);/);
-  assert.doesNotMatch(systemJs, /if \(pageName === '(?:weapon-builds|presets|vendors|stats|repair|add-items|rigs|settings|crafting|backups|diagnostics)'\)/);
+  assert.doesNotMatch(systemJs, /if \(pageName === '(?:weapon-builds|presets|vendors|stats|repair|items|rigs|settings|crafting|backups|diagnostics)'\)/);
 });
 
 test('HTML ids remain unique after the new markup', () => {

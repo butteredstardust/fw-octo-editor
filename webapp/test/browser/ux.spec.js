@@ -74,12 +74,12 @@ test('native modules and external styles boot without frontend errors', async ({
   expect(await page.locator('link[rel="stylesheet"][href*="styles.css"]').count()).toBe(1);
 });
 
-test('inventory loading clears busy state on errors and empty results', async ({ page }) => {
+test('item loading clears busy state on errors and empty results', async ({ page }) => {
   await mockApi(page, { inventoryError: true });
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
-  const list = page.locator('#inventoryList');
-  await expect(list).toContainText('Could not load your inventory');
+  await page.locator('[data-page="items"]').click();
+  const list = page.locator('#itemsList');
+  await expect(list).toContainText('Could not load your items');
   await expect(list).not.toHaveAttribute('aria-busy', 'true');
 
   await page.unroute('**/api/**');
@@ -92,8 +92,8 @@ test('inventory loading clears busy state on errors and empty results', async ({
 test('shared inventory identity renders one technical ID and reusable metadata', async ({ page }) => {
   await mockApi(page, { inventory: [{ name: 'RareLoot_33_Bolts', quantity: 3, sourceMap: 'Items', validLayout: true }] });
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
-  const card = page.locator('.inv-item');
+  await page.locator('[data-page="items"]').click();
+  const card = page.locator('.item-card');
   await expect(card).toContainText('Bolts');
   await expect(card.locator('.technical-details')).toHaveCount(1);
   await expect(card.locator('.item-taxonomy .item-pill')).not.toHaveCount(0);
@@ -105,7 +105,7 @@ test('inventory mutation feedback has shared receipt and accessible error semant
   const inventory = [{ name: 'RareLoot_33_Bolts', quantity: 3, sourceMap: 'Items', validLayout: true }];
   await mockApi(page, { inventory });
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
+  await page.locator('[data-page="items"]').click();
   await page.locator('[data-action="update-item"]').click();
   const success = page.locator('#op-RareLoot_33_Bolts');
   await expect(success).toHaveClass(/success/);
@@ -120,7 +120,7 @@ test('inventory mutation feedback has shared receipt and accessible error semant
     mutationError: 'SQL failed at C:\\private\\save <img data-inline-probe src=x>'
   });
   await page.reload();
-  await page.locator('[data-page="inventory"]').click();
+  await page.locator('[data-page="items"]').click();
   await page.locator('[data-action="update-item"]').click();
   const failure = page.locator('#op-RareLoot_33_Bolts');
   await expect(failure).toHaveClass(/error/);
@@ -129,70 +129,6 @@ test('inventory mutation feedback has shared receipt and accessible error semant
   await expect(failure).toContainText('This quantity could not be saved.');
   await expect(failure.locator('[data-inline-probe]')).toHaveCount(0);
   await expect(failure.locator('.technical-details')).toContainText('SQL failed');
-});
-
-test('Add Items search expands matching sections and section focus survives rerender', async ({ page }) => {
-  await mockApi(page, { inventoryCatalog: [
-    { id: 'FixtureWeapon', wiki: 'Test Rifle', inventoryMap: 'Weapons', taxonomyTags: ['Weapons', 'Rifle'], have: 0 },
-    { id: 'FixtureLoot', wiki: 'Test Relic', inventoryMap: 'Items', taxonomyGroup: 'Loot', taxonomyTags: ['Relic'], have: 0 }
-  ] });
-  await page.goto(baseURL);
-  await page.locator('[data-page="add-items"]').click();
-  const headers = page.locator('#addCatalogList .add-cat-head');
-  await expect(headers).toHaveCount(2);
-  await page.locator('#addSearch').fill('test');
-  await expect.poll(() => headers.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-expanded')))).toEqual(['true', 'true']);
-
-  const firstHeader = headers.first();
-  const headerId = await firstHeader.getAttribute('id');
-  const panelId = await firstHeader.getAttribute('aria-controls');
-  await expect(page.locator(`#${panelId}`)).toHaveCount(1);
-  await expect(firstHeader.locator('.disclosure-caret')).toHaveAttribute('aria-hidden', 'true');
-  await firstHeader.focus();
-  await firstHeader.press('Space');
-  await expect(page.locator(`#${headerId}`)).toBeFocused();
-  await expect(page.locator(`#${headerId}`)).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator(`#${panelId}`)).toHaveAttribute('hidden', '');
-  await expect(page.locator(`#${panelId} .add-item`)).toHaveCount(0);
-  await page.locator(`#${headerId}`).press('Enter');
-  await expect(page.locator(`#${headerId}`)).toBeFocused();
-  await expect(page.locator(`#${headerId}`)).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator(`#${panelId}`)).not.toHaveAttribute('hidden', '');
-  await expect(page.locator(`#${panelId} .add-item`)).not.toHaveCount(0);
-
-  const expandAll = page.locator('#add-items-expand-all');
-  await expandAll.focus();
-  await expandAll.click();
-  await expect(page.locator('#add-items-expand-all')).toBeFocused();
-  const collapseAll = page.locator('#add-items-collapse-all');
-  await collapseAll.focus();
-  await collapseAll.click();
-  await expect(page.locator('#add-items-collapse-all')).toBeFocused();
-  await expect.poll(() => headers.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-expanded')))).toEqual(['false', 'false']);
-});
-
-test('shared disclosures contain category controls and panels at 320px', async ({ page }) => {
-  await page.setViewportSize({ width:320, height:740 });
-  await mockApi(page, {
-    inventoryCatalog: [
-      { id:'FixtureWeapon', wiki:'Test Rifle', inventoryMap:'Weapons', taxonomyTags:['Weapons','Rifle'], have:0 },
-      { id:'FixtureLoot', wiki:'Test Relic', inventoryMap:'Items', taxonomyGroup:'Loot', taxonomyTags:['Relic'], have:0 }
-    ],
-    inventory: [{ name:'RareLoot_33_Bolts', quantity:1, sourceMap:'Items', validLayout:true }]
-  });
-  await page.goto(`${baseURL}/#add-items`);
-  for (const selector of ['.disclosure-toggle', '.disclosure-panel']) {
-    const nodes = page.locator(selector);
-    for (let i = 0; i < await nodes.count(); i++) {
-      expect(await nodes.nth(i).evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
-    }
-  }
-  await page.goto(`${baseURL}/#inventory`);
-  const inventoryToggle = page.locator('.disclosure-toggle').first();
-  await expect(inventoryToggle).toHaveAttribute('aria-expanded', 'true');
-  await inventoryToggle.click();
-  await expect(page.locator(`#${await inventoryToggle.getAttribute('id')}`)).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator(`#${await inventoryToggle.getAttribute('id')}`)).toBeFocused();
 });
 
 test('shared entity cards keep consistent anatomy, escaped content, and narrow layouts', async ({ page }) => {
@@ -284,12 +220,12 @@ test('dashboard empty states share anatomy and offer a direct inventory recovery
   await expect(page.locator('#dashQuests .empty-state__title')).toHaveText('No quests found');
   await expect(page.locator('#dashInventory .empty-state__title')).toHaveText('Inventory is empty');
   await expect(page.locator('#dashFactionTrust .empty-state__title')).toHaveText('No faction scores found');
-  const action = page.locator('#dashInventory [data-action="show-page"][data-page-target="add-items"]');
+  const action = page.locator('#dashInventory [data-action="show-page"][data-page-target="items"]');
   await expect(action).toBeVisible();
   await action.click();
-  await expect(page).toHaveURL(/#add-items$/);
-  await expect(page.locator('#page-add-items')).toBeVisible();
-  await expect(page.locator('#addCatalogList .empty-state[role="alert"]')).toContainText('No catalog loaded');
+  await expect(page).toHaveURL(/#items$/);
+  await expect(page.locator('#page-items')).toBeVisible();
+  await expect(page.locator('#itemsOwnership')).toHaveValue('missing');
   await page.goto(`${baseURL}/#backups`);
   await expect(page.locator('#backupList .empty-state__title')).toHaveText('No application backups found');
 });
@@ -320,7 +256,7 @@ test('overview inventory, vault, and faction trust emphasize useful summaries an
 
   await expect(page.locator('.inventory-overview-metrics .overview-metric strong')).toHaveText(['3', '12']);
   await expect(page.locator('.inventory-mix-row')).not.toHaveCount(0);
-  await expect(page.locator('.inventory-overview-actions button').first()).toContainText('Manage inventory');
+  await expect(page.locator('.inventory-overview-actions button').first()).toContainText('Manage items');
 
   await expect(page.locator('.vault-overview-metrics .overview-metric strong')).toHaveText(['12,345', '7', '28']);
   await expect(page.locator('#dashVault > .vault-item-list .vault-item-row')).toHaveCount(5);
@@ -658,7 +594,7 @@ test('shared filter toolbars reset scoped controls, preserve navigation, and rem
   await page.goto(`${baseURL}/#hub-upgrades`);
 
   const bars = page.locator('.filter-bar--sticky');
-  await expect(bars).toHaveCount(8);
+  await expect(bars).toHaveCount(7);
   for (let index = 0; index < await bars.count(); index++) {
     expect(await bars.nth(index).evaluate(node => getComputedStyle(node).position)).toBe('sticky');
   }
@@ -704,8 +640,7 @@ test('shared filter toolbars reset scoped controls, preserve navigation, and rem
     ['presets', '.preset-toolbar'],
     ['weapon-builds', '.weapon-build-toolbar'],
     ['weapon-xp', '.weapon-xp-controls'],
-    ['inventory', '.inv-filter-bar'],
-    ['add-items', '.add-filter-bar'],
+    ['items', '.items-filter-bar'],
     ['rigs', '.rig-filter-bar'],
     ['crafting', '.recipe-filter-bar']
   ];

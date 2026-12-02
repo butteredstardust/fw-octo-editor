@@ -25,6 +25,7 @@ function response(pathname) {
   if (pathname === '/api/stats') return stats;
   if (pathname === '/api/weapon-builds') return weaponBuilds;
   if (pathname === '/api/inventory') return inventory;
+  if (pathname === '/api/inventory/catalog') return [];
   if (pathname === '/api/weapon-xp' || pathname === '/api/hub-upgrades' || pathname === '/api/vendors') return [];
   if (pathname === '/api/weapon-xp/reference') return {};
   if (pathname === '/api/rigs') return { rigs: [] };
@@ -38,7 +39,7 @@ function response(pathname) {
 
 const PAGES = [
   ['overview', '#dashboard', '#dashCharacter'], ['characters', '#characters', '#charactersList'],
-  ['weapon-builds', '#weapon-builds', '#weaponBuildContent'], ['inventory', '#inventory', '#inventoryList'],
+  ['weapon-builds', '#weapon-builds', '#weaponBuildContent'], ['inventory', '#items', '#itemsList'],
   ['stats', '#stats', '#statsContent'], ['acknowledgements', '#dashboard', '#dashCharacter', true]
 ];
 

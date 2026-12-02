@@ -19,7 +19,7 @@ A local, loopback-only Node.js/Express web application for safely reading and ed
 | ![FW OCTO Editor overview showing an active scavenger, resources, loadout, and quests](docs/screenshots/overview.png) | ![FW OCTO Editor characters and prestige controls](docs/screenshots/characters.png) |
 | Active character, resources, loadout, and quest snapshot. | Character progression and prestige controls. |
 | ![FW OCTO Editor weapon-build recommendations](docs/screenshots/weapon-builds.png) | ![FW OCTO Editor inventory with categorized equipment](docs/screenshots/inventory.png) |
-| Best-in-slot build recommendations and owned-part actions. | Searchable, categorized inventory quantities. |
+| Best-in-slot build recommendations and owned-part actions. | Items page: owned and catalog items in one searchable, categorized view. |
 | ![FW OCTO Editor lifetime statistics dashboard](docs/screenshots/stats.png) | ![FW OCTO Editor acknowledgements dialog](docs/screenshots/acknowledgements.png) |
 | Lifetime combat, map, and territory statistics. | Attribution, licenses, and the single-player disclaimer. |
 
@@ -62,7 +62,7 @@ The app binds to `http://127.0.0.1:3000` (loopback only). See **`INSTALL_GUIDE.m
 
 ## What it does
 
-The SPA is organized into five nav groups — Overview, Progression, Innards (hub upgrades), Inventory, and System (backups/diagnostics/settings) — covering characters, prestige, skills, weapon builds, weapon XP, presets, hub upgrades, inventory, rigs, vendors, repair, currencies, and lifetime stats. Every write is staged, verified, and automatically rolled back on failure; see `AGENTS.md` for the full safety model and API route table.
+The SPA is organized into five nav groups — Overview, Progression, Innards (hub upgrades), Inventory (the combined Items page, plus Rigs), and System (backups/diagnostics/settings) — covering characters, prestige, skills, weapon builds, weapon XP, presets, hub upgrades, inventory, rigs, vendors, repair, currencies, and lifetime stats. Every write is staged, verified, and automatically rolled back on failure; see `AGENTS.md` for the full safety model and API route table.
 
 ## Testing & Verification
 

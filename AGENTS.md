@@ -25,7 +25,7 @@ Read this before editing the webapp or save files. The **webapp** is the only su
   - `api-client.mjs` — typed fetch wrappers
   - `ui-utils.mjs` — filtering, ranking, debounce, receipts
   - `charts.mjs` — Chart.js wrapper (`createChart`/`chartFigure`/`destroyCharts`); the only module that imports `vendor/chart.mjs`. Always call `destroyCharts(container)` right before an innerHTML swap that removes old canvases, and always pair a chart with the paired data table `chartFigure()` renders — never canvas-only. Validate any multi-series (categorical) chart palette with the `dataviz` skill's `scripts/validate_palette.js` (not a repo script) before shipping it; if nothing passes, fall back to `chartFigure`'s `panels` option (small multiples — a lone series needs no legend and no CVD-separation check).
-  - `features/dashboard.mjs`, `characters.mjs`, `hub.mjs`, `inventory/`, `vendors-repair.mjs`, `settings-planners.mjs`, `weapons.mjs`
+  - `features/dashboard.mjs`, `characters.mjs`, `hub.mjs`, `inventory/` (`items.mjs` Items page, `item-policy.mjs` pure stackable/ownership rules, `catalog.mjs`, `rigs.mjs`), `vendors-repair.mjs`, `settings-planners.mjs`, `weapons.mjs`
   - `recipe-planner.mjs`, `recipe-data.mjs`, `game-data.mjs`
 - **Styles:** `public/styles.css` + `public/css/*.css` (foundation, shared-pages, shell, inventory, progression, people-and-vendors, planners, repair, refinements)
 - **Data:** `public/catalog.json`, loaded through the native ES module graph (`game-data.mjs` → `recipe-data.mjs`) — there is no separate `workshop-recipes.js`/`munitions-recipes.js` bundle
@@ -108,8 +108,7 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | Workshop | `#workshop` | Batch component planner (37 products) |
 | Munitions | `#munitions` | Batch component planner (23 ammo/grenade products) |
 | Repair Bench | `#repair` | Repair timer, IFF chips, collect ready repairs |
-| Inventory | `#inventory` | Structured item list with search/filter, quantity edits |
-| Add Items | `#add-items` | Catalog of known items, add missing to inventory |
+| Items | `#items` | One page for the whole item catalog (925 known) merged with TempInventory: Ownership filter (default Owned), summary strip, lazy-rendered collapsible categories, quantity Set / +10 / +100 / Remove on owned items, Add on unowned. `#inventory` and `#add-items` remain aliases that open `#items` with Ownership preset to Owned / Not owned |
 | Rigs | `#rigs` | Rig ownership, container kits, class/ownership filters |
 | Backups | `#backups` | Create, restore, delete versioned backups |
 | Diagnostics | `#diagnostics` | Read-only readiness: compatibility, game status, inventory round-trip |

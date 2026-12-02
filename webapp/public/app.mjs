@@ -20,5 +20,4 @@ FW.loadDashboard();
 FW.loadCharacters();
 FW.loadHubUpgrades();
 FW.loadWeaponXp();
-FW.loadInventory();
 FW.loadRepair();

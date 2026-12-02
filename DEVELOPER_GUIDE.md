@@ -24,7 +24,7 @@ public/                  Vanilla JS SPA (no bundler, no framework)
       dashboard.mjs      Overview page
       characters.mjs     Characters + character detail
       weapons.mjs        Weapon builds, presets, weapon XP
-      inventory/         Inventory + add items + rigs (index.mjs, catalog.mjs, list.mjs, add-items.mjs, rigs.mjs)
+      inventory/         Items page + rigs (index.mjs, catalog.mjs, items.mjs, item-policy.mjs, item-view.mjs, facets.mjs, rigs.mjs)
       vendors-repair.mjs Vendors + repair bench
       settings-planners.mjs Settings + workshop + munitions
       hub.mjs            Hub upgrades
@@ -198,10 +198,11 @@ The frontend is a **hand-rolled vanilla JS SPA** with no framework, no bundler, 
 ### Navigation & Routing
 - **Top safety bar**: Five indicators (Game status, Compatibility, Writes, Session backup, Active save) polled every 10 seconds via `/api/status`.
 - **Primary nav**: Grouped buttons (Overview, Progression, Innards, Inventory, System) with mobile-responsive hamburger menu.
+- **Aliases**: `#inventory` and `#add-items` are not nav buttons. `ROUTE_ALIASES` in `system/router.mjs` resolves them to `{ page: 'items', ownership }` (Owned / Not owned), so direct loads and Back/Forward land on `#items` with that Ownership preset; the URL is left as typed. In-app links use `data-page-target="items"` with an optional `data-ownership`.
 - **Page routing**: `showPage(pageName)` hides all `.page` elements, shows the target, updates nav active state, focuses the heading for accessibility, and triggers page-specific loaders.
 
 ### State Management
-- **Module-scoped variables**: Each page's data is held in a top-level variable (e.g., `_inventory`, `_weaponXp`, `_rigData`, `presetData`, `weaponBuildData`).
+- **Module-scoped variables**: Each page's data is held in a top-level variable (e.g., `_rows` in `items.mjs`, `_weaponXp`, `_rigData`, `presetData`, `weaponBuildData`).
 - **Session storage**: Persists filter selections and dropdown choices (preset type, weapon build category/ID, rig filters).
 - **No centralized store**: Pages re-fetch from the API after mutations. The `api()` helper wraps `fetch` with CSRF token injection, mutation locking (`mutationRequestActive`), and aria-busy management.
 
@@ -259,21 +260,15 @@ Aggregated dashboard loading four endpoints in parallel:
 - Actions: Set XP (manual input), Set to reference value, "Set visible to their reference XP" (batch).
 - Batch endpoint (`POST /api/weapon-xp/batch`) updates up to 250 weapons atomically.
 
-#### Inventory (`page-inventory`)
-- Loads `/api/inventory` and `catalog.json` in parallel.
-- Search by name, category, sub-type, technical ID, or source map.
-- Filters: category, sub-type (dynamic per category), source (Base Weapons, Damaged Weapons, Items), quantity state (any, owned, empty, ≥10, ≥100), "Needs review" (items with `validLayout: false`).
-- Results grouped by category with collapsible sections. Expand/collapse all.
-- Each item row: icon, friendly wiki name, technical ID, category pills, source map, current quantity, new quantity input, Set button, quick-set 0/Max buttons.
-- Inline operation status with verification receipt.
-
-#### Add Items (`page-add-items`)
-- Loads `/api/inventory/catalog` and `/api/inventory` in parallel.
-- Catalog of known items from the 100% reference save, enriched with current holdings.
-- Search, category, sub-type, source, and ownership state filters.
-- Each item card: icon, name, technical ID, category pills, ownership count, Add button with quantity input.
-- Already-owned items show "Have N · edit on Inventory page".
-- Add endpoint returns `added: false` if item already exists; UI falls back to quantity update.
+#### Items (`page-items`, route `#items`)
+Replaces the former Inventory and Add Items pages. Code: `features/inventory/items.mjs`, pure rules in `item-policy.mjs`.
+- Loads `/api/inventory` and `/api/inventory/catalog` in parallel (plus `catalog.json` for names/descriptions) and merges them into one row per item id: `hasRow` (an entry exists in TempInventory, quantity may be 0) or catalog-only. If the catalog endpoint fails the page still lists owned items and shows an alert banner plus a toast; if `catalog.json` fails the existing "Item catalog failed to load" banner shows.
+- Summary strip (`metricGrid`): owned types, owned units, catalog coverage (owned known items / known items), rows needing review.
+- One filter bar: search, Ownership (All, Owned, Not owned, Empty (0)), category, sub-type, source, Quantity (any, >=10, >=100), "Needs review", Clear filters (which also sets Ownership to All). The first visit defaults to Owned; the filter persists across visits until an alias or `data-ownership` link presets it. Owned = quantity > 0, Not owned = no row in the save, Empty = a row holding 0.
+- Categories are disclosure sections. Only expanded sections render cards, 60 at a time ("Show more"); search expands every matching section. Filtering is a plain array pass over ~925 rows.
+- Owned card: current quantity, "Quantity" editor + Set (`update-item`), "+10" / "+100" (`bump-item`, client-side current + N via `/inventory/update`) on stackable items only, and Remove (`remove-item`, `confirmAction`, writes quantity 0; the row stays in the save with 0). Setting 0 through Set uses the same Remove confirmation. There is no "Max" button anywhere.
+- Stackable = category Ammo, Consumables, Materials or Loot, plus Drone_FastTravel/Construction/Recovery and Codex ids (`isStackable` in `item-policy.mjs`). Base/damaged weapons, attachments, weapon parts, equipment/rig equipment, large items, quest items and uncategorised items get no quick-add buttons.
+- Unowned card: Quantity + Add (`add-item`, `POST /inventory/add`; an add is never followed by an update). A successful write swaps just that card in place and updates the summary strip.
 
 #### Rigs (`page-rigs`)
 - Loads `/api/rigs`.
@@ -341,7 +336,7 @@ All click actions are dispatched through a single `document.addEventListener('cl
 - `set-detail-prestige`, `repair-prestige`, `set-detail-xp`, `skill-stage`, `discard-skill-changes`, `apply-skill-tree`, `grant-skill-points` — character detail
 - `bulk-hub`, `toggle-section`, `toggle-upgrade`, `add-upgrade-materials` — hub upgrades
 - `weapon-build-add-part`, `weapon-build-add`, `set-weapon-xp` — weapon builds
-- `update-item`, `set-quantity`, `add-item` — inventory
+- `update-item`, `bump-item`, `remove-item`, `add-item` — Items page writes (all in `MUTATION_ACTIONS`); `toggle-items-section`, `toggle-all-items`, `show-more-items` — Items disclosure/paging
 - `add-rig`, `add-rig-kit` — rigs
 - `set-faction`, `toggle-trader` — vendors
 - `collect-repair` — repair bench
@@ -485,7 +480,7 @@ actually gets written.
 - **Shell spawning per query**: `runShell` spawns a new `sqlite3mc_shell_x64.exe` process for every batch of SQL. For high-frequency reads, this is acceptable, but batch operations (e.g., `batchSetWeaponXp`) pack many commands into a single shell session to amortize the cost.
 - **Temp directory cleanup**: `gvasService` creates temp dirs under `os.tmpdir()` for every `to-json`/`from-json` round-trip. Cleanup is in `finally` blocks, but failures during cleanup are silently swallowed (`catch {}`), which could leak temp files.
 - **No caching**: The compatibility check, schema lookup, and reference save reads are not cached. This is intentional for correctness but adds latency.
-- **Full inventory re-fetch after mutation**: The UI re-fetches the entire inventory list after every add/update. For saves with 360+ entries, this is acceptable but could be optimized with optimistic updates.
+- **Items page after mutation**: the Items page updates the affected row and card in place from the verified write (no list re-fetch); the data is re-read when the page is next opened.
 
 ### Known Experimental Features
 - `setQuestReady` — the game may re-validate quest counters on load and revert the status. Verify in-game before relying on it.

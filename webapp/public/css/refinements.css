@@ -12,7 +12,7 @@ body {
    rounded corners (now handled directly via border-radius:inherit above), but
    it also silently breaks position:sticky on any descendant. Pages using the
    shared filter-bar--sticky modifier opt back into normal overflow here. */
-#page-inventory .card, #page-add-items .card, #page-rigs .card, #page-weapon-xp .card, #page-crafting .card, #page-presets .card, #page-weapon-builds .card, #page-hub-upgrades .card { overflow:visible; }
+#page-items .card, #page-rigs .card, #page-weapon-xp .card, #page-crafting .card, #page-presets .card, #page-weapon-builds .card, #page-hub-upgrades .card { overflow:visible; }
 .hub-filter-bar{grid-template-columns:minmax(260px,2fr) minmax(160px,1fr)}
 .recipe-filter-bar { grid-template-columns:minmax(260px,2fr) minmax(180px,1fr); }
 .card h2 { font-size:clamp(1.08rem,2vw,1.35rem); letter-spacing:.015em; }
@@ -37,11 +37,7 @@ body {
 .technical-details summary::-webkit-details-marker { display:none; }
 .technical-details .technical-id { position:absolute; z-index:15; left:0; top:1.55rem; min-width:max-content; max-width:min(420px,80vw); padding:.5rem .65rem; border:1px solid var(--gunmetal); border-radius:4px; background:var(--surface-deep); color:var(--text-tooltip); box-shadow:var(--shadow); font: .72rem/1.35 ui-monospace,Consolas,monospace; overflow-wrap:anywhere; }
 .technical-details:not([open]) .technical-id { display:none; }
-.inv-tag,.add-tag { display:none; }
-.inv-item,.add-item { transition:border-color .18s,background .18s,transform .18s; }
-.inv-item:hover,.add-item:hover { border-color:var(--divider-soft); background:var(--surface-hover); }
 /* "Worth keeping" per https://theforeverwinter.wiki.gg/wiki/Guides/Items_to_keep */
-.inv-item.high-value,.add-item.high-value { border-color:var(--amber); box-shadow:inset 3px 0 0 var(--amber); }
 .hv-badge { display:inline-flex; align-items:center; gap:.2rem; flex:0 0 auto; padding:.1rem .45rem; border-radius:999px; background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--amber-soft); font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; white-space:nowrap; }
 .hv-badge .action-icon { width:9px; height:9px; flex-basis:9px; margin-right:0; }
 .hv-badge .action-icon svg { fill:currentColor; stroke:none; }

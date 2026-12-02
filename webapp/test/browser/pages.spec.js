@@ -43,7 +43,7 @@ async function mockApi(page) {
 }
 
 // D1: every SPA route boots without uncaught errors or failed asset requests.
-const PAGES = ['dashboard', 'characters', 'weapon-builds', 'presets', 'weapon-xp', 'vendors', 'stats', 'hub-upgrades', 'crafting', 'repair', 'inventory', 'add-items', 'rigs', 'backups', 'diagnostics', 'settings'];
+const PAGES = ['dashboard', 'characters', 'weapon-builds', 'presets', 'weapon-xp', 'vendors', 'stats', 'hub-upgrades', 'crafting', 'repair', 'items', 'rigs', 'backups', 'diagnostics', 'settings'];
 
 for (const pageName of PAGES) {
   test(`page "${pageName}" navigates and boots cleanly`, async ({ page }) => {

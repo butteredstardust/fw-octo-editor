@@ -22,7 +22,7 @@ import {
   HUB_CATEGORY_LABELS
 } from './game-data.mjs';
 
-const MUTATION_ACTIONS = new Set(['quest-ready','set-resource','add-resource','set-prestige','set-detail-prestige','repair-prestige','set-character-xp','set-detail-xp','apply-skill-tree','grant-skill-points','bulk-hub','toggle-upgrade','add-upgrade-materials','weapon-build-add-part','weapon-build-add-bundle','set-weapon-xp','set-weapon-level','update-item','set-quantity','add-item','add-rig','add-rig-kit','set-faction','toggle-trader','collect-repair','craft-add-missing','craft-add-all']);
+const MUTATION_ACTIONS = new Set(['quest-ready','set-resource','add-resource','set-prestige','set-detail-prestige','repair-prestige','set-character-xp','set-detail-xp','apply-skill-tree','grant-skill-points','bulk-hub','toggle-upgrade','add-upgrade-materials','weapon-build-add-part','weapon-build-add-bundle','set-weapon-xp','set-weapon-level','update-item','bump-item','remove-item','add-item','add-rig','add-rig-kit','set-faction','toggle-trader','collect-repair','craft-add-missing','craft-add-all']);
 const DIRECT_MUTATION_IDS = new Set(['setWeaponReferenceButton','weaponBuildAddOwned','saveSettingsButton','clearDbKeyButton','createBackupButton']);
 let mutationClock = null;
 let mutationStartedAt = 0;

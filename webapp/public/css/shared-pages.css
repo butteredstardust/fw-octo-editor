@@ -182,17 +182,17 @@
     @media (max-width:700px) { .inventory-overview-body { grid-template-columns:1fr; } .inventory-overview-actions { flex-direction:row; min-width:0; } }
     @media (max-width:600px) { .content { padding:1rem; } .resource-primary, .dash-loadout { grid-template-columns:1fr; } .dash-quest-row { align-items:flex-start; flex-wrap:wrap; } .dash-quest-btn { margin-left:0; } .overview-section-head { flex-wrap:wrap; } .overview-section-head .btn-ghost { margin-left:2.7rem; } .inventory-mix-row { grid-template-columns:minmax(5rem,.8fr) minmax(4rem,1fr); } .inventory-mix-value { grid-column:1 / -1; text-align:left; } }
     @media (max-width:390px) { .vault-overview-metrics { grid-template-columns:1fr; } .inventory-overview-actions { flex-direction:column; } }
-    @media (max-width:520px) { .add-item { align-items:flex-start; flex-wrap:wrap; } .item-type-icon { width:2.25rem; height:2.25rem; } .inv-actions, .add-actions { width:100%; justify-content:flex-end; } .inv-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; } .inv-newqty { min-width:0; } .inv-actions input[type=number] { width:100%; min-width:72px; } }
+    @media (max-width:520px) { .item-type-icon { width:2.25rem; height:2.25rem; } }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
     /* Shared page anatomy and density */
     .page { width:100%; margin-inline:auto; }
-    #page-inventory, #page-add-items, #page-rigs, #page-hub-upgrades, #page-weapon-xp, #page-characters, #page-character, #page-vendors, #page-repair, #page-crafting, #page-backups, #page-weapon-builds, #page-presets, #page-stats { max-width:var(--content-wide); }
+    #page-items, #page-rigs, #page-hub-upgrades, #page-weapon-xp, #page-characters, #page-character, #page-vendors, #page-repair, #page-crafting, #page-backups, #page-weapon-builds, #page-presets, #page-stats { max-width:var(--content-wide); }
     #page-settings, #page-diagnostics { max-width:var(--content-wide); }
     .page > .card { padding:1.15rem; }
     .page > .card > h2 { font-size:1.4rem; margin-bottom:.3rem; }
     .page > .card > h2 + .page-intro, .page > .card > h2 + .char-hint, .page > .card > h2 + .hub-hint { margin-bottom:1rem; line-height:1.45; }
     input, select, button { min-height:var(--control-h); }
-    .repair-card, .backup-row, .weapon-row, .inv-item { padding:.7rem .8rem; }
+    .repair-card, .backup-row, .weapon-row { padding:.7rem .8rem; }
     .char-cards, .vendor-grid { gap:.7rem; }
     .backup-list { gap:.5rem; }
     .backup-row { grid-template-columns:minmax(0,1fr); align-items:center; }

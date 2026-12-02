@@ -145,7 +145,7 @@ function renderDashInventory(inventory) {
   const el = document.getElementById('dashInventory');
   if (!inventory || !inventory.length) {
     setRenderedHtml(el, emptyStateHtml('Inventory is empty', 'Add an item to get started.', {
-      actionHtml: `<button type="button" class="mini" data-action="show-page" data-page-target="add-items">${actionIcon('add')}Open Add items</button>`
+      actionHtml: `<button type="button" class="mini" data-action="show-page" data-page-target="items" data-ownership="missing">${actionIcon('add')}Browse items to add</button>`
     }));
     return;
   }
@@ -173,7 +173,7 @@ function renderDashInventory(inventory) {
     </div>
     <div class="inventory-overview-body">
       <div class="inventory-mix"><div class="overview-subhead"><h3>Largest categories</h3><span>by total units</span></div>${mix}</div>
-      <div class="inventory-overview-actions"><button class="shortcut overview-primary-action" data-action="show-page" data-page-target="inventory">${actionIcon('arrowRight')}Manage inventory</button><button class="btn-ghost" data-action="show-page" data-page-target="add-items">${actionIcon('add')}Add items</button></div>
+      <div class="inventory-overview-actions"><button class="shortcut overview-primary-action" data-action="show-page" data-page-target="items" data-ownership="owned">${actionIcon('arrowRight')}Manage items</button><button class="btn-ghost" data-action="show-page" data-page-target="items" data-ownership="missing">${actionIcon('add')}Add items</button></div>
     </div>`);
 }
 

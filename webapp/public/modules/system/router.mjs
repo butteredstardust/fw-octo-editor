@@ -16,7 +16,7 @@ const PAGE_LOADERS = new Map([
   ['vendors', feature('loadVendors')],
   ['stats', feature('loadStats')],
   ['repair', feature('loadRepair')],
-  ['add-items', feature('loadAddCatalog')],
+  ['items', () => FW.loadItems({ ownership: currentOwnership })],
   ['rigs', feature('loadRigs')],
   ['settings', feature('loadSettings')],
   ['crafting', feature('loadCrafting')],
@@ -27,6 +27,17 @@ const PAGE_LOADERS = new Map([
 const pageScrollMemory = new Map();
 let currentPageName = 'dashboard';
 let currentParam = null;
+// Ownership preset carried by the #inventory / #add-items aliases (or a
+// "show-page" action); null means "keep whatever the Items filter bar shows".
+let currentOwnership = null;
+
+// Legacy routes from before Inventory and Add items became one Items page.
+// They are not nav buttons, so they are resolved here and open #items with
+// the matching Ownership preset.
+const ROUTE_ALIASES = new Map([
+  ['inventory', { page: 'items', ownership: 'owned' }],
+  ['add-items', { page: 'items', ownership: 'missing' }]
+]);
 
 export function closeMobileNav(returnFocus) {
   document.body.classList.remove('nav-open');
@@ -48,25 +59,26 @@ function knownPageNames() {
   return new Set([...document.querySelectorAll('.nav button[data-page]')].map(btn => btn.dataset.page));
 }
 
-// Parse the hash into { page, param }. `#character/:id` is the one
+// Parse the hash into { page, param, ownership }. `#character/:id` is the one
 // parameterised route; the id is only ever passed to the API client (which
 // encodes it), never interpolated into the DOM.
 function routeFromHash() {
   let raw = '';
   try { raw = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch { return null; }
   const detail = /^character\/([^/]+)$/.exec(raw);
-  if (detail) return { page: 'character', param: detail[1] };
-  return knownPageNames().has(raw) ? { page: raw, param: null } : null;
+  if (detail) return { page: 'character', param: detail[1], ownership: null };
+  if (ROUTE_ALIASES.has(raw)) return { ...ROUTE_ALIASES.get(raw), param: null };
+  return knownPageNames().has(raw) ? { page: raw, param: null, ownership: null } : null;
 }
 
 function applyRoute(route) {
-  const next = route || { page: 'dashboard', param: null };
-  if (next.page === currentPageName && next.param === currentParam) return;
-  showPage(next.page, { fromHistory: true, param: next.param });
+  const next = route || { page: 'dashboard', param: null, ownership: null };
+  if (next.page === currentPageName && next.param === currentParam && (next.ownership || null) === currentOwnership) return;
+  showPage(next.page, { fromHistory: true, param: next.param, ownership: next.ownership });
   if (next.page === 'character' && next.param) FW.loadCharacterDetail?.(next.param);
 }
 
-export function showPage(pageName, { fromHistory = false, param = null } = {}) {
+export function showPage(pageName, { fromHistory = false, param = null, ownership = null } = {}) {
   const target = document.getElementById(`page-${pageName}`);
   if (!target) return;
   pageScrollMemory.set(currentPageName, window.scrollY);
@@ -82,6 +94,7 @@ export function showPage(pageName, { fromHistory = false, param = null } = {}) {
   document.getElementById('appAnnouncements').textContent = `${navButton ? navButton.textContent : pageName} page opened`;
   currentPageName = pageName;
   currentParam = param;
+  currentOwnership = ownership;
   closeMobileNav(false);
   requestAnimationFrame(() => window.scrollTo({ top: pageScrollMemory.get(pageName) || 0, behavior: 'instant' }));
   PAGE_LOADERS.get(pageName)?.();
@@ -107,7 +120,7 @@ document.querySelectorAll('.nav button').forEach(btn => {
 {
   const initialRoute = routeFromHash();
   const initialPage = initialRoute?.page;
-  if (initialPage && (initialPage !== currentPageName || initialRoute.param)) applyRoute(initialRoute);
+  if (initialPage && (initialPage !== currentPageName || initialRoute.param || initialRoute.ownership)) applyRoute(initialRoute);
   else if (location.hash && !initialPage) history.replaceState(null, '', location.pathname + location.search);
 }
 

@@ -132,8 +132,7 @@ test('reduced-motion preference and visible focus styling are present', () => {
 });
 
 test('reactive search and mutation feedback expose live status regions', () => {
-  assert.match(html, /id="invFilterSummary"[^>]*role="status"[^>]*aria-live="polite"/);
-  assert.match(html, /id="addFilterSummary"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html, /id="itemsFilterSummary"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(html, /id="toastRegion"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(frontendJs, /function showToast\(/);
   assert.match(frontendJs, /function receiptHtml\(/);
@@ -199,7 +198,7 @@ test('overview rig build hides its internal row behind the shared technical disc
 });
 
 test('remaining pages share one consistent full-width tier', () => {
-  assert.match(frontendCss, /#page-inventory, #page-add-items, #page-rigs, #page-hub-upgrades, #page-weapon-xp, #page-characters, #page-character, #page-vendors, #page-repair, #page-crafting, #page-backups, #page-weapon-builds, #page-presets, #page-stats \{ max-width:var\(--content-wide\)/);
+  assert.match(frontendCss, /#page-items, #page-rigs, #page-hub-upgrades, #page-weapon-xp, #page-characters, #page-character, #page-vendors, #page-repair, #page-crafting, #page-backups, #page-weapon-builds, #page-presets, #page-stats \{ max-width:var\(--content-wide\)/);
   assert.match(frontendCss, /#page-settings, #page-diagnostics \{ max-width:var\(--content-wide\)/);
 });
 
@@ -235,7 +234,7 @@ test('value editors are explicitly opted in and bind one primary submit safely',
   assert.match(frontendJs, /import \{ bindValueEditors \} from '\.\.\/value-editor\.mjs';/);
   assert.match(frontendJs, /bindValueEditors\(\);/);
   assert.doesNotMatch(frontendJs, /QUICK_SUBMIT_SCOPE|function nextButtonFor/);
-  for (const source of ['inventory/list.mjs', 'inventory/add-items.mjs', 'weapons.mjs', 'vendors-repair.mjs', 'dashboard.mjs', 'characters.mjs']) {
+  for (const source of ['inventory/items.mjs', 'weapons.mjs', 'vendors-repair.mjs', 'dashboard.mjs', 'characters.mjs']) {
     const moduleJs = fs.readFileSync(path.join(publicRoot, 'modules', 'features', source), 'utf8');
     assert.match(moduleJs, /value-editor/);
     assert.match(moduleJs, /data-value-submit/);
@@ -246,7 +245,7 @@ test('value editors are explicitly opted in and bind one primary submit safely',
 
 test('filter toolbars are labelled landmarks with shared sticky behavior and scoped clear actions', () => {
   const filterBars = [...html.matchAll(/<div class="[^"]*\bfilter-bar\b[^"]*"[^>]*>/g)].map(match => match[0]);
-  assert.equal(filterBars.length, 8);
+  assert.equal(filterBars.length, 7);
   for (const bar of filterBars) {
     assert.match(bar, /\bfilter-bar--sticky\b/);
     assert.match(bar, /role="search"/);
@@ -266,8 +265,7 @@ test('inventory and add-item cards expose local iconography and visible taxonomy
   assert.match(frontendJs, /export function itemIdentityHtml/);
   assert.match(frontendJs, /itemTypeIcon\(category, subtype\)/);
   assert.match(frontendJs, /itemCategoryPills\(category, subtype, sourceMap\)/);
-  assert.match(frontendJs, /category: r\.d\.cat,[\s\S]*subtype: r\.d\.sub/);
-  assert.match(frontendJs, /category: r\.grp,[\s\S]*subtype: r\.sub \|\| r\.category/);
+  assert.match(frontendJs, /category: row\.d\.cat,[\s\S]*subtype: row\.d\.sub/);
 });
 
 test('app-wide decorative icons render through the local SVG registry', () => {
@@ -283,20 +281,22 @@ test('add-items source filtering trusts canonical inventory maps', () => {
   assert.match(frontendJs, /sourceMap !== 'Items'/);
 });
 
-test('manage and add-items share one canonical presentation taxonomy', () => {
+test('owned and catalog-only items share one canonical presentation taxonomy', () => {
   assert.match(frontendJs, /function itemPresentation\(name, meta = \{\}\)/);
   assert.match(frontendJs, /if \(e\) return itemPresentation\(name, e\)/);
-  assert.match(frontendJs, /const presentation = itemPresentation\(c\.id, c\)/);
-  assert.match(frontendJs, /const ADD_CAT_ORDER = ITEM_CAT_ORDER/);
+  assert.match(frontendJs, /itemPresentation\(entry\.name, meta\)/);
+  assert.match(frontendJs, /itemPresentation\(meta\.id, meta\)/);
 });
 
-test('manage and add-items expose the same primary filter anatomy', () => {
-  for (const id of ['inventorySearch', 'inventoryFilter', 'inventorySubFilter', 'inventorySource', 'inventoryQty', 'addSearch', 'addFilter', 'addSubFilter', 'addSource', 'addState']) {
+test('the merged Items page has one filter bar with an ownership filter', () => {
+  for (const id of ['itemsSearch', 'itemsOwnership', 'itemsCategory', 'itemsSubFilter', 'itemsSource', 'itemsQty', 'itemsInvalidOnly', 'clearItemsFiltersButton']) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
+  assert.doesNotMatch(html, /id="(?:inventory|add)(?:Search|Filter|SubFilter|Source|Qty|State|InvalidOnly)"/);
   assert.doesNotMatch(html + frontendJs, /addMissingOnly|addBaseWeaponsOnly/);
-  assert.match(frontendJs, /stateFilter === 'missing'/);
-  assert.match(frontendJs, /stateFilter === 'owned'/);
+  for (const value of ['all', 'owned', 'missing', 'empty']) assert.match(html, new RegExp(`<option value="${value}"`));
+  assert.match(frontendJs, /if \(mode === 'owned'\)/);
+  assert.match(frontendJs, /if \(mode === 'missing'\)/);
 });
 
 test('vendors render as cards with an accessible three-stage trust track', () => {
