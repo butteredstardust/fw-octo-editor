@@ -1,0 +1,10 @@
+# Gitleaks false positives. Each line is a finding fingerprint from the Gitleaks log.
+# Game item IDs and fixed test keys, not secrets.
+8d81618991bdb94763262dea8b5a405a965b1264:webapp/test/gvasService.inventory-collisions.test.js:generic-api-key:12
+8d81618991bdb94763262dea8b5a405a965b1264:webapp/test/gvasService.inventory-collisions.test.js:generic-api-key:16
+e64a3ad1c85fa91ddcad1c1daa427a6d9faac82e:webapp/test/keyResourceBuild.test.js:generic-api-key:9
+6fc00766b80a5e1791201af91dcac5b19f3f103b:webapp/test/rigs.test.js:generic-api-key:14
+6fc00766b80a5e1791201af91dcac5b19f3f103b:webapp/test/rigs.test.js:generic-api-key:67
+6fc00766b80a5e1791201af91dcac5b19f3f103b:webapp/test/helpers/api-harness.js:generic-api-key:12
+6fc00766b80a5e1791201af91dcac5b19f3f103b:webapp/test/api.boundary.test.js:generic-api-key:28
+6fc00766b80a5e1791201af91dcac5b19f3f103b:webapp/public/items.csv:generic-api-key:289

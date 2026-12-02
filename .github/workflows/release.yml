@@ -3,6 +3,20 @@ name: Build and Release
 on:
   push:
     branches: [main]
+    # A change that reaches neither the installer nor the release does not release. It ships with
+    # the next release. Later patterns override earlier ones. ACKNOWLEDGEMENTS.md ships in the
+    # installer, and a change to this file releases so that the change is tested.
+    paths:
+      - '**'
+      - '!**.md'
+      - 'ACKNOWLEDGEMENTS.md'
+      - '!docs/**'
+      - '!reference/**'
+      - '!webapp/test/**'
+      - '!.github/**'
+      - '.github/workflows/release.yml'
+      - '!.gitignore'
+      - '!.gitleaksignore'
   workflow_dispatch:
 
 # One release at a time, none cancelled halfway. A queued run checks out main when it starts, so it
@@ -17,29 +31,42 @@ permissions:
 jobs:
   build-and-release:
     runs-on: windows-latest
+    timeout-minutes: 60
     env:
       FW_SQLITE_BIN: ${{ github.workspace }}\tools\sqlite3mc\bin\sqlite3mc_shell_x64.exe
       GVAS_UESAVE_BIN: ${{ github.workspace }}\tools\uesave-src\target\release\uesave.exe
       FW_RELEASE_KEY_FILE: ${{ github.workspace }}\fwinter-db-key.txt
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: webapp/package-lock.json
 
       - name: Install webapp dependencies
         run: npm ci
         working-directory: webapp
 
+      # The Chocolatey feed answers 504 now and then; retry before failing the release.
       - name: Install Inno Setup 6
-        run: choco install innosetup -y
+        shell: pwsh
+        run: |
+          foreach ($attempt in 1..5) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -eq 0) { break }
+            if ($attempt -eq 5) { throw "choco install innosetup failed $attempt times" }
+            Start-Sleep -Seconds (30 * $attempt)
+          }
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
 
       - name: Build uesave
         run: |
@@ -156,7 +183,7 @@ jobs:
         working-directory: ${{ github.workspace }}
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: installer
           path: releases/fwinter-save-editor-*.exe
