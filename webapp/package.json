@@ -39,8 +39,8 @@
     "express": "^4.22.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
-    "chart.js": "^4.5.1",
+    "@playwright/test": "^1.65.1",
+    "chart.js": "^4.6.2",
     "eslint": "^9.39.5",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2"
