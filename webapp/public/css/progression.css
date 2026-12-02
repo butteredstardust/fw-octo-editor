@@ -169,3 +169,5 @@
     }
 
     .hub-quest-gate { overflow-wrap:anywhere; }
+    .hub-quest-progress { display:flex; flex-wrap:wrap; gap:.3rem .85rem; margin:.4rem .15rem .75rem; color:var(--text-2); font-size:.8rem; }
+    .hub-quest-progress strong { color:var(--text); }

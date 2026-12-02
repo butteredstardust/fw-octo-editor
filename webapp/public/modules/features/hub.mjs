@@ -7,11 +7,18 @@ function addCanonicalComponents(...args) { return FW.addCanonicalComponents(...a
 
 let _hubInventory = {};
 let _hubUnlockedTags = new Set();
+let _cradleQuestProgress = {};
+const CRADLE_GROUP = 'Cognition Cradle';
+const CRADLE_QUEST_LABELS = ['Not started', 'In progress', 'Ready to turn in', 'Complete'];
+
 async function loadHubUpgrades() {
   showLoading(document.getElementById('hubUpgradesList'), 8, 'Loading Innards upgrades');
   try {
-    const [upgrades, items] = await Promise.all([api('/hub-upgrades'), api('/inventory')]);
+    const [upgrades, items, questProgress] = await Promise.all([
+      api('/hub-upgrades'), api('/inventory'), api('/hub-upgrades/quest-progress')
+    ]);
     _hubInventory = Object.fromEntries(items.map(item => [item.name, item.quantity]));
+    _cradleQuestProgress = questProgress;
     // PlayerUpgrades also contains GIFT.* cosmetics and unrelated gameplay flags.
     // This page models Innards construction only, so intersect the save rows with
     // the reviewed canonical upgrade tags before rendering or counting them.
@@ -24,6 +31,14 @@ async function loadHubUpgrades() {
   } catch (err) {
     setRenderedHtml(document.getElementById('hubUpgradesList'), loadErrorHtml('Innards upgrades', err));
   }
+}
+
+function cradleQuestProgressHtml(questTags) {
+  const stages = questTags.map((tag, index) => {
+    const state = CRADLE_QUEST_LABELS[_cradleQuestProgress[tag] ?? 0] || 'Unknown';
+    return `<span>Pt. ${index + 1} <strong>${state}</strong></span>`;
+  });
+  return `<p class="hub-quest-progress"><span>A Cost Will Be Paid</span>${stages.join('')}</p>`;
 }
 
 // Current unlocked/available/locked status for a tag, independent of search --
@@ -80,14 +95,18 @@ function renderHubUpgrades(unlockedTags) {
     let catBodyHtml = '';
     let catHasVisible = false;
      for (const [group, tags] of Object.entries(groups)) {
-        const visibleTags = tags.filter(t => matchingTags.has(t));
+        const visibleTags = tags.filter(t => matchingTags.has(t))
+          .sort((a, b) => HUB_UPGRADE_META[a].prerequisiteChain.length - HUB_UPGRADE_META[b].prerequisiteChain.length);
         if (!visibleTags.length) continue;
         catHasVisible = true;
         const groupBuilt = tags.filter(t => unlockedTags.has(t)).length;
         const groupTotal = tags.length;
+        const isCradle = group === CRADLE_GROUP;
+        const questProgress = isCradle ? cradleQuestProgressHtml(HUB_UPGRADE_META[tags[0]].questUpgradeTags) : '';
         const progress = `<span class="hub-group-progress ${groupBuilt === groupTotal ? 'complete' : ''}">${groupBuilt} / ${groupTotal} built</span>`;
         catBodyHtml += `<section class="hub-group" aria-label="${esc(group)}">
           <h4 class="hub-group-heading"><span class="hub-group-title">${esc(group)}</span>${progress}</h4>
+          ${questProgress}
           <div class="hub-cards">`;
         for (const tag of visibleTags) {
           const meta = HUB_UPGRADE_META[tag];
@@ -97,7 +116,7 @@ function renderHubUpgrades(unlockedTags) {
           const prerequisites = meta.prerequisiteChain.map(required =>
             `<div class="hub-prereq ${unlockedTags.has(required) ? '' : 'unmet'}">Requires: ${esc(HUB_UPGRADE_META[required].name)}${unlockedTags.has(required) ? ' ✓' : ' ✗'}</div>`
           ).join('');
-          const questGate = meta.questUpgradeTags.length
+          const questGate = !isCradle && meta.questUpgradeTags.length
             ? `<div class="hub-prereq hub-quest-gate">Quest-gated: ${esc(meta.questUpgradeTags.join(', '))}</div>`
             : '';
           const water = meta.water;
@@ -125,7 +144,7 @@ function renderHubUpgrades(unlockedTags) {
           const blockingDependentName = blockingDependentTag ? (HUB_UPGRADE_META[blockingDependentTag]?.name || blockingDependentTag) : '';
           const canRemove = unlocked && !blockingDependentTag && !permanent;
           const status = unlocked ? 'unlocked' : (prereqMet ? 'available' : 'locked');
-          const statusLabel = unlocked ? 'Unlocked' : (prereqMet ? 'Available to unlock' : 'Locked — needs prerequisite');
+          const statusLabel = unlocked ? 'Unlocked' : (prereqMet ? (isCradle ? 'No build recorded' : 'Available to unlock') : 'Locked — needs prerequisite');
           const canAddMaterials = !unlocked && prereqMet && !permanent && addableMissing > 0;
           let actions;
           if (permanent) {

@@ -18,6 +18,16 @@ async function listHubUpgrades(key) {
   });
 }
 
+async function getHubQuestProgress(key) {
+  const rows = await runShell(getSavePaths()[0], key, [
+    "SELECT QuestName, Status FROM Quests WHERE QuestName LIKE 'Quest.SideQuest.BuildBossRoom.%'"
+  ]);
+  return Object.fromEntries(rows.map(row => {
+    const [tag, status] = row.split('|');
+    return [tag, parseInt(status, 10)];
+  }));
+}
+
 async function setHubUpgrades(key, tags) {
   if (!Array.isArray(tags)) throw new Error('tags must be an array');
   const requested=[...new Set(tags.map(tag=>String(tag)))];
@@ -65,5 +75,6 @@ async function setHubUpgrades(key, tags) {
 
 module.exports = {
   listHubUpgrades,
+  getHubQuestProgress,
   setHubUpgrades
 };

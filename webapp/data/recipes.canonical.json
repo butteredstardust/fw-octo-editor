@@ -3779,14 +3779,19 @@
           }
         ],
         "upgradeTag": "Hub.Upgrade.Category.BossRoom.02",
-        "requiredUpgradeTags": [],
+        "requiredUpgradeTags": [
+          "Hub.Upgrade.Category.BossRoom.01"
+        ],
         "questUpgradeTags": [
           "Quest.SideQuest.BuildBossRoom.01.BuildBaseRoom",
           "Quest.SideQuest.BuildBossRoom.02.UpgradeRoom01",
           "Quest.SideQuest.BuildBossRoom.03.UpgradeRoom02"
         ],
         "category": "Terminal",
-        "prerequisiteChain": []
+        "prerequisiteChain": [
+          "Hub.Upgrade.Category.BossRoom.00",
+          "Hub.Upgrade.Category.BossRoom.01"
+        ]
       },
       {
         "id": "Cognition Cradle Frame1",
@@ -3864,14 +3869,18 @@
           }
         ],
         "upgradeTag": "Hub.Upgrade.Category.BossRoom.01",
-        "requiredUpgradeTags": [],
+        "requiredUpgradeTags": [
+          "Hub.Upgrade.Category.BossRoom.00"
+        ],
         "questUpgradeTags": [
           "Quest.SideQuest.BuildBossRoom.01.BuildBaseRoom",
           "Quest.SideQuest.BuildBossRoom.02.UpgradeRoom01",
           "Quest.SideQuest.BuildBossRoom.03.UpgradeRoom02"
         ],
         "category": "Terminal",
-        "prerequisiteChain": []
+        "prerequisiteChain": [
+          "Hub.Upgrade.Category.BossRoom.00"
+        ]
       },
       {
         "id": "Dog House1",

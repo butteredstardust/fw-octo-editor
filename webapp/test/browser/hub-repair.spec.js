@@ -28,7 +28,7 @@ const repairFixture = {
   finished: { state: 'finished', repair: { name: 'Recipe.RepairWeapon', completionIso: new Date(NOW - 86400e3 * 90).toISOString(), remainingMs: -86400e3 * 90, state: 'finished', active: false, ready: true, weapon: null, weaponKnown: false } }
 };
 
-async function mockApi(page, { repairState = 'empty', hub = [] } = {}) {
+async function mockApi(page, { repairState = 'empty', hub = [], questProgress = {} } = {}) {
   const mutations = [];
   await page.route('**/api/**', route => {
     const request = route.request();
@@ -38,6 +38,7 @@ async function mockApi(page, { repairState = 'empty', hub = [] } = {}) {
     if (pathname === '/api/session') body = { csrfToken: 't' };
     else if (pathname === '/api/status') body = { gameRunning: [], compatibility: { compatible: true }, writeReady: true, mutation: {}, activeSaveDir: 'fixture', blockingReasons: [] };
     else if (pathname === '/api/hub-upgrades') body = hub;
+    else if (pathname === '/api/hub-upgrades/quest-progress') body = questProgress;
     else if (pathname === '/api/inventory') body = [];
     else if (pathname === '/api/repair') body = { ...repairFixture[repairState], benchUnlocked: true, iffs: IFFS, destroyed: DESTROYED };
     else if (pathname === '/api/dashboard') body = { character: { tag: 'Pawn.Player.Gunhead', shortName: 'Gunhead', level: 1, xp: 0 }, loadout: {}, quests: [], inventory: [], currencies: { WaterBarrels: 1, TestCurrency: 1 } };
@@ -145,6 +146,34 @@ test('hub: flat sections with counts, grouped rows with N / M built, explicit gr
   const tower = page.locator('[data-upgrade-tag$="TransRoom.00"]');
   await expect(tower.locator('.hub-quest-gate')).toHaveText('Quest-gated: Quest.SideQuest.TransTower.01');
   await expect(tower.getByRole('button', { name: 'Grant (free)' })).toBeEnabled();
+});
+
+test('Cradle shows quest progress alongside construction in prerequisite order', async ({ page }) => {
+  const hub = [];
+  const mutations = await mockApi(page, { hub, questProgress: {
+    'Quest.SideQuest.BuildBossRoom.01.BuildBaseRoom': 3,
+    'Quest.SideQuest.BuildBossRoom.02.UpgradeRoom01': 1
+  } });
+  await page.goto(`${baseURL}/#hub-upgrades`);
+  const cradle = page.getByRole('region', { name: 'Cognition Cradle', exact: true });
+  await expect(cradle.locator('.hub-card h5')).toHaveText([
+    'The Cognition Cradle', 'Cradle Frame / Power Supply', 'Cradle Containment Chamber'
+  ]);
+  await expect(cradle.locator('.hub-quest-progress')).toContainText('Pt. 1 Complete');
+  await expect(cradle.locator('.hub-quest-progress')).toContainText('Pt. 2 In progress');
+  await expect(cradle.locator('.hub-group-progress')).toHaveText('0 / 3 built');
+  const [base, frame, chamber] = await cradle.locator('.hub-card').all();
+  await expect(base.locator('.hub-pill')).toHaveText('No build recorded');
+  await expect(frame.getByRole('button', { name: 'Grant (free)' })).toBeDisabled();
+  await expect(chamber.getByRole('button', { name: 'Grant (free)' })).toBeDisabled();
+
+  hub.push({ upgradeTag: 'Hub.Upgrade.Category.BossRoom.00', permanent: 0 });
+  await page.reload();
+  await expect(cradle.locator('.hub-group-progress')).toHaveText('1 / 3 built');
+  await expect(base.locator('.hub-pill')).toHaveText('Unlocked');
+  await expect(frame.getByRole('button', { name: 'Grant (free)' })).toBeEnabled();
+  await expect(chamber.getByRole('button', { name: 'Grant (free)' })).toBeDisabled();
+  expect(mutations).toEqual([]);
 });
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]) {

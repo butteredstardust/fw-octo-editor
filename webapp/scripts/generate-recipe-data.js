@@ -163,7 +163,9 @@ const upgrades = snapshot.recipes.filter(row => row.RecipeType === 'Building').m
     ...previous,
     upgradeTag,
     prerequisiteName: null,
-    requiredUpgradeTags: game.requiredUpgradeTags,
+    // The Cradle tables list the quest gates. The construction sequence is
+    // documented at https://theforeverwinter.wiki.gg/wiki/Cognition_Cradle.
+    requiredUpgradeTags: [...new Set([...game.requiredUpgradeTags, ...(overrides.upgradePrerequisites[upgradeTag] || [])])],
     questUpgradeTags: game.questUpgradeTags,
     category: game.category,
     minimumWater: game.water,

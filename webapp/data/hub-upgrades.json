@@ -44,12 +44,17 @@
     {
       "tag": "Hub.Upgrade.Category.BossRoom.02",
       "recipeId": "Cognition Cradle Containment Chamber1",
-      "prerequisiteChain": []
+      "prerequisiteChain": [
+        "Hub.Upgrade.Category.BossRoom.00",
+        "Hub.Upgrade.Category.BossRoom.01"
+      ]
     },
     {
       "tag": "Hub.Upgrade.Category.BossRoom.01",
       "recipeId": "Cognition Cradle Frame1",
-      "prerequisiteChain": []
+      "prerequisiteChain": [
+        "Hub.Upgrade.Category.BossRoom.00"
+      ]
     },
     {
       "tag": "Hub.Upgrade.Category.DogHouse",

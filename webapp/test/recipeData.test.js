@@ -43,12 +43,17 @@ const catalogIds = new Map(Object.keys(catalog).map(id => [id.toLowerCase(), id]
 const canonicalId = id => catalogIds.get(id.toLowerCase()) || id;
 const ingredients = rows => Object.fromEntries(rows.map(({ itemId, quantity }) => [canonicalId(itemId), quantity]));
 
-test('generated hub data preserves costs, categories, quest gates and transitive prerequisites from the game', async () => {
+test('generated hub data preserves game costs, categories and quest gates with reviewed construction prerequisites', async () => {
   assert.equal(upgradesByTag.size, 36);
   assert.equal(hub.supportedGameVersion, '27071276');
   assert.equal(gameHub.gameBuild, hub.supportedGameVersion);
   const { HUB_UPGRADE_META } = await import('../public/modules/game-data.mjs');
   const gameUpgrades = new Map(gameHub.upgrades.map(row => [row.tag, row]));
+  const cradlePrerequisites = new Map([
+    [hubPrefix + 'BossRoom.01', [hubPrefix + 'BossRoom.00']],
+    [hubPrefix + 'BossRoom.02', [hubPrefix + 'BossRoom.01']]
+  ]);
+  const expectedRequirements = tag => [...gameUpgrades.get(tag).requiredUpgradeTags, ...(cradlePrerequisites.get(tag) || [])];
   for (const { tag, prerequisiteChain } of hub.upgrades) {
     const actual = upgradesByTag.get(tag);
     const game = gameUpgrades.get(tag);
@@ -58,13 +63,13 @@ test('generated hub data preserves costs, categories, quest gates and transitive
       quests: actual.questUpgradeTags, category: actual.category
     }, {
       water: game.water, credits: game.credits, buildSeconds: game.buildSeconds,
-      items: ingredients(game.items), required: game.requiredUpgradeTags,
+      items: ingredients(game.items), required: expectedRequirements(tag),
       quests: game.questUpgradeTags, category: game.category
     });
-    const expectedChain = new Set(game.requiredUpgradeTags);
+    const expectedChain = new Set(expectedRequirements(tag));
     for (const required of expectedChain) {
       assert.notEqual(required, tag);
-      for (const ancestor of gameUpgrades.get(required).requiredUpgradeTags) expectedChain.add(ancestor);
+      for (const ancestor of expectedRequirements(required)) expectedChain.add(ancestor);
     }
     assert.deepEqual(new Set(prerequisiteChain), expectedChain);
     assert.deepEqual(actual.prerequisiteChain, prerequisiteChain);
@@ -80,7 +85,7 @@ test('verified Innards corrections and placeholder exclusions', () => {
   assert.equal(ingredients(upgrade('Bar.03').components).Alcohol01, 10);
   assert.deepEqual(upgrade('Crafting.Booster').requiredUpgradeTags,
     ['Crafting.Ammo', 'Crafting.WeaponParts', 'Crafting.WeaponRepairs'].map(id => hubPrefix + id));
-  for (const id of ['BossRoom.01', 'BossRoom.02', 'TransRoom.00', 'TvScreens.Mega']) {
+  for (const id of ['TransRoom.00', 'TvScreens.Mega']) {
     assert.deepEqual(upgrade(id).requiredUpgradeTags, []);
   }
   assert.deepEqual(upgrade('TransRoom.00').questUpgradeTags, ['Quest.SideQuest.TransTower.01']);
@@ -104,6 +109,11 @@ test('hub write rejects every missing Booster prerequisite and transitive water 
   await assert.rejects(() => setHubUpgrades(null, [waterBot]), {
     status: 422,
     incompletePrerequisites: ['v1', 'v2'].map(tier => ({ tag: waterBot, required: hubPrefix + 'Water.WaterBot.Delivery.' + tier }))
+  });
+  const chamber = hubPrefix + 'BossRoom.02';
+  await assert.rejects(() => setHubUpgrades(null, [chamber]), {
+    status: 422,
+    incompletePrerequisites: ['00', '01'].map(tier => ({ tag: chamber, required: hubPrefix + 'BossRoom.' + tier }))
   });
 });
 
