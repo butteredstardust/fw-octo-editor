@@ -9,7 +9,7 @@ const { getGameVersion, VERIFIED_GAME_VERSION } = require('./gameVersionService'
 const SQLITE_SHELL = process.env.FW_SQLITE_BIN || 'C:\\tmp\\fw-tools\\sqlite3mc\\bin\\sqlite3mc_shell_x64.exe';
 const UESAVE_BIN = process.env.GVAS_UESAVE_BIN || path.resolve(__dirname, '..', '..', 'tools', 'uesave-src', 'target', 'release', 'uesave.exe');
 const REQUIRED_TABLES = ['BinaryData','Characters','CharacterSkills','Currencies','Names','PlayerUpgrades','ScopedCounterValues'];
-const VERIFIED_STEAM_BUILD = '24479102';
+const VERIFIED_STEAM_BUILD = '27071276';
 
 function evaluateGameVersion(gameVersion) {
   const detected = !!gameVersion?.detected;

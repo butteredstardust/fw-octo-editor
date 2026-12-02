@@ -135,7 +135,7 @@ utils/
 ### `saveService.js`
 A 67-line facade re-exporting the domain modules under `services/save/*.js`, kept as a single entry point so existing `require('./services/saveService')` call sites across `routes/`, other `services/`, `scripts/`, and `test/` don't need to change. The primary relational-table service. Contains:
 - **Input validators**: `toNumber`, `toInteger`, `sqlStr`, `requireChangedRows`. All server-side; no client coercion is trusted.
-- **Character operations**: `listCharacters`, `updateCharacterLevel`, `setPrestige` (imports exact 28-row grant set from the reference save), `listCharacterDetails`, `setCharacterXp`, `setCharacterSkills`.
+- **Character operations**: `listCharacters`, `updateCharacterLevel`, `setPrestige` (applies the rule in `services/save/prestige-rule.js`: `Health.02..Health.<Level>` State 1, rows above the level and all `SpeedBuff` rows deleted, exact row-set verified), `listCharacterDetails`, `setCharacterXp`, `setCharacterSkills`, plus the SkillV2 tree (`getSkillTree`, `setSkillTree` in `services/save/skills.js`; pure helpers `computePoints`, `buildSkillTree`, `planSkillTreeChange` are unit-tested without a save).
 - **Hub upgrades**: `listHubUpgrades`, `setHubUpgrades` (preserves unknown tags, replaces managed set).
 - **Weapon XP**: `listWeaponXp`, `setWeaponXp`, `batchSetWeaponXp`, `getReferenceWeaponXp` (reads the 100% reference save on demand).
 - **Vendors**: `listFactionScores`, `setFactionScore`, `listTraderUnlocks`, `setTraderUnlock`.
@@ -219,16 +219,15 @@ Aggregated dashboard loading four endpoints in parallel:
 
 #### Characters (`page-characters`)
 - Loads `/api/characters` and `/api/dashboard` in parallel.
-- Renders a card grid with character metadata (icon, name, role, blurb, health, walk/sprint, skills).
-- Each card shows prestige level, XP with progress bar, and controls: Set Prestige (level only), Apply Prestige (level + skill reset), Set XP, Open Skill Editor.
+- Renders a card grid with character metadata (icon, name, role, blurb, health, walk/sprint, and the four SkillV2 tier names).
+- Each card shows prestige level, XP with progress bar, and controls: Set Prestige (level only), Apply Prestige (level + prestige health rows; learned skills are kept), Set XP, Open Skill Editor.
 - Active character is highlighted with an amber border and badge.
 
 #### Character Detail / Skill Editor (`page-character`)
-- Loads `/api/characters` and `/api/characters/:id/details`.
-- Shows prestige level, total health, speed bonus, XP with cap.
-- **Skill tracks**: Flat skill list grouped into tracks (e.g., "Sprinting Expert", "PST Expert"). Each track renders ordered nodes (tiers v1–v5 or numeric tiers). Gates (`AllowUse`) render as "Use" nodes. Nodes are clickable with ordering enforcement (higher tiers locked until previous tier is enabled).
-- **Prestige Bonuses**: Separate track showing all `PlayerSkill.Prestige.*` skills.
-- Apply Skills button batch-saves all toggled states.
+- Loads `/api/characters`, `/api/characters/:id/details` and `/api/characters/:id/skill-tree`.
+- Shows prestige level, approximate total health (`prestigeHealthBonus`), XP with cap.
+- **SkillV2 tree** (`/skill-tree`): points summary (available / full-tree cost, earned & spent), Tiers I–IV with drawback text, mode badge (ALWAYS ON / TRIGGERED), cost and owned/active state; Gunhead's tier I shows the four heads (equipped is display-only); the 10 ordered passives. Buy / Refund / Activate / Deactivate are **staged client-side** (`skill-stage`, `discard-skill-changes`) with the same rules the server enforces — tier N needs a tier N−1 skill owned, passives in order, one active skill per tier, points budget, no cascading refunds — and `apply-skill-tree` POSTs only the changed entries. Unknown leftover rows appear read-only under "Other skill rows".
+- **Prestige Bonuses**: separate grid showing whichever `PlayerSkill.Prestige.*` rows exist (Health 02..level; no speed track); `toggle-skill` + `apply-skills` still batch-save those flags via `/characters/:id/skills`.
 
 #### Hub Upgrades (`page-hub-upgrades`)
 - Loads `/api/hub-upgrades` and `/api/inventory` in parallel.
@@ -339,7 +338,7 @@ Aggregated dashboard loading four endpoints in parallel:
 All click actions are dispatched through a single `document.addEventListener('click', ...)` handler that reads `data-action` attributes. Supported actions include:
 - `set-resource`, `add-resource` — dashboard currencies/drones
 - `set-level`, `apply-prestige`, `set-character-xp`, `show-character` — characters
-- `set-detail-level`, `detail-prestige`, `set-detail-xp`, `toggle-skill`, `apply-skills` — character detail
+- `set-detail-level`, `detail-prestige`, `set-detail-xp`, `toggle-skill`, `apply-skills` (prestige flags), `skill-stage`, `discard-skill-changes`, `apply-skill-tree` — character detail
 - `bulk-hub`, `toggle-section`, `toggle-upgrade`, `add-upgrade-materials` — hub upgrades
 - `weapon-build-add-part`, `weapon-build-add`, `set-weapon-xp` — weapon builds
 - `update-item`, `set-quantity`, `add-item` — inventory
@@ -413,6 +412,7 @@ For GVAS/inventory writes, follow `gvasService.js`:
 - Recipe data lives in `data/recipes.canonical.json` and `public/modules/recipe-data.mjs`.
 - Weapon build data lives in `data/weapon-builds.canonical.json`.
 - Rig data lives in `data/rigs.json`.
+- SkillV2 tree data lives in `data/skills-v2.canonical.json` (see the data-files table below).
 - Generation scripts in `scripts/` fetch wiki snapshots and produce the canonical files.
 
 ### 6. Item Data Sources
@@ -442,6 +442,14 @@ and turret parts), so `inventoryMap` alone cannot build a resolvable RowHandle �
 `public/catalog.json` and read back by `dataTableFor()` in
 `services/gvas/inventory-write.js`; `test/inventoryEntry.test.js` guards the handle that
 actually gets written.
+
+### 7. SkillV2 Data File
+
+| File | Produced by | Authority for |
+|---|---|---|
+| `data/skills-v2.canonical.json` | **No npm script — extracted out-of-repo** with the CUE4Parse toolchain from `Content/FW/Player/Skills/_V2/` (`DT_SkillV2Tags`, `DT_SkillV2Costs`, `SD_SkillV2_*` assets, `ST_FW_UI_V2Skills`); regeneration scripts are kept out-of-repo under `.temp/iostore/skills-v2/` | Per-Scav tiers, skills, passives, costs, names/descriptions, Gunhead heads, and the game build it was read from |
+
+`services/save/skills.js` validates the file at load time (6 characters, 4 tiers, 10 passives, non-negative integer costs, unique well-formed tags) so a bad copy fails at boot. `activeTag`/`ownedTag` fields are runtime grant tags and are never written to the save. Refresh it only after a game update that changes the skill tables.
 
 ## Technical Debt & Architectural Observations
 

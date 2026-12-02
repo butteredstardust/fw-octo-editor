@@ -1,7 +1,7 @@
 import { FW, expose } from '../runtime.mjs';
 import { lifetimeSummaryHtml } from './lifetime-summary.mjs';
 
-const { api, esc, technicalDetails, appIcon, actionIcon, readIntegerInput, setLocalBusy, setOperationFeedback, showLoading, setRenderedHtml, showToast, receiptHtml, CHARACTER_META, prestigeBonus, PRESTIGE_MAX_FOR_WARNING, PRESTIGE_XP_CAP, WEAPON_META, userMessage, errorDetailHtml, loadErrorHtml, emptyStateHtml } = FW;
+const { api, esc, technicalDetails, appIcon, actionIcon, readIntegerInput, setLocalBusy, setOperationFeedback, showLoading, setRenderedHtml, showToast, receiptHtml, CHARACTER_META, prestigeBonus, PRESTIGE_XP_CAP, WEAPON_META, userMessage, errorDetailHtml, loadErrorHtml, emptyStateHtml } = FW;
 function describeItem(...args) { return FW.describeItem(...args); }
 function loadCatalog(...args) { return FW.loadCatalog(...args); }
 
@@ -41,7 +41,6 @@ function renderDashCharacter(character, loadout) {
   const lvl = parseInt(character.level, 10) || 0;
   const bonus = prestigeBonus(lvl);
   const totalHealth = (typeof meta.health === 'number') ? meta.health + bonus.health : '?';
-  const capped = lvl >= PRESTIGE_MAX_FOR_WARNING;
   const xpCap = PRESTIGE_XP_CAP[lvl] != null ? PRESTIGE_XP_CAP[lvl] : null;
   const xpPct = (xpCap && character.xp != null) ? Math.min(100, Math.round((character.xp / xpCap) * 100)) : null;
 
@@ -58,11 +57,11 @@ function renderDashCharacter(character, loadout) {
       </div>
     </div>
     <div class="char-hp">
-      <div class="char-hp-total">${totalHealth}<span class="char-hp-unit"> HP</span></div>
-      <div class="char-hp-breakdown">base ${meta.health}${bonus.health ? ` + <span class="pos">${bonus.health} prestige</span>` : ''}${bonus.speed ? ` &middot; <span class="pos">+${bonus.speed}% speed</span>` : ''}</div>
+      <div class="char-hp-total">${bonus.health && typeof totalHealth === 'number' ? '&asymp;' : ''}${totalHealth}<span class="char-hp-unit"> HP</span></div>
+      <div class="char-hp-breakdown">base ${meta.health}${bonus.health ? ` + <span class="pos" title="Approximate: the game also adds an unmodelled health modifier per prestige level">&asymp;${bonus.health} prestige</span>` : ''}</div>
     </div>
     <div class="dash-stats">
-      <div><span class="k">Prestige Level</span><span class="v">${lvl}${capped ? ' <span class="char-capped" title="Health and speed bonuses stop increasing past prestige level 24">&#9888; capped</span>' : ''}</span></div>
+      <div><span class="k">Prestige Level</span><span class="v">${lvl}</span></div>
       <div><span class="k">Walk / Sprint</span><span class="v">${meta.walk} / ${meta.sprint} m/s</span></div>
       <div class="char-xp-row" style="grid-column: 1 / -1">
         <span class="k">Character XP</span>

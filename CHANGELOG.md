@@ -6,10 +6,20 @@ yet reached `1.0.0` (see release blockers in `TODO.md`).
 
 ## [Unreleased]
 
-Adds Chart.js visualizations to the Stats page; otherwise an internal,
-behavior-preserving modularization pass.
+Supports the Nov 2026 game update (Steam build 27071276): the new per-Scav
+SkillV2 skill trees and the post-update prestige rows. Also adds Chart.js
+visualizations to the Stats page and an internal modularization pass.
 
 ### Added
+- SkillV2 skill tree support for the Nov 2026 game update (Steam build
+  27071276). New `GET`/`POST /api/characters/:id/skill-tree` endpoints
+  (`webapp/services/save/skills.js`) read and edit each Scav's new 4-tier +
+  10-passive tree (and Gunhead heads) from the new
+  `webapp/data/skills-v2.canonical.json`. Points are derived from the game's
+  `SkillV2.*` UserSettings and Counter.XP; edits enforce tier gating, passive
+  order, one enabled skill per tier, and the point budget, and refunds delete
+  the row. The canonical file is validated at load and was extracted
+  out-of-repo (CUE4Parse); `express` remains the only runtime dependency.
 - Stats page (`webapp/public/modules/features/stats.mjs`) now renders
   Chart.js visualizations — a faction combat-profile radar, a modded/unmodded
   weapons split, a territory-control stacked bar, and small-multiples panels
@@ -22,6 +32,22 @@ behavior-preserving modularization pass.
   a single runtime dependency (`express`) and no bundler.
 
 ### Changed
+- Apply prestige follows the game's post-update row set. `setPrestige`
+  (`webapp/services/save/characters.js`, rule in
+  `webapp/services/save/prestige-rule.js`) now writes
+  `PlayerSkill.Prestige.Health.02`..`Health.<Level>` (State 1), deletes Health
+  rows above the level, and deletes any `SpeedBuff` rows (the game's own
+  migration removed them) in one transaction, then verifies the exact row set.
+  Replaces the obsolete 28-row `prestige-skills.canonical.json`; the
+  `extract-prestige-reference.js` script and `prestige:extract-reference` npm
+  script are removed. The UI drops the speed bonus and the "max at 24" badges,
+  and shows prestige health as an approximation using values extracted from the
+  game files (build 27071276): +40 max health per level 2..50, +80 at level 25;
+  level 1 grants nothing and no level grants speed. The extra per-level
+  `HealthModifier` is not modelled.
+- Verified Steam build pin bumped to `27071276` (`compatibilityService.js`).
+  The verified semantic version in `gameVersionService.js` is unchanged
+  because the new build's version string has not been confirmed.
 - Split `webapp/services/saveService.js` and `webapp/services/gvasService.js`
   into domain modules under `webapp/services/save/` and `webapp/services/gvas/`
   respectively, with the original files kept as thin re-exporting facades so

@@ -51,6 +51,9 @@ const detailPrestige = feature('detailPrestige');
 const setDetailXp = feature('setDetailXp');
 const toggleSkillNode = feature('toggleSkillNode');
 const applyDetailSkills = feature('applyDetailSkills');
+const stageSkill = feature('stageSkill');
+const discardSkillChanges = feature('discardSkillChanges');
+const applySkillTree = feature('applySkillTree');
 const confirmBulkHub = feature('confirmBulkHub');
 const toggleSection = feature('toggleSection');
 const toggleHubUpgrade = feature('toggleHubUpgrade');
@@ -130,6 +133,9 @@ const actionHandlers = new Map([
   ['set-detail-xp', control => setDetailXp(control.dataset.id)],
   ['toggle-skill', control => toggleSkillNode(control)],
   ['apply-skills', control => applyDetailSkills(control.dataset.id)],
+  ['skill-stage', control => stageSkill(control)],
+  ['discard-skill-changes', () => discardSkillChanges()],
+  ['apply-skill-tree', control => applySkillTree(control.dataset.id)],
   ['bulk-hub', control => confirmBulkHub(control.dataset.enabled === 'true')],
   ['toggle-section', control => toggleSection(control.dataset.target, control)],
   ['toggle-upgrade', control => toggleHubUpgrade(control.dataset.tag, control.dataset.enabled === 'true')],

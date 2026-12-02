@@ -5,57 +5,55 @@ import { RECIPE_DATA } from './recipe-data.mjs';
 // CharacterGameplayTag. Stats are baseline values at prestige 0 / level 1.
 export const CHARACTER_META = {
   'Pawn.Player.Gunhead': {
-    name: 'Gunhead', icon: '🤖', role: 'Heavy weapons platform',
-    blurb: 'A cyborg chassis, not a normal scav. Highest health in the game and learns every weapon class to v5, but cannot perform melee executions and has no sprint speed skill.',
+    name: 'Gunhead', icon: '🤖', role: 'Heavy platform',
+    blurb: 'A cyborg chassis with the highest health in the game. Pins a squad down or pulls every gun in the area onto himself.',
     health: 1500, walk: 2.85, sprint: 3.54,
-    skills: ['PST Expert v5', 'RFL Expert v5', 'SMG Expert v5', 'SHG Expert v5', 'GRL Expert v5', 'HRF Expert v5', 'LMG Expert v5', 'HMG Expert v5', 'Weapon Variants (AK, RPD, AA12)']
+    skills: ['Head Variant', 'Unstoppable', 'Fire Base', 'Last Stand']
   },
   'Pawn.Player.Shaman': {
-    name: 'Shaman', icon: '🥁', role: 'CQC / shotgunner',
-    blurb: 'Fast and agile. Excels with shotguns and SMGs; gains sprint speed and carry capacity. Lightest non-Gunhead frame.',
+    name: 'Shaman', icon: '🥁', role: 'Seer / scout',
+    blurb: 'Reads the battlefield and the loot in ways no one else can. Fast and agile, with the lightest non-Gunhead frame.',
     health: 900, walk: 2.51, sprint: 5.27,
-    skills: ['SHG Expert v5', 'SMG Expert v5', 'Sprinting Expert v4', 'Carry Capacity v4', 'Stamina Training v5']
+    skills: ['Second Sight', 'Reading', 'Omen', 'Unnerve']
   },
   'Pawn.Player.MaskMan': {
-    name: 'Mask Man', icon: '😶', role: 'Rifle specialist',
-    blurb: 'Balanced rifleman with heavy-rifle and grenade-launcher training. Solid all-rounder.',
+    name: 'Mask Man', icon: '😶', role: 'Machine hacker',
+    blurb: 'Turns machines against each other and is left exposed while doing it.',
     health: 1150, walk: 1.97, sprint: 4.11,
-    skills: ['RFL Expert v5', 'GRL Training v4', 'HRF Training v4', 'LMG Training v4', 'Stamina Training v5']
+    skills: ['Subversion', 'Deep Hack', 'Retrofit', 'Ghost Signal']
   },
   'Pawn.Player.BagMan': {
-    name: 'Bag Man', icon: '🎒', role: 'Support / hauler',
-    blurb: 'The carrying king — highest carry capacity (v5) and strong weapon accuracy. Slowest sprinter.',
+    name: 'Bag Man', icon: '🎒', role: 'Hauler',
+    blurb: 'Sends his whole haul home mid-raid and keeps fighting gun in hand. Slowest sprinter.',
     health: 1000, walk: 2.19, sprint: 3.54,
-    skills: ['Carry Capacity v5', 'RFL Expert v5', 'HRF Expert v5', 'LMG Expert v5', 'GRL Training v4', 'Stamina Training v5']
+    skills: ['Pack Mule+', 'Heavy Lifting', 'Ballast', 'Emergency Eject']
   },
   'Pawn.Player.Girl': {
-    name: 'Scav Girl', icon: '👧', role: 'Agile skirmisher',
-    blurb: 'The fastest character in the game (top sprint speed) and a pistol/SMG expert. Glass cannon with the lowest base health.',
+    name: 'Scav Girl', icon: '👧', role: 'Stealth skirmisher',
+    blurb: 'Vanishes from enemy awareness but must travel light. The fastest character in the game, with the lowest base health.',
     health: 800, walk: 1.9, sprint: 5.47,
-    skills: ['PST Expert v5', 'SMG Expert v5', 'Sprinting Expert v5', 'Stamina Training v5', 'Rig Skills (Enhanced → Medium Gunrunner)']
+    skills: ['Ghost Protocol', 'Misdirection', 'Slipstream', 'Outrun']
   },
   'Pawn.Player.OldMan': {
-    name: 'Old Man', icon: '👴', role: 'Medic / rifleman',
-    blurb: 'Tanky support with Medical Expert (more health from consumables) plus rifle and heavy-rifle mastery and rig skills.',
+    name: 'Old Man', icon: '👴', role: 'Squad reviver',
+    blurb: 'Brings the whole squad back from the floor, once, at a price. The tankiest Scav.',
     health: 2250, walk: 2.67, sprint: 3.92,
-    skills: ['HRF Expert v5', 'Medical Expert v5', 'RFL Expert v5', 'Rig Skills (Medium → Heavy Container Gunrunner)', 'Stamina Training v5']
+    skills: ['Steady Hand', 'Bedside', 'Old Habits', 'Last Word']
   }
 };
 
-// Prestige stat bonuses per the wiki (https://theforeverwinter.wiki.gg/wiki/Characters#Prestige).
-// Index = prestige level (1-based). Each entry: [healthBonus, speedBonusPercent].
-// The bonus is a cumulative total added to base health. It maxes out at level 24
-// (1000 health / 15% speed); levels 25+ grant NO FURTHER gain, so they hold the
-// level-24 values (they do NOT drop to 0).
-const PRESTIGE_TABLE = {
-  1: [40, 0], 2: [80, 0], 3: [120, 0], 4: [160, 0], 5: [200, 0],
-  6: [240, 4], 7: [280, 4], 8: [320, 4], 9: [360, 4], 10: [400, 4],
-  11: [440, 4], 12: [480, 8], 13: [520, 8], 14: [560, 8], 15: [600, 8],
-  16: [640, 8], 17: [680, 12], 18: [720, 12], 19: [760, 12], 20: [800, 12],
-  21: [840, 12], 22: [880, 12], 23: [920, 12], 24: [1000, 15]
-};
-export const PRESTIGE_CAP_LEVEL = 24;       // highest level that still grants a bonus
-export const PRESTIGE_MAX_FOR_WARNING = 25;  // levels >= this grant no further stats
+// Prestige max-health bonus. Extracted from GE_Skill_Prestige_HealthBoost_Lvl_NN /
+// DT_PrestigeLevels, build 27071276: level 1 grants nothing; each level 2..50
+// grants one PlayerSkill.Prestige.Health.NN row worth MaxHealth +40, except
+// level 25 which is +80. No level grants speed. Each level also adds a
+// HealthModifier +0.025 (FWPlayerAttributeSet_SkillTree) whose effect is
+// unknown and not modelled, so totals are shown as approximations ("≈").
+const PRESTIGE_MAX_LEVEL = 50;
+export function prestigeHealthBonus(level) {
+  const lvl = Math.max(0, Math.min(parseInt(level, 10) || 0, PRESTIGE_MAX_LEVEL));
+  if (lvl < 2) return 0;
+  return 40 * (lvl - 1) + (lvl >= 25 ? 40 : 0);
+}
 
 // XP required to reach each prestige level (wiki "XP Required" column) = the
 // XP cap shown for that level. Index = prestige level (1-based).
@@ -68,11 +66,7 @@ export const PRESTIGE_XP_CAP = {
 };
 
 export function prestigeBonus(level) {
-  const raw = parseInt(level, 10) || 0;
-  if (raw < 1) return { health: 0, speed: 0 };
-  const lvl = Math.min(raw, PRESTIGE_CAP_LEVEL); // 25+ holds the level-24 max
-  const [h, s] = PRESTIGE_TABLE[lvl] || [0, 0];
-  return { health: h, speed: s };
+  return { health: prestigeHealthBonus(level) };
 }
 
 // Friendly metadata for Innards (Hub) upgrades. Sourced from the wiki

@@ -2,21 +2,7 @@ const { runShell } = require('../../utils/validation');
 const { getSavePaths } = require('./paths');
 const { toNumber, toInteger, sqlStr, requireChangedRows } = require('./validators');
 const { withWriteReceipt } = require('./receipt');
-const PRESTIGE_SKILLS_DATA = require('../../data/prestige-skills.canonical.json');
-
-// Extracted once from the 100% reference save via
-// scripts/extract-prestige-reference.js -- see that script's header comment.
-// Validated at load time so a corrupted/hand-edited canonical file fails
-// fast at boot rather than silently writing wrong grants into a real save.
-if (!Array.isArray(PRESTIGE_SKILLS_DATA.skills) || PRESTIGE_SKILLS_DATA.skills.length !== 28) {
-  throw new Error(`prestige-skills.canonical.json is malformed: expected 28 skills, got ${PRESTIGE_SKILLS_DATA.skills && PRESTIGE_SKILLS_DATA.skills.length}`);
-}
-const PRESTIGE_SKILLS = PRESTIGE_SKILLS_DATA.skills.map(skill => {
-  if (!/^PlayerSkill\.Prestige\.(Health|SpeedBuff)\.\d{2}$/.test(skill.name) || !Number.isInteger(skill.threshold)) {
-    throw new Error(`prestige-skills.canonical.json has a malformed entry: ${JSON.stringify(skill)}`);
-  }
-  return skill;
-});
+const { PRESTIGE_MAX_LEVEL, PRESTIGE_PREFIX, PRESTIGE_HEALTH_PREFIX, PRESTIGE_SPEED_PREFIX, prestigeHealthRowNames } = require('./prestige-rule');
 
 async function listCharacters(key) {
   const dbPath = getSavePaths()[0];
@@ -63,41 +49,61 @@ async function updateCharacterLevel(key, characterId, level) {
   });
 }
 
+// Sets Characters.Level and makes the character's prestige rows match the rule
+// in prestige-rule.js (Health.02..Health.<level> State 1; nothing above; no
+// SpeedBuff). Learned tree skills are never touched. Existing SpeedBuff rows
+// are deleted because the game's own Nov 2026 migration removed them.
 async function setPrestige(key, characterId, targetLevel) {
   const dbPath = getSavePaths()[0];
-  const lvl = toInteger(targetLevel, 'targetLevel', { min: 0, max: 50 });
+  const lvl = toInteger(targetLevel, 'targetLevel', { min: 0, max: PRESTIGE_MAX_LEVEL });
   const cid = toInteger(characterId, 'characterId', { min: 1 });
-  const grants = PRESTIGE_SKILLS.map(skill => ({
-    rawName: skill.name,
-    name: sqlStr(skill.name, 'skillName'),
-    state: lvl >= skill.threshold ? 1 : 0
-  }));
+  const expected = prestigeHealthRowNames(lvl);
+  const expectedSet = new Set(expected);
 
   return withWriteReceipt(dbPath, key, async () => {
+    const existingRows = await runShell(dbPath, key, [
+      `SELECT SkillName FROM CharacterSkills WHERE CharacterTypeID = ${cid} AND SkillName LIKE '${PRESTIGE_PREFIX}%' ORDER BY SkillName`
+    ]);
+    const existing = existingRows.map(row => row.trim());
+    const speedToDelete = existing.filter(name => name.startsWith(PRESTIGE_SPEED_PREFIX)).length;
+    const healthToDelete = existing.filter(name => name.startsWith(PRESTIGE_HEALTH_PREFIX) && !expectedSet.has(name)).length;
+    const notIn = expected.length ? ` AND SkillName NOT IN (${expected.map(name => `'${sqlStr(name, 'skillName')}'`).join(', ')})` : '';
+
     const mutation = await runShell(dbPath, key, [
       `BEGIN IMMEDIATE`,
       `UPDATE Characters SET Level = ${lvl} WHERE CharacterTypeID = ${cid}`,
       `SELECT changes()`,
-      ...grants.flatMap(grant => [
-        `INSERT INTO CharacterSkills(CharacterTypeID, SkillName, State) VALUES(${cid}, '${grant.name}', ${grant.state}) ON CONFLICT(CharacterTypeID, SkillName) DO UPDATE SET State = excluded.State`,
+      ...expected.flatMap(name => [
+        `INSERT INTO CharacterSkills(CharacterTypeID, SkillName, State) VALUES(${cid}, '${sqlStr(name, 'skillName')}', 1) ON CONFLICT(CharacterTypeID, SkillName) DO UPDATE SET State = excluded.State`,
         `SELECT changes()`
       ]),
+      `DELETE FROM CharacterSkills WHERE CharacterTypeID = ${cid} AND SkillName LIKE '${PRESTIGE_SPEED_PREFIX}%'`,
+      `SELECT changes()`,
+      `DELETE FROM CharacterSkills WHERE CharacterTypeID = ${cid} AND SkillName LIKE '${PRESTIGE_HEALTH_PREFIX}%'${notIn}`,
+      `SELECT changes()`,
       `COMMIT`
     ]);
     requireChangedRows(mutation[0], 1, 'Prestige character update');
-    mutation.slice(1).forEach((raw, index) => requireChangedRows(raw, 1, `Prestige grant ${grants[index].rawName}`));
+    expected.forEach((name, index) => requireChangedRows(mutation[1 + index], 1, `Prestige grant ${name}`));
+    requireChangedRows(mutation[1 + expected.length], speedToDelete, 'Prestige SpeedBuff cleanup');
+    requireChangedRows(mutation[2 + expected.length], healthToDelete, 'Prestige Health rows above level');
+
     const verification = await runShell(dbPath, key, [
       `SELECT Level FROM Characters WHERE CharacterTypeID = ${cid}`,
-      `SELECT SkillName, State FROM CharacterSkills WHERE CharacterTypeID = ${cid} AND SkillName LIKE 'PlayerSkill.Prestige.%' ORDER BY SkillName`
+      `SELECT SkillName, State FROM CharacterSkills WHERE CharacterTypeID = ${cid} AND SkillName LIKE '${PRESTIGE_PREFIX}%' ORDER BY SkillName`
     ]);
-    if (Number.parseInt(verification[0], 10) !== lvl || verification.length !== 29) throw Object.assign(new Error('Prestige verification failed'), { status: 422 });
-    const actual = new Map(verification.slice(1).map(row => { const [name, state] = row.split('|'); return [name, Number.parseInt(state, 10)]; }));
-    if (grants.some(grant => actual.get(grant.rawName) !== grant.state)) throw Object.assign(new Error('Prestige grant verification failed'), { status: 422 });
+    if (Number.parseInt(verification[0], 10) !== lvl) throw Object.assign(new Error('Prestige level verification failed'), { status: 422 });
+    const actual = verification.slice(1).map(row => { const [name, state] = row.trim().split('|'); return [name, Number.parseInt(state, 10)]; });
+    const exact = actual.length === expected.length && actual.every(([name, state]) => expectedSet.has(name) && state === 1) && new Set(actual.map(([name]) => name)).size === expected.length;
+    if (!exact) throw Object.assign(new Error('Prestige row verification failed: row set does not match the expected set'), { status: 422 });
 
+    const deleted = speedToDelete + healthToDelete;
     return {
-      changedRows: 1 + grants.length,
-      skillsUpdated: grants.length,
-      targetVerification: { characterId: cid, level: lvl, prestigeRows: grants.length, activeGrants: grants.filter(g => g.state === 1).length, passed: true }
+      changedRows: 1 + expected.length + deleted,
+      skillsUpdated: expected.length,
+      skillsDeleted: deleted,
+      speedBuffRemoved: speedToDelete,
+      targetVerification: { characterId: cid, level: lvl, prestigeRows: expected.length, deletedRows: deleted, passed: true }
     };
   });
 }

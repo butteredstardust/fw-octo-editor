@@ -47,7 +47,8 @@ Read this before editing the webapp or save files. The **webapp** is the only su
 
 ### Key technical facts
 - Save is an encrypted SQLite3MC database (`cipher_compatibility = 3`).
-- Character prestige = `Characters.Level` + exact `CharacterSkills` rows (`PlayerSkill.Prestige.%`).
+- Character prestige = `Characters.Level` + `CharacterSkills` rows `PlayerSkill.Prestige.Health.02`..`Health.<Level>` (all State 1, nothing above the level, no `SpeedBuff` rows — the game's Nov 2026 migration deleted them; `setPrestige` deletes any it finds). Rule + provenance in `services/save/prestige-rule.js`. The prestige HP shown in the UI (`prestigeHealthBonus` in `game-data.mjs`: +40 per level 2..50, +80 at level 25, extracted from the game files) is approximate because an extra per-level `HealthModifier` is not modelled.
+- SkillV2 (Nov 2026 update): the legacy skill tree was deleted by the game's migration; each Scav has 4 tiers + 10 passives (+ Gunhead heads), defined in `data/skills-v2.canonical.json`. Ownership = a `CharacterSkills` row named by the canonical tag (`Skill.SkillId.V2.<Key>.<Name>`, Gunhead heads `PlayerSkill.Gunhead.Head.*`); State 0 = owned/inactive, 1 = enabled (passives and heads are always 1); no row = not owned. Refund = delete the row. Rules: tier N needs any tier N-1 skill owned, passive Pn needs P(n-1), one enabled skill per tier, the free head SMG05 and the equipped head cannot be removed. There is no points counter: `earned = max(floor(LegacyXP/LegacyRate), MinPoints) + floor(max(0, PersistentXP - LegacyXP)/10000)` from `UserSettings` `SkillV2.*` rows + `Counter.XP` (`DataWindow.Persistent`); `available = earned - sum(cost of owned tags)`. Prestige no longer resets skills. Logic lives in `services/save/skills.js`.
 - Character XP = `ScopedCounterValues` resolved through `Names`. Never reuse numeric IDs across saves.
 - **Water** = `Currencies.RowName='WaterBarrels'`; **Credits** = `Currencies.RowName='TestCurrency'`.
 - Hub unlocks = `PlayerUpgrades.UpgradeTag` rows (`Permanent=0`). Include full prerequisite chains.
@@ -132,10 +133,12 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 |---|---|---|
 | GET | `/api/characters` | List characters |
 | PUT | `/api/characters/:id/level` | Set prestige level |
-| POST | `/api/characters/prestige` | Set Level + CharacterSkills.State |
+| POST | `/api/characters/prestige` | Set Level + prestige Health rows (02..Level; deletes rows above and any SpeedBuff rows) |
 | GET | `/api/characters/:id/details` | XP + skills |
 | PUT | `/api/characters/:id/xp` | Set character XP |
-| POST | `/api/characters/:id/skills` | Set skill states |
+| POST | `/api/characters/:id/skills` | Set skill states (existing rows only; used for prestige rows) |
+| GET | `/api/characters/:id/skill-tree` | SkillV2 tree merged with owned rows, derived points, Gunhead heads (read-only) |
+| POST | `/api/characters/:id/skill-tree` | Buy/refund/enable SkillV2 skills; body `{skills:[{tag,owned,enabled}]}` (1-60 entries), validated against gating/order/budget rules |
 
 ### Progression
 | Method | Route | Purpose |

@@ -876,9 +876,10 @@ test('destructive actions keep the danger tone that routine adds gave up', async
   await expect(page.locator('#appDialog')).toBeVisible();
   await expect(page.locator('#appDialogTitle')).toHaveText('Apply prestige?');
   await expect(page.locator('#appDialogAccept')).toHaveClass(/danger-btn/);
-  // The body must state the actual consequence (a skill reset), not a vague
+  // The body must state the actual consequence (prestige rows rewritten, skills kept), not a vague
   // "experimental" hedge of the kind that was removed from routine adds.
-  await expect(page.locator('#appDialogMessage')).toContainText('resets this character');
+  await expect(page.locator('#appDialogMessage')).toContainText('Learned skills are kept');
+  await expect(page.locator('#appDialogMessage')).not.toContainText('resets');
   await page.locator('#appDialogCancel').click();
   expect(mutations).toHaveLength(0);
 });
