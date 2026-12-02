@@ -97,7 +97,7 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | Page | Route | Purpose |
 |---|---|---|
 | Overview | `#dashboard` | Resources, faction trust, active character/loadout, tracked quests, inventory summary |
-| Characters | `#characters` | List characters |
+| Characters | `#characters` | Cards: prestige progress vs lifetime XP, skill points + "Skill available" badge, single Set prestige control |
 | Character | `#character/:id` | Details, XP, skills |
 | Weapon Builds | `#weapon-builds` | BIS recommendations, add missing parts for owned weapons |
 | Presets | `#presets` | Saved weapon/rig configurations with EXR preview correlation |
@@ -132,12 +132,12 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 ### Characters
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/api/characters` | List characters |
-| PUT | `/api/characters/:id/level` | Set prestige level |
-| POST | `/api/characters/prestige` | Set Level + prestige Health rows (02..Level; deletes rows above and any SpeedBuff rows) |
-| GET | `/api/characters/:id/details` | XP + skills |
-| PUT | `/api/characters/:id/xp` | Set character prestige-cap XP progress (`DataWindow.Limit`); does NOT grant skill points |
-| POST | `/api/characters/:id/skills` | Set skill states (existing rows only; used for prestige rows) |
+| GET | `/api/characters` | List characters: `{characterId, name, level, lifetimeXp, prestigeXp, prestigeCap, xp, points}`. `lifetimeXp` = `DataWindow.Persistent` (drives skill points), `prestigeXp` = `DataWindow.Limit` (prestige progress, what `/xp` writes), `prestigeCap` = cap for the current level, `xp` = DEPRECATED alias of `lifetimeXp`, `points` = SkillV2 summary (`computePoints` fields + `skillAvailable`) built by one batched query pair, or null |
+| PUT | `/api/characters/:id/level` | LEGACY, level-only (writes `Characters.Level` without the prestige rows, a state the game never creates). Kept for API compatibility; the UI no longer calls it. Use `/characters/prestige` |
+| POST | `/api/characters/prestige` | The only prestige write the UI uses ("Set prestige"): Level + prestige Health rows (02..Level; deletes rows above and any SpeedBuff rows); learned skills kept |
+| GET | `/api/characters/:id/details` | `lifetimeXp`, `prestigeXp`, `prestigeCap`, deprecated `xp` (= lifetimeXp) + skill rows |
+| PUT | `/api/characters/:id/xp` | Set prestige progress (`DataWindow.Limit`), 0..cap of the character's current level (`data/prestige-levels.canonical.json`; level 0 uses level 1's cap, 422 above the cap); does NOT grant skill points |
+| POST | `/api/characters/:id/skills` | Set skill states (existing rows only). Server-side only: the UI no longer toggles prestige rows (they are derived from Level; the UI offers Repair via `/characters/prestige`) |
 | GET | `/api/characters/:id/skill-tree` | SkillV2 tree merged with owned rows, derived points, Gunhead heads (read-only) |
 | POST | `/api/characters/:id/skill-points` | Grant skill points; body `{points}` (integer 1-600) adds `points x 10,000` XP to the Scav's `DataWindow.Persistent` and `DataWindow.TugOfWar` `Counter.XP` (mirrored; a missing TugOfWar row is a receipt warning); never touches `DataWindow.Limit` |
 | POST | `/api/characters/:id/skill-tree` | Buy/refund/enable SkillV2 skills; body `{skills:[{tag,owned,enabled}]}` (1-60 entries), validated against gating/order/budget rules |

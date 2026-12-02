@@ -22,11 +22,9 @@
     .char-detail-stats .speed-pair { display:inline-flex; vertical-align:top; }
     .char-capped { background: var(--chip-bg); color: var(--text-2); border: 1px solid var(--chip-border); border-radius: 8px; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.05rem 0.4rem; cursor: help; }
     .char-xp-row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0.5rem; }
-    .char-xp-over { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--amber-warn); background: var(--warn-bg); border-radius: 8px; padding: 0.05rem 0.4rem; margin-left: 0.3rem; cursor: help; }
     .char-xp-bar { height: 6px; background: var(--gunmetal-dark); border-radius: 4px; overflow: hidden; min-width: 80px; }
     @media (max-width: 430px) { .char-xp-bar { min-width: 40px; } }
     .char-xp-fill { display: block; height: 100%; background: linear-gradient(90deg,var(--green-border),var(--green)); }
-    .char-xp-bar.over .char-xp-fill { background: linear-gradient(90deg,var(--warn-border),var(--amber-warn)); }
     .char-skills { font-size: 0.74rem; color: #BBBFC6; line-height: 1.4; }
     .char-skills .k { color: var(--text-2); display: block; margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.68rem; }
     .char-skill-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
@@ -192,3 +190,19 @@
     .dash-stats .k { color: var(--text-2); }
     .dash-stats .v { color: var(--text); font-weight: 800; font-size: .95rem; text-align:right; }
     .dash-loadout { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0.65rem; margin-top: 0.25rem; }
+    .xp-readout { display: grid; gap: 0.3rem; }
+    .xp-line, .char-points-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.82rem; }
+    .xp-line .k, .char-points-row .k { color: var(--text-2); }
+    .xp-line .v, .char-points-row .v { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .xp-line .v small { color: var(--text-2); font-weight: 400; }
+    .char-points-row b { font-size: 1rem; }
+    .xp-readout .char-xp-bar { min-width: 0; }
+    .xp-badge { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border-radius: 8px; padding: 0.05rem 0.45rem; border: 1px solid transparent; }
+    .xp-badge.ready { color: var(--green); background: var(--chip-bg); border-color: var(--green-border); }
+    .xp-badge.max { color: var(--text-2); background: var(--chip-bg); border-color: var(--chip-border); }
+    .xp-badge.skill { color: var(--on-amber); background: var(--amber); }
+    .char-card.skill-available { border-color: var(--teal-soft); }
+    .prestige-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .prestige-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 30px; padding: 0 0.45rem; border-radius: 6px; border: 1px solid var(--green); background: var(--skill-on-bg); color: #fff; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+    .prestige-chip.off { border-color: var(--skill-node-border); background: transparent; color: var(--text-2); }
+    .prestige-warn { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; padding: 0.4rem 0.6rem; border: 1px solid var(--warn-border); border-radius: 6px; background: var(--warn-bg); color: var(--amber-warn); font-size: 0.76rem; }

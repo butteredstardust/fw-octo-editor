@@ -87,7 +87,8 @@ test('characters, weapon XP, and faction trust cards use shared anatomy without 
     assert.match(source, /import \{[^}]*entityCard/);
     assert.match(source, /entityCard\(\{/);
   }
-  assert.match(characters, /data-action="set-level"/);
+  assert.match(characters, /data-action="set-prestige"/);
+  assert.doesNotMatch(characters, /data-action="(set-level|apply-prestige)"/);
   assert.match(characters, /data-action="set-character-xp"/);
   assert.match(weapons, /class="weapon-cat"><h3>/);
   assert.match(weapons, /headingLevel: 4/);

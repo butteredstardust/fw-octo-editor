@@ -1,12 +1,17 @@
 import { FW, expose } from '../runtime.mjs';
 import { entityCard } from '../card-ui.mjs';
 import { characterSpeedLabel } from '../game-data.mjs';
+import { prestigeXpCap, characterXp, xpReadoutHtml, pointsLineHtml } from '../xp-ui.mjs';
 
-// confirmAction was missing from this destructure while both prestige paths
-// called it, so every "Apply prestige" click threw "confirmAction is not
-// defined" and surfaced as a failed-change banner instead of a confirmation.
-const { api, esc, appIcon, actionIcon, technicalDetails, CHARACTER_META, prestigeBonus, PRESTIGE_XP_CAP, readIntegerInput, setOperationFeedback, showLoading, setRenderedHtml, confirmAction, loadErrorHtml } = FW;
+const { api, esc, appIcon, actionIcon, technicalDetails, CHARACTER_META, prestigeBonus, readIntegerInput, setOperationFeedback, showLoading, setRenderedHtml, confirmAction, loadErrorHtml } = FW;
 function showPage(...args) { return FW.showPage(...args); }
+
+// Mirrors services/save/prestige-rule.js: the game writes Health.02..Health.<Level>, State 1.
+function prestigeHealthRowNames(level) {
+  const names = [];
+  for (let n = 2; n <= level; n++) names.push('PlayerSkill.Prestige.Health.' + String(n).padStart(2, '0'));
+  return names;
+}
 
 async function loadCharacters() {
   showLoading(document.getElementById('charactersList'), 4, 'Loading characters');
@@ -14,7 +19,7 @@ async function loadCharacters() {
     const [chars, dash] = await Promise.all([api('/characters'), api('/dashboard')]);
     const activeTag = (dash.character && dash.character.tag) || null;
     const el = document.getElementById('charactersList');
-    let html = '<div class="char-hint">Each character has a <b>prestige level</b> (0&ndash;50). Prestige raises the XP cap and grants bonus max health. Use <b>Set prestige</b> to change the level only, or <b>Apply prestige</b> to also set the prestige health rows to match that level. Learned skills are kept, and skill points are tracked <b>per Scav</b> &mdash; use the Skill editor to spend them.</div>';
+    let html = '<div class="char-hint">Each character has a <b>prestige level</b> (0&ndash;50). Prestige raises the XP cap and grants bonus max health. <b>Set prestige</b> changes the level and the prestige health rows together, exactly as the game does. Learned skills are kept, and skill points are tracked <b>per Scav</b> &mdash; use the Skill editor to spend them.</div>';
     html += '<div class="char-cards">';
     for (const c of chars) {
       const meta = CHARACTER_META[c.name] || { name: c.name, icon: '🔹', role: '', blurb: '', health: '?', walk: '?', sprint: '?', skills: [] };
@@ -22,11 +27,10 @@ async function loadCharacters() {
       const bonus = prestigeBonus(lvl);
       const totalHealth = (typeof meta.health === 'number') ? meta.health + bonus.health : '?';
       const isActive = c.name === activeTag;
-      const xpCap = PRESTIGE_XP_CAP[lvl] != null ? PRESTIGE_XP_CAP[lvl] : null;
-      const overCap = xpCap != null && c.xp != null && c.xp > xpCap;
-      const xpPct = (xpCap && c.xp != null) ? Math.min(100, Math.round((c.xp / xpCap) * 100)) : null;
+      const xpCap = prestigeXpCap(lvl);
+      const { prestigeXp } = characterXp(c);
       html += entityCard({
-        cardClass: `char-card${isActive ? ' active' : ''}`,
+        cardClass: `char-card${isActive ? ' active' : ''}${c.points && c.points.skillAvailable ? ' skill-available' : ''}`,
         data: { 'character-id': c.characterId },
         iconHtml: `<span class="char-icon">${appIcon(meta.icon)}</span>`,
         eyebrow: meta.role,
@@ -40,27 +44,23 @@ async function loadCharacters() {
         <div class="char-stats">
           <div><span class="k">Prestige Lvl</span><span class="v">${lvl}</span></div>
           <div class="stat-speed"><span class="k">Speed</span><span class="v" title="Walk is measured (wiki); max sprint is the game's cap from the game files">${characterSpeedLabel(meta)}</span></div>
-          <div class="char-xp-row" style="grid-column: 1 / -1">
-            <span class="k">XP</span>
-            <span class="v">${c.xp != null ? c.xp.toLocaleString() : 0}${xpCap != null ? ` <small>/ ${xpCap.toLocaleString()} cap</small>` : ''}${overCap ? ' <span class="char-xp-over" title="Exceeds this level\'s XP cap">over cap</span>' : ''}</span>
-            ${xpPct != null ? `<span class="char-xp-bar${overCap ? ' over' : ''}"><span class="char-xp-fill" style="width:${xpPct}%"></span></span>` : ''}
-          </div>
+          ${xpReadoutHtml(c, lvl)}
+          ${pointsLineHtml(c.points)}
         </div>
         <div class="char-skills"><span class="k">Skill tiers</span><div class="char-skill-tags">${meta.skills.map(s => `<span class="char-skill-tag">${esc(s)}</span>`).join('')}</div></div>`,
         footerHtml: `<div class="char-control">
           <div class="char-control-group value-editor-pair">
-            <span class="char-control-label">LVL</span>
+            <span class="char-control-label" title="Prestige level (0-50)">LVL</span>
             <input type="number" id="level-${esc(c.characterId)}" value="${lvl}" min="0" max="50" step="1" class="char-control-input value-editor" aria-label="Prestige level for ${esc(meta.name)}">
             <div class="char-control-actions">
-              <button type="button" class="btn-primary icon-only" data-value-submit data-action="set-level" data-id="${esc(c.characterId)}" title="Set prestige level">${actionIcon('check')}<span class="sr-only">Set</span></button>
-              <button type="button" class="danger-btn icon-only" data-action="apply-prestige" data-id="${esc(c.characterId)}" title="Apply: sets the prestige level AND the prestige health rows to match it (learned skills are kept)">${actionIcon('refresh')}<span class="sr-only">Apply</span></button>
+              <button type="button" class="btn-primary icon-only" data-value-submit data-action="set-prestige" data-id="${esc(c.characterId)}" title="Set prestige: sets the level AND the prestige health rows to match it (learned skills are kept)">${actionIcon('check')}<span class="sr-only">Set prestige</span></button>
             </div>
           </div>
           <div class="char-control-group value-editor-pair">
-            <span class="char-control-label" title="Prestige-cap progress (DataWindow.Limit); does not grant skill points">XP (cap)</span>
-            <input type="number" id="xp-${esc(c.characterId)}" value="${esc(c.xp != null ? c.xp : 0)}" min="0" step="1" class="char-control-input value-editor" aria-label="Character XP for ${esc(meta.name)}">
+            <span class="char-control-label" title="Prestige progress (DataWindow.Limit), at most ${xpCap.toLocaleString('en-US')} at this level; does not grant skill points">Progress</span>
+            <input type="number" id="xp-${esc(c.characterId)}" value="${esc(prestigeXp)}" min="0" max="${xpCap}" step="1" class="char-control-input value-editor" aria-label="Prestige progress for ${esc(meta.name)} (0 to ${xpCap.toLocaleString('en-US')}); does not grant skill points">
             <div class="char-control-actions">
-              <button type="button" class="set icon-only" data-value-submit data-action="set-character-xp" data-id="${esc(c.characterId)}" title="Set prestige-cap XP progress (DataWindow.Limit). Does not grant skill points.">${actionIcon('check')}<span class="sr-only">Set</span></button>
+              <button type="button" class="set icon-only" data-value-submit data-action="set-character-xp" data-id="${esc(c.characterId)}" title="Set prestige progress (DataWindow.Limit). Does not grant skill points.">${actionIcon('check')}<span class="sr-only">Set</span></button>
               <button type="button" class="btn-ghost" data-action="show-character" data-id="${esc(c.characterId)}" title="Open skill editor">${actionIcon('arrowRight')}Skill editor</button>
             </div>
           </div>
@@ -74,34 +74,32 @@ async function loadCharacters() {
   }
 }
 
-async function setLevel(charId) {
-  const level = readIntegerInput(document.getElementById(`level-${charId}`), 'Prestige level', { min: 0, max: 50 });
-  const result = await api(`/characters/${charId}/level`, {
-    method: 'PUT',
-    body: JSON.stringify({ level })
-  });
-  setOperationFeedback('charactersOperationStatus', `Prestige level set to ${level}.`, result, result.afterIntegrity.passed ? 'success' : 'error');
-  loadCharacters();
-}
-
-async function prestige(charId) {
-  const level = readIntegerInput(document.getElementById(`level-${charId}`), 'Prestige level', { min: 0, max: 50 });
-  if (!await confirmAction(`Sets prestige to level ${level} and rewrites this character's prestige health rows to match (rows above that level are removed). Learned skills are kept.`, { title: 'Apply prestige?', acceptLabel: 'Apply prestige', tone: 'danger', icon: 'refresh' })) return;
+// The single prestige control: POST /characters/prestige sets Characters.Level
+// AND the prestige health rows (Health.02..Level), as the game does. The legacy
+// level-only PUT /characters/:id/level endpoint is no longer used by the UI.
+async function applyPrestige(charId, level, { statusId, reload, title = 'Set prestige?', acceptLabel = 'Set prestige' }) {
+  if (!await confirmAction(`Sets prestige to level ${level} and the prestige health rows to match (Health 02 to ${String(level).padStart(2, '0')}; rows above that level are removed). Learned skills are kept.`, { title, acceptLabel, tone: 'danger', icon: 'refresh' })) return;
   const result = await api('/characters/prestige', {
     method: 'POST',
     body: JSON.stringify({ characterId: charId, targetLevel: level })
   });
-  setOperationFeedback('charactersOperationStatus', `Prestige applied at level ${level}; ${result.skillsUpdated} prestige health rows set, ${result.skillsDeleted || 0} removed.`, result, result.afterIntegrity.passed ? 'success' : 'error');
-  loadCharacters();
+  setOperationFeedback(statusId, `Prestige set to level ${level}; ${result.skillsUpdated} prestige health rows set, ${result.skillsDeleted || 0} removed.`, result, result.afterIntegrity.passed ? 'success' : 'error');
+  reload();
+}
+
+async function setPrestige(charId) {
+  const level = readIntegerInput(document.getElementById(`level-${charId}`), 'Prestige level', { min: 0, max: 50 });
+  await applyPrestige(charId, level, { statusId: 'charactersOperationStatus', reload: loadCharacters });
 }
 
 async function setCharXp(charId) {
-  const xp = readIntegerInput(document.getElementById(`xp-${charId}`), 'Character XP', { min: 0 });
+  const input = document.getElementById(`xp-${charId}`);
+  const xp = readIntegerInput(input, 'Prestige progress', { min: 0, max: Number(input && input.max) || undefined });
   const result = await api(`/characters/${charId}/xp`, {
     method: 'PUT',
     body: JSON.stringify({ xp })
   });
-  setOperationFeedback('charactersOperationStatus', `Character XP set to ${xp.toLocaleString()}.`, result, result.afterIntegrity.passed ? 'success' : 'error');
+  setOperationFeedback('charactersOperationStatus', `Prestige progress set to ${xp.toLocaleString()}.`, result, result.afterIntegrity.passed ? 'success' : 'error');
   loadCharacters();
 }
 
@@ -285,6 +283,23 @@ function tierStatus(t) {
   return (skillTreeState.tree.extras || []).some(x => skillNow(x.tag).owned) ? 'ACTIVE' : 'INACTIVE';
 }
 
+// "Earned 49 = 49 from legacy XP (570,402 ÷ 11,550) + 0 from new XP (0 ÷ 10,000) · Spent 6"
+function pointsBreakdownHtml(pts, spent) {
+  const n = v => Number(v).toLocaleString('en-US');
+  const per = pts.xpPerPoint || 10000;
+  let earned;
+  if (pts.legacyPoints == null || pts.legacyXp === undefined) {
+    earned = '';
+  } else if (pts.migrated === false) {
+    earned = ` = <b>${pts.newPoints}</b> from XP only (${n(pts.newXp)} &divide; ${n(per)})`;
+  } else {
+    const floored = pts.legacyRate > 0 ? Math.floor(pts.legacyXp / pts.legacyRate) : 0;
+    const minApplied = pts.minPoints != null && pts.minPoints > floored;
+    earned = ` = <b>${pts.legacyPoints}</b> from legacy XP (${minApplied ? `minimum ${n(pts.minPoints)}; ` : ''}${n(pts.legacyXp)} &divide; ${n(pts.legacyRate)}) + <b>${pts.newPoints}</b> from new XP (${n(pts.newXp)} &divide; ${n(per)})`;
+  }
+  return `Earned <b>${pts.earned}</b>${earned} &middot; Spent <b>${spent}</b>`;
+}
+
 function skillTreeHtml() {
   const tree = skillTreeState.tree;
   const pts = tree.points;
@@ -297,7 +312,7 @@ function skillTreeHtml() {
   let html = `<div class="sk-points">
     <div class="sk-points-main"><span class="sk-points-label">Points</span> <strong class="sk-points-value">${after}</strong><span class="sk-points-total"> / ${pts.fullTreeCost}</span> <span class="sk-points-rate">${xpPer} XP per point</span></div>
     <div class="sk-bar" role="progressbar" aria-label="Skill points available" aria-valuemin="0" aria-valuemax="${pts.fullTreeCost}" aria-valuenow="${Math.max(0, after)}"><span class="sk-bar-fill" style="width:${pct}%"></span></div>
-    <div class="sk-points-break">Earned <b>${pts.earned}</b> &middot; Spent <b>${spent}</b>${changes.length ? ` &middot; <span class="sk-after">Saved: ${pts.available} available, ${after} after apply</span>` : ''}</div>
+    <div class="sk-points-break">${pointsBreakdownHtml(pts, spent)}${changes.length ? ` &middot; <span class="sk-after">Saved: ${pts.available} available, ${after} after apply</span>` : ''}</div>
     <div class="sk-grant">
       <label class="sk-grant-label" for="grant-points-input">Grant points <input type="number" id="grant-points-input" class="value-editor sk-grant-input" value="1" min="1" max="600" step="1" aria-describedby="grant-points-help"></label>
       <button type="button" class="btn-ghost sk-grant-btn" data-action="grant-skill-points" data-id="${esc(skillTreeState.charId)}">${actionIcon('check')}Grant points</button>
@@ -383,9 +398,9 @@ function renderCharacterDetail(c, details, treeError) {
   const prestigeSkills = tree && Array.isArray(tree.prestigeRows)
     ? tree.prestigeRows
     : (details.skills || []).filter(s => s.name.startsWith('PlayerSkill.Prestige.'));
-  const detailXp = details.xp != null ? details.xp : c.xp;
-  const detailXpCap = PRESTIGE_XP_CAP[lvl] != null ? PRESTIGE_XP_CAP[lvl] : null;
-  const detailOverCap = detailXpCap != null && detailXp != null && detailXp > detailXpCap;
+  const xpSource = { ...c, ...Object.fromEntries(['xp', 'lifetimeXp', 'prestigeXp'].filter(k => details[k] != null).map(k => [k, details[k]])) };
+  const { prestigeXp: detailPrestigeXp } = characterXp(xpSource);
+  const detailXpCap = prestigeXpCap(lvl);
 
   let html = `<button class="char-back btn-ghost" data-action="show-page" data-page-target="characters">${actionIcon('arrowLeft')}Back to characters</button>`;
   html += `<div class="char-detail-head">
@@ -400,17 +415,16 @@ function renderCharacterDetail(c, details, treeError) {
     <span>Prestige Lvl: <b>${lvl}</b></span>
     <span>Speed: <b>${typeof meta.walk === 'number' ? characterSpeedLabel(meta) : '?'}</b></span>
     <span>Total Health: <b>${bonus.health && typeof totalHealth === 'number' ? '&asymp;' : ''}${totalHealth}</b>${bonus.health ? ` <small class="pos" title="Approximate: the game also adds an unmodelled health modifier per prestige level">(&asymp;+${bonus.health})</small>` : ''}</span>
-    <span>XP: <b>${detailXp != null ? detailXp.toLocaleString() : 0}</b>${detailXpCap != null ? ` <small>/ ${detailXpCap.toLocaleString()} cap</small>` : ''}${detailOverCap ? ' <span class="char-xp-over" title="Exceeds this level\'s XP cap">over cap</span>' : ''}</span>
   </div>`;
+  html += `<div class="char-detail-xp">${xpReadoutHtml(xpSource, lvl)}${pointsLineHtml(c.points)}</div>`;
   html += `<div class="char-detail-actions">
     <div class="value-editor-pair">
       <label>Prestige level <input type="number" class="char-level-input value-editor" id="d-level-${esc(c.characterId)}" value="${lvl}" min="0" max="50" step="1" aria-label="Prestige level for ${esc(meta.name)}"></label>
-      <button type="button" class="btn-primary" data-value-submit data-action="set-detail-level" data-id="${esc(c.characterId)}">${actionIcon('check')}Set prestige</button>
-      <button type="button" class="danger-btn" data-action="detail-prestige" data-id="${esc(c.characterId)}" title="Sets the prestige level AND the prestige health rows to match it (learned skills are kept)">${actionIcon('refresh')}Apply Prestige</button>
+      <button type="button" class="btn-primary" data-value-submit data-action="set-detail-prestige" data-id="${esc(c.characterId)}" title="Sets the prestige level AND the prestige health rows to match it (learned skills are kept)">${actionIcon('check')}Set prestige</button>
     </div>
     <div class="value-editor-pair">
-      <label title="Prestige-cap progress (DataWindow.Limit). Does not grant skill points.">Prestige XP progress <input type="number" class="char-xp-input value-editor" id="d-xp-${esc(c.characterId)}" value="${esc(details.xp != null ? details.xp : c.xp)}" min="0" step="1" aria-label="Prestige-cap XP progress (DataWindow.Limit) for ${esc(meta.name)}; does not grant skill points"></label>
-      <button type="button" class="set" data-value-submit data-action="set-detail-xp" data-id="${esc(c.characterId)}" title="Sets prestige-cap progress (DataWindow.Limit). Does not grant skill points; use Grant points in the skill tree.">${actionIcon('check')}Set XP</button>
+      <label title="Prestige progress (DataWindow.Limit), at most ${detailXpCap.toLocaleString('en-US')} at this level. Does not grant skill points.">Prestige progress <input type="number" class="char-xp-input value-editor" id="d-xp-${esc(c.characterId)}" value="${esc(detailPrestigeXp)}" min="0" max="${detailXpCap}" step="1" aria-label="Prestige progress (DataWindow.Limit) for ${esc(meta.name)}, 0 to ${detailXpCap.toLocaleString('en-US')}; does not grant skill points"></label>
+      <button type="button" class="set" data-value-submit data-action="set-detail-xp" data-id="${esc(c.characterId)}" title="Sets prestige progress (DataWindow.Limit). Does not grant skill points; use Grant points in the skill tree.">${actionIcon('check')}Set progress</button>
     </div>
   </div>`;
 
@@ -418,52 +432,24 @@ function renderCharacterDetail(c, details, treeError) {
   html += `<p class="char-hint" style="margin-bottom:1rem">Skill points are per Scav. Stage Buy / Refund / Activate / Deactivate changes, check the points after apply, then press <b>Apply skill changes</b>. Tier N unlocks once any Tier N&minus;1 skill is owned, passives are bought in order, and only one skill per tier can be active. Prestige does not reset learned skills.</p>`;
   html += tree ? '<div id="skillTreeRoot" class="sk-root"></div>' : `<div id="skillTreeRoot" class="sk-root">${loadErrorHtml('skill tree', treeError || new Error('Unavailable'))}</div>`;
 
-  if (prestigeSkills.length) {
-    const healthSkills = prestigeSkills.filter(s => s.name.includes('.Health.'));
-    const otherSkills = prestigeSkills.filter(s => !s.name.includes('.Health.'));
-    const node = (s, label, title) => `<button type="button" class="skill-node prestige ${s.state ? 'on' : ''}" data-action="toggle-skill" data-skill="${encodeURIComponent(s.name)}" aria-pressed="${s.state ? 'true' : 'false'}" title="${esc(title)}"><span>${esc(label)}</span></button>`;
-    html += `<h3 class="char-section-heading spaced">Prestige bonuses</h3>`;
-    html += `<p class="char-hint" style="margin-bottom:1rem">These flags mirror the prestige level set above (one health row per level, from 2). They're normally kept in sync by Apply Prestige &mdash; edit them directly only if you know what you're doing.</p>`;
-    html += '<div class="skill-tracks">';
-    if (healthSkills.length) {
-      html += `<div class="skill-track"><div class="skill-track-title">Health Bonus <span class="skill-track-sub">(one row per prestige level)</span></div><div class="skill-nodes no-sequence">`;
-      healthSkills.forEach(s => {
-        const lv = s.name.split('.').pop();
-        html += node(s, lv, `Prestige level ${parseInt(lv, 10)}`);
-      });
-      html += '</div></div>';
-    }
-    if (otherSkills.length) {
-      html += `<div class="skill-track"><div class="skill-track-title">Other prestige rows</div><div class="skill-nodes no-sequence">`;
-      otherSkills.forEach(s => { html += node(s, s.name.replace('PlayerSkill.Prestige.', ''), s.name); });
-      html += '</div></div>';
-    }
-    html += '</div>';
-    html += `<div style="margin-top:1.25rem"><button class="hub-btn unlock-btn" data-action="apply-skills" data-id="${esc(c.characterId)}">${actionIcon('save')}Apply prestige bonus flags</button></div>`;
+  // Prestige bonus rows are derived from the level (the game always writes
+  // Health.02..Health.<Level>, State 1, nothing else): display only.
+  const expectedRows = prestigeHealthRowNames(lvl);
+  const expectedSet = new Set(expectedRows);
+  const actualByName = new Map(prestigeSkills.map(r => [r.name, r.state]));
+  const missing = expectedRows.filter(n => actualByName.get(n) !== 1);
+  const extra = prestigeSkills.filter(r => !expectedSet.has(r.name) || r.state !== 1).map(r => r.name).filter(n => !missing.includes(n));
+  const mismatch = missing.length > 0 || extra.length > 0;
+  const chip = r => `<span class="prestige-chip${r.state ? '' : ' off'}" title="${esc(r.name)}">${esc(r.name.split('.').pop())}</span>`;
+  html += `<h3 class="char-section-heading spaced">Prestige bonuses</h3>`;
+  html += `<p class="char-hint" style="margin-bottom:1rem">Derived from the prestige level &mdash; change it with Set prestige.</p>`;
+  html += prestigeSkills.length ? `<div class="prestige-chips" role="list" aria-label="Prestige bonus rows">${prestigeSkills.map(r => `<span role="listitem" style="display:contents">${chip(r)}</span>`).join('')}</div>` : `<p class="char-hint">No prestige bonus rows${lvl >= 2 ? '' : ' are expected at this level'}.</p>`;
+  if (mismatch) {
+    html += `<div class="prestige-warn" role="alert"><span>Prestige rows do not match level ${lvl} (${missing.length} missing, ${extra.length} unexpected).</span> <button type="button" class="danger-btn" data-action="repair-prestige" data-id="${esc(c.characterId)}" data-level="${lvl}">${actionIcon('refresh')}Repair (re-apply prestige ${lvl})</button></div>`;
   }
 
   setRenderedHtml(el, html);
   if (tree) renderSkillTree({});
-}
-
-// Prestige bonus flags are the only remaining free-form toggles.
-function toggleSkillNode(node) {
-  node.classList.toggle('on');
-  node.setAttribute('aria-pressed', node.classList.contains('on') ? 'true' : 'false');
-}
-
-async function applyDetailSkills(charId) {
-  const nodes = document.querySelectorAll('#characterDetail .skill-node');
-  const skills = Array.from(nodes).map(n => ({
-    name: decodeURIComponent(n.dataset.skill),
-    state: n.classList.contains('on')
-  }));
-  const result = await api(`/characters/${charId}/skills`, {
-    method: 'POST',
-    body: JSON.stringify({ skills })
-  });
-  setOperationFeedback('characterOperationStatus', `${result.skillsUpdated} prestige bonus flags applied.`, result, result.afterIntegrity.passed ? 'success' : 'error');
-  loadCharacterDetail(charId);
 }
 
 async function applySkillTree(charId) {
@@ -490,33 +476,27 @@ async function grantSkillPoints(charId) {
   loadCharacterDetail(charId);
 }
 
-async function setDetailLevel(charId) {
+async function setDetailPrestige(charId) {
   const level = readIntegerInput(document.getElementById(`d-level-${charId}`), 'Prestige level', { min: 0, max: 50 });
-  const result = await api(`/characters/${charId}/level`, {
-    method: 'PUT', body: JSON.stringify({ level })
-  });
-  setOperationFeedback('characterOperationStatus', `Prestige level set to ${level}.`, result, result.afterIntegrity.passed ? 'success' : 'error');
-  loadCharacterDetail(charId);
+  await applyPrestige(charId, level, { statusId: 'characterOperationStatus', reload: () => loadCharacterDetail(charId) });
 }
 
-async function detailPrestige(charId) {
-  const level = readIntegerInput(document.getElementById(`d-level-${charId}`), 'Prestige level', { min: 0, max: 50 });
-  if (!await confirmAction(`Sets prestige to level ${level} and rewrites this character's prestige health rows to match (rows above that level are removed). Learned skills are kept.`, { title: 'Apply prestige?', acceptLabel: 'Apply prestige', tone: 'danger', icon: 'refresh' })) return;
-  const result = await api('/characters/prestige', {
-    method: 'POST', body: JSON.stringify({ characterId: charId, targetLevel: level })
-  });
-  setOperationFeedback('characterOperationStatus', `Prestige applied at level ${level}; ${result.skillsUpdated} prestige health rows set, ${result.skillsDeleted || 0} removed.`, result, result.afterIntegrity.passed ? 'success' : 'error');
-  loadCharacterDetail(charId);
+// Re-applies the character's CURRENT saved level (not the input) to rebuild the prestige rows.
+async function repairPrestige(charId, control) {
+  const level = Number.parseInt(control && control.dataset.level, 10);
+  if (!Number.isInteger(level)) return;
+  await applyPrestige(charId, level, { statusId: 'characterOperationStatus', reload: () => loadCharacterDetail(charId), title: `Re-apply prestige ${level}?`, acceptLabel: 'Repair' });
 }
 
 async function setDetailXp(charId) {
-  const xp = readIntegerInput(document.getElementById(`d-xp-${charId}`), 'Character XP', { min: 0 });
+  const input = document.getElementById(`d-xp-${charId}`);
+  const xp = readIntegerInput(input, 'Prestige progress', { min: 0, max: Number(input && input.max) || undefined });
   const result = await api(`/characters/${charId}/xp`, {
     method: 'PUT', body: JSON.stringify({ xp })
   });
-  setOperationFeedback('characterOperationStatus', `Character XP set to ${xp.toLocaleString()}.`, result, result.afterIntegrity.passed ? 'success' : 'error');
+  setOperationFeedback('characterOperationStatus', `Prestige progress set to ${xp.toLocaleString()}.`, result, result.afterIntegrity.passed ? 'success' : 'error');
   loadCharacterDetail(charId);
 }
 
-expose({ loadCharacters, setLevel, prestige, setCharXp, showCharacter, loadCharacterDetail, setDetailLevel, detailPrestige, setDetailXp, toggleSkillNode, applyDetailSkills, grantSkillPoints, stageSkill, discardSkillChanges, applySkillTree });
+expose({ loadCharacters, setPrestige, setCharXp, showCharacter, loadCharacterDetail, setDetailPrestige, repairPrestige, setDetailXp, grantSkillPoints, stageSkill, discardSkillChanges, applySkillTree });
 

@@ -21,7 +21,7 @@ const skill = (tag, name, mode, cost, owned = false, enabled = false) => ({ tag:
 function girlTree() {
   return {
     characterId: 5, gameplayTag: 'Pawn.Player.Girl', characterKey: 'Girl',
-    points: { earned: 49, spent: 6, available: 43, fullTreeCost: 586, xpPerPoint: 10000, migrated: true },
+    points: { earned: 49, spent: 6, available: 43, fullTreeCost: 586, xpPerPoint: 10000, legacyXp: 570402, legacyRate: 11550, minPoints: null, legacyPoints: 49, persistentXp: 570402, newXp: 0, newPoints: 0, migrated: true },
     tiers: [
       { tier: 1, name: 'Ghost Protocol', drawback: 'Thin-skinned: take extra damage.', unlocked: true, skills: [skill('Fade', 'Fade', 'ALWAYS ON', 1, true, false), skill('Vanish', 'Vanish', 'TRIGGERED', 1)] },
       { tier: 2, name: 'Misdirection', drawback: 'Loud footsteps.', unlocked: true, skills: [skill('Decoy', 'Decoy', 'TRIGGERED', 10), skill('Lure', 'Lure', 'ALWAYS ON', 10)] },
@@ -61,7 +61,7 @@ async function mockApi(page, tree, chars) {
     else if (pathname === '/api/status') body = { gameRunning: [], compatibility: { compatible: true }, writeReady: true, mutation: {}, activeSaveDir: 'fixture', blockingReasons: [] };
     else if (pathname === '/api/dashboard') body = { character: { tag: 'Pawn.Player.Girl' }, loadout: {}, quests: [], inventory: [], currencies: {} };
     else if (pathname === '/api/characters') body = chars;
-    else if (/\/details$/.test(pathname)) body = { xp: 570402, skills: [] };
+    else if (/\/details$/.test(pathname)) body = { xp: 570402, lifetimeXp: 570402, prestigeXp: 560400, prestigeCap: 560400, skills: [] };
     else if (/\/skill-tree$/.test(pathname) && method === 'GET') body = tree;
     else body = { success: true, afterIntegrity: { passed: true }, afterFk: { passed: true }, operationId: 'fixture-op', backupId: 'fixture-backup', points: { earned: 49, spent: 7, available: 42 } };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
@@ -69,7 +69,9 @@ async function mockApi(page, tree, chars) {
   return mutations;
 }
 
-const girl = [{ name: 'Pawn.Player.Girl', characterId: 'girl-1', level: 3, xp: 570402 }];
+const girlPoints = { earned: 49, spent: 6, available: 43, legacyPoints: 49, legacyXp: 570402, legacyRate: 11550, minPoints: null, newXp: 0, newPoints: 0, migrated: true, skillAvailable: true };
+// Real values: level 30 (cap 560,400), prestige progress full, lifetime above the cap.
+const girl = [{ name: 'Pawn.Player.Girl', characterId: 'girl-1', level: 30, xp: 570402, lifetimeXp: 570402, prestigeXp: 560400, prestigeCap: 560400, points: girlPoints }];
 const tile = (page, tag) => page.locator(`[data-skill-tag="${tag}"]`);
 const btn = (page, tag, op) => page.locator(`[data-action="skill-stage"][data-tag="${tag}"][data-op="${op}"]`);
 
@@ -85,7 +87,7 @@ test('character page renders the SkillV2 tree from the fixture', async ({ page }
   await expect(page.locator('.sk-points-value')).toHaveText('43');
   await expect(page.locator('.sk-points-total')).toContainText('586');
   await expect(page.locator('.sk-points-rate')).toContainText('10,000 XP per point');
-  await expect(page.locator('.sk-points-break')).toContainText('Earned 49');
+  await expect(page.locator('.sk-points-break')).toContainText('Earned 49 = 49 from legacy XP (570,402 ÷ 11,550) + 0 from new XP (0 ÷ 10,000) · Spent 6');
   await expect(page.locator('.sk-tier')).toHaveCount(4);
   await expect(page.locator('.sk-tier').nth(0).locator('.sk-status')).toHaveText('INACTIVE');
   await expect(page.locator('.sk-tier').nth(2).locator('.sk-status')).toHaveText('LOCKED');
@@ -229,7 +231,7 @@ test('the Set XP control is labelled as prestige-cap progress, not skill points'
   await page.goto(`${baseURL}/#characters`);
   await page.locator('[data-action="show-character"]').click();
   await expect(page.locator('[data-action="set-detail-xp"]')).toHaveAttribute('title', /does not grant skill points/i);
-  await expect(page.locator('.char-detail-actions')).toContainText('Prestige XP progress');
+  await expect(page.locator('.char-detail-actions')).toContainText('Prestige progress');
 });
 
 test('skill tree stays contained and keyboard operable on a phone', async ({ page }) => {
@@ -285,4 +287,90 @@ test('B4: Apply skill changes is visibly and semantically disabled when nothing 
   expect(bg).not.toBe(amber);
   await btn(page, P + 'Fade', 'activate').click();
   await expect(apply).toBeEnabled();
+});
+
+test('cards show skill points, the Skill available badge, and separate prestige vs lifetime XP', async ({ page }) => {
+  await mockApi(page, girlTree(), girl);
+  await page.goto(`${baseURL}/#characters`);
+  const card = page.locator('.char-card');
+  await expect(card.locator('.char-points-row')).toContainText('Skill points 43 available · 49 earned');
+  await expect(card.locator('.xp-badge.skill')).toHaveText('Skill available');
+  await expect(card.locator('.xp-badge.ready')).toHaveText('Prestige ready');
+  await expect(card.locator('.xp-readout')).toContainText('Prestige progress 560,400 / 560,400');
+  await expect(card.locator('.xp-readout')).toContainText('Lifetime XP 570,402');
+  await expect(card).not.toContainText(/over cap/i);
+  // The input is pre-filled with prestige progress (what Set writes), never lifetime XP.
+  await expect(card.locator('#xp-girl-1')).toHaveValue('560400');
+  await expect(card.locator('#xp-girl-1')).toHaveAttribute('max', '560400');
+});
+
+test('no Skill available badge without affordable points; level 50 shows Max prestige', async ({ page }) => {
+  const maxed = [{ ...girl[0], level: 50, prestigeXp: 5405100, prestigeCap: 5405100, points: { ...girlPoints, available: 0, skillAvailable: false } }];
+  await mockApi(page, girlTree(), maxed);
+  await page.goto(`${baseURL}/#characters`);
+  await expect(page.locator('.char-card .xp-badge.skill')).toHaveCount(0);
+  await expect(page.locator('.char-card .xp-badge.max')).toHaveText('Max prestige');
+  await expect(page.locator('.char-card .xp-badge.ready')).toHaveCount(0);
+});
+
+test('Set XP posts the prestige progress value and rejects values above the cap client-side', async ({ page }) => {
+  const mutations = await mockApi(page, girlTree(), girl);
+  await page.goto(`${baseURL}/#characters`);
+  await page.locator('#xp-girl-1').fill('560401');
+  await page.locator('[data-action="set-character-xp"]').click();
+  await page.waitForTimeout(150);
+  expect(mutations).toHaveLength(0);
+  await page.locator('#xp-girl-1').fill('500000');
+  await page.locator('[data-action="set-character-xp"]').click();
+  await expect.poll(() => mutations.length).toBe(1);
+  expect(mutations[0]).toMatchObject({ pathname: '/api/characters/girl-1/xp', method: 'PUT', body: { xp: 500000 } });
+});
+
+test('a single Set prestige control posts the full prestige endpoint', async ({ page }) => {
+  const mutations = await mockApi(page, girlTree(), girl);
+  await page.goto(`${baseURL}/#characters`);
+  await expect(page.locator('[data-action="set-level"], [data-action="apply-prestige"], [data-action="detail-prestige"]')).toHaveCount(0);
+  await page.locator('#level-girl-1').fill('31');
+  await page.locator('[data-action="set-prestige"]').click();
+  await expect(page.locator('#appDialogMessage')).toContainText('prestige health rows');
+  await expect(page.locator('#appDialogMessage')).toContainText('Learned skills are kept');
+  await page.locator('#appDialogAccept').click();
+  await expect.poll(() => mutations.length).toBe(1);
+  expect(mutations[0]).toMatchObject({ pathname: '/api/characters/prestige', method: 'POST', body: { characterId: 'girl-1', targetLevel: 31 } });
+});
+
+test('detail page: prestige rows are read-only chips, with Repair only on a mismatch', async ({ page }) => {
+  const tree = girlTree();
+  const names = Array.from({ length: 29 }, (_, i) => `PlayerSkill.Prestige.Health.${String(i + 2).padStart(2, '0')}`);
+  tree.prestigeRows = names.map(name => ({ name, state: 1 }));
+  const mutations = await mockApi(page, tree, girl);
+  await page.goto(`${baseURL}/#character/girl-1`);
+  await expect(page.locator('.prestige-chip')).toHaveCount(29);
+  await expect(page.locator('#characterDetail')).toContainText('Derived from the prestige level');
+  await expect(page.locator('#characterDetail')).toContainText('change it with Set prestige');
+  await expect(page.locator('[data-action="toggle-skill"], [data-action="apply-skills"], .skill-node.prestige')).toHaveCount(0);
+  await expect(page.locator('[data-action="repair-prestige"]')).toHaveCount(0);
+  await expect(page.locator('.char-detail-xp')).toContainText('Prestige progress 560,400 / 560,400');
+  await expect(page.locator('#d-xp-girl-1')).toHaveValue('560400');
+
+  // Mismatch (level 30 but only up to Health.25) shows a warning and a repair button.
+  await page.unroute('**/api/**');
+  tree.prestigeRows = names.slice(0, 24).map(name => ({ name, state: 1 }));
+  const repairMutations = await mockApi(page, tree, girl);
+  await page.reload();
+  await expect(page.locator('.prestige-warn')).toContainText('do not match level 30');
+  await page.locator('[data-action="repair-prestige"]').click();
+  await expect(page.locator('#appDialogMessage')).toContainText('level 30');
+  await page.locator('#appDialogAccept').click();
+  await expect.poll(() => repairMutations.length).toBe(1);
+  expect(repairMutations[0]).toMatchObject({ pathname: '/api/characters/prestige', method: 'POST', body: { characterId: 'girl-1', targetLevel: 30 } });
+  expect(mutations).toHaveLength(0);
+});
+
+test('points breakdown shows the migration minimum when it applied', async ({ page }) => {
+  const tree = gunheadTree();
+  tree.points = { ...tree.points, earned: 30, spent: 6, available: 24, legacyXp: 287700, legacyRate: 26850, minPoints: 30, legacyPoints: 30, newXp: 0, newPoints: 0 };
+  await mockApi(page, tree, girl);
+  await page.goto(`${baseURL}/#character/girl-1`);
+  await expect(page.locator('.sk-points-break')).toContainText('30 from legacy XP (minimum 30; 287,700 ÷ 26,850)');
 });

@@ -1,8 +1,9 @@
 import { FW, expose } from '../runtime.mjs';
 import { lifetimeSummaryHtml } from './lifetime-summary.mjs';
 import { characterSpeedLabel } from '../game-data.mjs';
+import { xpReadoutHtml } from '../xp-ui.mjs';
 
-const { api, esc, technicalDetails, appIcon, actionIcon, readIntegerInput, setLocalBusy, setOperationFeedback, showLoading, setRenderedHtml, showToast, receiptHtml, CHARACTER_META, prestigeBonus, PRESTIGE_XP_CAP, WEAPON_META, userMessage, errorDetailHtml, loadErrorHtml, emptyStateHtml } = FW;
+const { api, esc, technicalDetails, appIcon, actionIcon, readIntegerInput, setLocalBusy, setOperationFeedback, showLoading, setRenderedHtml, showToast, receiptHtml, CHARACTER_META, prestigeBonus, WEAPON_META, userMessage, errorDetailHtml, loadErrorHtml, emptyStateHtml } = FW;
 function describeItem(...args) { return FW.describeItem(...args); }
 function loadCatalog(...args) { return FW.loadCatalog(...args); }
 
@@ -42,8 +43,6 @@ function renderDashCharacter(character, loadout) {
   const lvl = parseInt(character.level, 10) || 0;
   const bonus = prestigeBonus(lvl);
   const totalHealth = (typeof meta.health === 'number') ? meta.health + bonus.health : '?';
-  const xpCap = PRESTIGE_XP_CAP[lvl] != null ? PRESTIGE_XP_CAP[lvl] : null;
-  const xpPct = (xpCap && character.xp != null) ? Math.min(100, Math.round((character.xp / xpCap) * 100)) : null;
 
   const rig = loadout && loadout.rig
     ? `<span class="dash-wname">${esc(loadout.rig)}</span>${loadout.rigRow ? technicalDetails(loadout.rigRow, 'Show rig technical ID') : ''}`
@@ -64,11 +63,7 @@ function renderDashCharacter(character, loadout) {
     <div class="dash-stats">
       <div><span class="k">Prestige Level</span><span class="v">${lvl}</span></div>
       <div class="stat-speed"><span class="k">Speed</span><span class="v" title="Walk is measured (wiki); max sprint is the game's cap from the game files">${characterSpeedLabel(meta)}</span></div>
-      <div class="char-xp-row" style="grid-column: 1 / -1">
-        <span class="k">Character XP</span>
-        <span class="v">${character.xp != null ? character.xp.toLocaleString() : 0}${xpCap != null ? ` <small>/ ${xpCap.toLocaleString()} cap</small>` : ''}</span>
-        ${xpPct != null ? `<span class="char-xp-bar"><span class="char-xp-fill" style="width:${xpPct}%"></span></span>` : ''}
-      </div>
+      ${xpReadoutHtml(character, lvl)}
     </div>
     <div class="dash-loadout">
       <div class="dash-loadout-row"><span class="dash-slot">Primary</span><div class="dash-slot-body">${renderLoadoutWeapon(loadout && loadout.primary, 'Primary')}</div></div>

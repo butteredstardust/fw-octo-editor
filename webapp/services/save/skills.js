@@ -497,6 +497,54 @@ async function grantSkillPoints(key, characterId, points) {
   });
 }
 
+// True when the in-game "SKILL AVAILABLE" popup would show: points are
+// available and at least one unowned, unlocked skill, passive or head costs no
+// more than the available points. Pure; takes a buildSkillTree() result.
+function hasAffordableSkill(tree) {
+  const available = tree.points.available;
+  if (!(available > 0)) return false;
+  const ok = entry => !entry.owned && entry.cost > 0 && entry.cost <= available;
+  return tree.tiers.some(tier => tier.unlocked && tier.skills.some(ok))
+    || tree.passives.some(passive => passive.unlocked && ok(passive))
+    || tree.extras.some(ok);
+}
+
+// Per-character points summary for list views: computePoints() fields plus
+// `skillAvailable`. Pure; `rows` = [{name,state}].
+function summarizePoints(characterKey, rows, xp) {
+  const tree = buildSkillTree(characterKey, rows, { xp });
+  return { ...tree.points, skillAvailable: hasAffordableSkill(tree) };
+}
+
+// Batch version for GET /api/characters: one UserSettings query and one
+// CharacterSkills query for ALL characters (no N+1). `characters` =
+// [{characterId, name (gameplay tag), lifetimeXp}]. Returns Map(characterId ->
+// summary); characters without a SkillV2 tree are omitted.
+async function loadPointsSummaries(dbPath, key, characters) {
+  const settingRows = await runShell(dbPath, key, [`SELECT Key, Value FROM UserSettings WHERE Key LIKE 'SkillV2.%'`]);
+  const settings = new Map(settingRows.map(row => { const i = row.lastIndexOf('|'); return [row.slice(0, i), parseNumber(row.slice(i + 1))]; }));
+  const skillRows = await runShell(dbPath, key, [`SELECT CharacterTypeID, SkillName, State FROM CharacterSkills ORDER BY CharacterTypeID, SkillName`]);
+  const rowsById = new Map();
+  for (const raw of skillRows) {
+    const [id, name, state] = raw.trim().split('|');
+    if (!rowsById.has(id)) rowsById.set(id, []);
+    rowsById.get(id).push({ name, state: Number.parseInt(state, 10) });
+  }
+  const out = new Map();
+  for (const c of characters) {
+    const characterKey = characterKeyFromTag(c.name);
+    if (!MODELS.has(characterKey)) continue;
+    const xp = {
+      legacyXp: settings.get(`SkillV2.LegacyXP.Pawn.Player.${characterKey}`) ?? null,
+      legacyRate: settings.get(`SkillV2.Updater.LegacyRate.Pawn.Player.${characterKey}`) ?? null,
+      minPoints: settings.get(`SkillV2.MinPoints.Pawn.Player.${characterKey}`) ?? null,
+      persistentXp: c.lifetimeXp || 0
+    };
+    out.set(String(c.characterId), summarizePoints(characterKey, rowsById.get(String(c.characterId)) || [], xp));
+  }
+  return out;
+}
+
 function getCanonicalTagSet(characterKey) {
   return new Set(getModel(characterKey).tagMap.keys());
 }
@@ -507,6 +555,9 @@ module.exports = {
   loadModels,
   computePoints,
   buildSkillTree,
+  hasAffordableSkill,
+  summarizePoints,
+  loadPointsSummaries,
   planSkillTreeChange,
   getCanonicalTagSet,
   getSkillTree,

@@ -4,26 +4,61 @@ const { toNumber, toInteger, sqlStr, requireChangedRows } = require('./validator
 const { withWriteReceipt } = require('./receipt');
 const { PRESTIGE_MAX_LEVEL, PRESTIGE_PREFIX, PRESTIGE_HEALTH_PREFIX, PRESTIGE_SPEED_PREFIX, prestigeHealthRowNames } = require('./prestige-rule');
 
+const { prestigeXpCap } = require('./prestige-caps');
+const { loadPointsSummaries } = require('./skills');
+
+// Character XP lives in ScopedCounterValues (Scope.Character.<Key>, Counter.XP)
+// in three windows:
+//   DataWindow.Persistent = lifetime XP (drives skill points)  -> lifetimeXp
+//   DataWindow.TugOfWar   = mirror of Persistent (fallback only)
+//   DataWindow.Limit      = prestige progress, capped at the current level's
+//                           cap (what PUT /xp writes)             -> prestigeXp
+const xpWindowSql = windowName => `(SELECT MAX(s.Value) FROM ScopedCounterValues s
+          JOIN Names sc ON sc.NameID = s.ScopeID
+          JOIN Names cc ON cc.NameID = s.CounterID
+          JOIN Names wc ON wc.NameID = s.WindowID
+        WHERE sc.Name = 'Scope.Character.' || REPLACE(c.CharacterGameplayTag, 'Pawn.Player.', '')
+          AND cc.Name = 'Counter.XP' AND wc.Name = '${windowName}')`;
+
+function parseXp(raw) {
+  return raw != null && raw !== '' && Number.isFinite(parseFloat(raw)) ? parseFloat(raw) : null;
+}
+
+// Returns, per character: { characterId, name, level, lifetimeXp, prestigeXp,
+// prestigeCap, xp, points }.
+//  - lifetimeXp: DataWindow.Persistent (TugOfWar fallback, else 0)
+//  - prestigeXp: DataWindow.Limit (0 if the row is missing)
+//  - prestigeCap: cap for the current level (see prestige-caps.js)
+//  - xp: DEPRECATED alias of lifetimeXp (the value this field always held);
+//        new code must use lifetimeXp / prestigeXp.
+//  - points: SkillV2 summary (computePoints fields + skillAvailable) or null
+//        when the character has no SkillV2 tree.
 async function listCharacters(key) {
   const dbPath = getSavePaths()[0];
   const results = await runShell(dbPath, key, [
     `SELECT c.CharacterTypeID, c.CharacterGameplayTag, c.Level,
-       (SELECT MAX(s.Value) FROM ScopedCounterValues s
-          JOIN Names sc ON sc.NameID = s.ScopeID
-          JOIN Names cc ON cc.NameID = s.CounterID
-        WHERE sc.Name = 'Scope.Character.' || REPLACE(c.CharacterGameplayTag, 'Pawn.Player.', '')
-          AND cc.Name = 'Counter.XP')
+       ${xpWindowSql('DataWindow.Persistent')}, ${xpWindowSql('DataWindow.Limit')}, ${xpWindowSql('DataWindow.TugOfWar')}
      FROM Characters c ORDER BY c.CharacterTypeID`
   ]);
-  return results.map(r => {
+  const characters = results.map(r => {
     const parts = r.split('|');
+    const level = parseInt(parts[2], 10);
+    const persistent = parseXp(parts[3]);
+    const limit = parseXp(parts[4]);
+    const tug = parseXp(parts[5]);
+    const lifetimeXp = persistent != null ? persistent : (tug != null ? tug : 0);
     return {
       characterId: parts[0],
       name: parts[1],
-      level: parseInt(parts[2], 10),
-      xp: parts[3] != null && parts[3] !== '' ? parseFloat(parts[3]) : 0
+      level,
+      lifetimeXp,
+      prestigeXp: limit != null ? limit : 0,
+      prestigeCap: prestigeXpCap(level),
+      xp: lifetimeXp
     };
   });
+  const points = await loadPointsSummaries(dbPath, key, characters);
+  return characters.map(c => ({ ...c, points: points.get(String(c.characterId)) || null }));
 }
 
 async function updateCharacterLevel(key, characterId, level) {
@@ -119,17 +154,26 @@ async function listCharacterDetails(key, characterId) {
   const gameplayTag = tagRows[0] ? tagRows[0].trim() : null;
   if (!gameplayTag) throw new Error(`Character ${characterId} not found`);
 
-  // XP: Scope.Character.<Name> + Counter.XP, present in multiple WindowIDs.
-  // Report the maximum value (the "current" window may lag the saved one).
-  const xpScopeId = await runShell(dbPath, key, [
-    `SELECT NameID FROM Names WHERE Name = 'Scope.Character.${gameplayTag.replace(/^Pawn\.Player\./, '')}'`
-  ]);
+  // XP windows for Scope.Character.<Name> + Counter.XP (see listCharacters).
+  const scopeName = `Scope.Character.${gameplayTag.replace(/^Pawn.Player./, '')}`;
   const xpRows = await runShell(dbPath, key, [
-    `SELECT Value FROM ScopedCounterValues WHERE ScopeID = ${xpScopeId[0].trim()} AND CounterID = (SELECT NameID FROM Names WHERE Name = 'Counter.XP')`
+    `SELECT wc.Name, s.Value FROM ScopedCounterValues s
+       JOIN Names sc ON sc.NameID = s.ScopeID
+       JOIN Names cc ON cc.NameID = s.CounterID
+       JOIN Names wc ON wc.NameID = s.WindowID
+     WHERE sc.Name = '${sqlStr(scopeName, 'scope')}' AND cc.Name = 'Counter.XP'`
   ]);
-  const xp = xpRows.length
-    ? Math.max(...xpRows.map(r => parseFloat(r.split('|')[0])))
-    : 0;
+  const windows = new Map();
+  for (const row of xpRows) {
+    const i = row.lastIndexOf('|');
+    const value = parseXp(row.slice(i + 1));
+    if (value != null) windows.set(row.slice(0, i).trim(), Math.max(windows.get(row.slice(0, i).trim()) ?? 0, value));
+  }
+  const lifetimeXp = windows.get('DataWindow.Persistent') ?? windows.get('DataWindow.TugOfWar') ?? 0;
+  const prestigeXp = windows.get('DataWindow.Limit') ?? 0;
+  const levelRows = await runShell(dbPath, key, [`SELECT Level FROM Characters WHERE CharacterTypeID = ${cid}`]);
+  const level = Number.parseInt(levelRows[0], 10);
+  const prestigeCap = prestigeXpCap(Number.isFinite(level) ? level : 0);
 
   // Skills: every CharacterSkills row for this character.
   const skillRows = await runShell(dbPath, key, [
@@ -140,7 +184,8 @@ async function listCharacterDetails(key, characterId) {
     return { name, state: parseInt(state, 10) };
   });
 
-  return { characterId, gameplayTag, xp, skills };
+  // xp = DEPRECATED alias of lifetimeXp.
+  return { characterId, gameplayTag, lifetimeXp, prestigeXp, prestigeCap, xp: lifetimeXp, skills };
 }
 
 async function setCharacterXp(key, characterId, xp) {
@@ -159,6 +204,13 @@ async function setCharacterXp(key, characterId, xp) {
   if (!scopeNameId) throw new Error(`Character XP scope not found for ${gameplayTag}`);
 
   const value = toInteger(xp, 'xp', { min: 0 });
+  const levelRows = await runShell(dbPath, key, [`SELECT Level FROM Characters WHERE CharacterTypeID = ${cid}`]);
+  const level = Number.parseInt(levelRows[0], 10);
+  const levelForCap = Number.isFinite(level) ? level : 0;
+  const cap = prestigeXpCap(levelForCap);
+  if (value > cap) {
+    throw Object.assign(new Error(`Prestige progress at level ${levelForCap} is capped at ${cap.toLocaleString('en-US')}; ${value.toLocaleString('en-US')} is too high. Lifetime XP (skill points) is separate and is not changed here.`), { status: 422 });
+  }
 
   return withWriteReceipt(dbPath, key, async () => {
     const mutation = await runShell(dbPath, key, [

@@ -349,7 +349,8 @@ test('editable entity cards preserve headings, states, controls, and narrow cont
   const character = page.locator('.char-card.card-ui');
   await expect(character.locator('h3.card-ui__title')).toContainText(probe);
   await expect(character.locator('.char-active-badge')).toContainText('Active');
-  await expect(character.locator('.card-ui__footer [data-action="set-level"]')).toHaveCount(1);
+  await expect(character.locator('.card-ui__footer [data-action="set-prestige"]')).toHaveCount(1);
+  await expect(character.locator('[data-action="apply-prestige"]')).toHaveCount(0);
   await expect(character.locator('[data-editable-card-probe]')).toHaveCount(0);
   expect(await character.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 
@@ -873,9 +874,9 @@ test('destructive actions keep the danger tone that routine adds gave up', async
   const mutations = await mockApi(page, { characters: [{ characterId: 'fixture', name: 'Gunhead', level: 3, xp: 0 }] });
   await page.goto(baseURL);
   await page.locator('[data-page="characters"]').click();
-  await page.locator('[data-action="apply-prestige"]').first().click();
+  await page.locator('[data-action="set-prestige"]').first().click();
   await expect(page.locator('#appDialog')).toBeVisible();
-  await expect(page.locator('#appDialogTitle')).toHaveText('Apply prestige?');
+  await expect(page.locator('#appDialogTitle')).toHaveText('Set prestige?');
   await expect(page.locator('#appDialogAccept')).toHaveClass(/danger-btn/);
   // The body must state the actual consequence (prestige rows rewritten, skills kept), not a vague
   // "experimental" hedge of the kind that was removed from routine adds.

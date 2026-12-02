@@ -36,6 +36,12 @@ the **live** save, so the game must be closed during any write.
   not call the API from a different origin or a `localhost` proxy that rewrites
   the Host header (you'll get HTTP 403 "Invalid Host").
 
+## UI looks outdated after updating the app
+
+Fixed: the server now sends `Cache-Control: no-cache` for all app files, so a
+normal reload picks up new code. If you are upgrading from an older version that
+still cached them, do one hard reload (Ctrl+Shift+R) after the first start.
+
 ## Write rejected: "Another save operation is active" (HTTP 409)
 
 Mutations are serialized. A previous operation may still be finishing, or a

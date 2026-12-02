@@ -46,6 +46,7 @@ visualizations to the Stats page and an internal modularization pass.
   `webapp/test/gameDataTables.test.js` asserting `PRESTIGE_XP_CAP` against it.
 
 ### Fixed
+- Characters: the XP inputs were pre-filled with lifetime XP (`DataWindow.Persistent`) but Set wrote prestige progress (`DataWindow.Limit`), so clicking Set unchanged silently rewrote progress (and could exceed the level cap). `GET /api/characters` and `/details` now return `lifetimeXp`, `prestigeXp` and `prestigeCap` (`xp` stays as a deprecated alias of `lifetimeXp`); inputs pre-fill with prestige progress, and `PUT /characters/:id/xp` returns 422 above the current level's cap (client validates too).
 - Base character stats were shuffled for three Scavs. Health is now the extracted
   game value (Gunhead 2250, Bag Man 1500, Old Man 1000, Mask Man 1150, Shaman 900,
   Scav Girl 800); walk speed is the wiki-measured value for the correct character;
@@ -53,8 +54,15 @@ visualizations to the Stats page and an internal modularization pass.
   were corrected and Gunhead's no-downed-state is noted.
 - Prestige XP caps at levels 20, 22 and 24 were wrong (now 151,100 / 204,000 /
   275,300, matching the game's `DT_PrestigeLevels`).
+- After updating the app, Chrome could keep running the old cached ES modules/CSS
+  against the new API until a hard reload. Static files under `public/` are now
+  served with `Cache-Control: no-cache` (ETag kept, so revalidation is a cheap
+  304) via `webapp/utils/staticAssets.js`; the SPA fallback does the same.
+  Covered by `webapp/test/staticAssets.test.js`.
 
 ### Changed
+- Characters page polish: cards and the detail page show "Prestige progress X / cap" and "Lifetime XP" as separate lines (the "over cap" warning is gone; "Prestige ready" / "Max prestige" badges instead), the same readout is used on the Overview active-loadout card, and each Scav shows "Skill points: N available · M earned" with a "Skill available" badge (`points` in `GET /api/characters`, one batched query pair). The detail points panel explains the earned total (legacy XP, new XP, migration minimum).
+- One prestige control: "Set prestige" now calls `POST /api/characters/prestige` (level + prestige health rows, learned skills kept). The level-only `PUT /api/characters/:id/level` stays in the API but is legacy and unused by the UI. The prestige bonus grid is read-only (derived from the level) with a "Repair (re-apply prestige N)" button on a mismatch; `POST /characters/:id/skills` remains server-side only.
 - Apply prestige follows the game's post-update row set. `setPrestige`
   (`webapp/services/save/characters.js`, rule in
   `webapp/services/save/prestige-rule.js`) now writes
