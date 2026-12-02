@@ -47,6 +47,11 @@ npm run lint
 npm run test:browser
 ```
 
+CI (`.github/workflows/ci.yml`) runs `npm run test:ci` on every pull request.
+It also runs `npm test` on Windows and actionlint on the workflows. Gitleaks
+scans the new commits for secrets. Tests that need sqlite3mc or uesave skip in
+CI, so run them locally when you change the native-tool paths.
+
 State which checks ran and any Windows/native-tool limitations in the pull
 request. Never run integration tests against a save you cannot afford to
 restore.
@@ -60,7 +65,11 @@ source and license are documented.
 
 ## Releases
 
-Every push to `main` publishes a release (`.github/workflows/release.yml`):
+Every push to `main` that changes what ships publishes a release
+(`.github/workflows/release.yml`). A push that changes only Markdown (except
+`ACKNOWLEDGEMENTS.md`), `docs/`, `reference/`, `webapp/test/` or `.github/`
+(except `release.yml`) does not release. Its changes ship with the next release.
+The release workflow:
 
 1. The workflow sets the next patch version from the latest `v*` tag.
 2. `scripts/release-changelog.mjs` moves the `## [Unreleased]` section of
