@@ -6,6 +6,10 @@ yet reached `1.0.0` (see release blockers in `TODO.md`).
 
 ## [Unreleased]
 
+### Changed
+- Update Express from 4 to 5. A request without a body now gets the route's own validation error.
+- Update the bundled Chart.js from 4.5.1 to 4.6.1.
+
 ## [0.10.7] - 2026-12-02
 
 Released across 0.10.1 to 0.10.7.

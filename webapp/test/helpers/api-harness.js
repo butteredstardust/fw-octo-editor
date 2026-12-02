@@ -28,6 +28,8 @@ function createTestApiServer({ dbKey = 'test-key-0123456789abcdef test-key', gam
   });
 
   app.use(express.json({ limit: '50mb' }));
+  // Express 5 leaves req.body undefined when no parser ran. Routes read req.body.x directly.
+  app.use((req, _res, next) => { req.body ??= {}; next(); });
   app.locals.dbKey = dbKey;
   app.locals.isGameRunning = async () => gameState;
 

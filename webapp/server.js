@@ -20,6 +20,8 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '50mb' }));
+// Express 5 leaves req.body undefined when no parser ran. Routes read req.body.x directly.
+app.use((req, _res, next) => { req.body ??= {}; next(); });
 app.use(staticAssets(path.join(__dirname, 'public')));
 
 app.get('/api/session', (req,res) => res.json({ csrfToken }));

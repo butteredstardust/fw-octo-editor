@@ -12,7 +12,7 @@
 // module graph beat shaving kilobytes here, so we vendor the full auto build.
 //
 // Why four files instead of one: Chart.js's ESM dist is itself split into
-// dist/chart.js + dist/chunks/helpers.dataset.js, and both of those import
+// dist/chart.js + one helpers chunk under dist/chunks/, and both of those import
 // the bare specifier "@kurkle/color" -- something only a bundler or an
 // import map can resolve, and this project has neither. So each source file
 // is copied byte-for-byte (only import specifiers are rewritten to relative
@@ -79,18 +79,25 @@ function main() {
     written.push(outPath);
   }
 
+  // The helpers chunk name changes between chart.js releases
+  // (helpers.dataset.js in 4.5, index.js in 4.6). Read it from the core file.
+  const coreSource = readSource(path.join('chart.js', 'dist', 'chart.js'));
+  const chunkImport = /from ['"](\.\/chunks\/[^'"]+\.js)['"]/.exec(coreSource);
+  if (!chunkImport) throw new Error('chart.js: expected a "./chunks/*.js" import, found none -- upstream file layout may have changed.');
+  const chunkFile = chunkImport[1].slice(2);
+
   // 2. chart.js's internal helpers chunk -- imports "@kurkle/color" (bare);
   //    rewrite to the sibling file we just wrote.
   {
-    let src = readSource(path.join('chart.js', 'dist', 'chunks', 'helpers.dataset.js'));
+    let src = readSource(path.join('chart.js', 'dist', chunkFile));
     const before = src;
     src = src.replace(
       /from ['"]@kurkle\/color['"]/,
       "from './kurkle-color.mjs'"
     );
-    if (src === before) throw new Error('helpers.dataset.js: expected an "@kurkle/color" import to rewrite, found none -- upstream file layout may have changed.');
+    if (src === before) throw new Error(`${chunkFile}: expected an "@kurkle/color" import to rewrite, found none -- upstream file layout may have changed.`);
     const out = generatedHeader({
-      sourceFile: 'chart.js/dist/chunks/helpers.dataset.js',
+      sourceFile: `chart.js/dist/${chunkFile}`,
       packageName: 'chart.js',
       packageVersion: chartPkg.version
     }) + src;
@@ -102,13 +109,8 @@ function main() {
   // 3. chart.js core -- imports the helpers chunk by relative path (rewrite
   //    to our renamed sibling) and imports "@kurkle/color" (bare, rewrite).
   {
-    let src = readSource(path.join('chart.js', 'dist', 'chart.js'));
-    const beforeChunk = src;
-    src = src.replace(
-      /from ['"]\.\/chunks\/helpers\.dataset\.js['"]/,
-      "from './chart.helpers.mjs'"
-    );
-    if (src === beforeChunk) throw new Error('chart.js: expected a "./chunks/helpers.dataset.js" import to rewrite, found none -- upstream file layout may have changed.');
+    let src = coreSource;
+    src = src.replace(chunkImport[0], "from './chart.helpers.mjs'");
     const beforeColor = src;
     src = src.replace(
       /import ['"]@kurkle\/color['"];/,
