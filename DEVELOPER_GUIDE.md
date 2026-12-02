@@ -254,11 +254,9 @@ Aggregated dashboard loading four endpoints in parallel:
 - Rig preset cards: container and frame overrides, EXR preview badge.
 
 #### Weapon XP (`page-weapon-xp`)
-- Loads `/api/weapon-xp` and `/api/weapon-xp/reference` in parallel.
-- Category filter dropdown populated from weapon metadata.
-- Weapon cards grouped by category: current XP, reference XP target, progress bar, delta to target, "At or above reference" badge.
-- Actions: Set XP (manual input), Set to reference value, "Set visible to their reference XP" (batch).
-- Batch endpoint (`POST /api/weapon-xp/batch`) updates up to 250 weapons atomically.
+- Loads `/api/weapon-xp` and `/api/weapon-levels` in parallel. Search matches names, IDs, and categories.
+- Cards show current level, XP, and progress toward the next level. Edit XP opens the level picker, exact XP input, Level 50 shortcut, and handling details. The editor stays open after a save.
+- Raise results to Level 50 applies to matching weapons below 100,000 XP. The batch endpoint (`POST /api/weapon-xp/batch`) updates up to 250 weapons atomically.
 
 #### Items (`page-items`, route `#items`)
 Replaces the former Inventory and Add Items pages. Code: `features/inventory/items.mjs`, pure rules in `item-policy.mjs`.

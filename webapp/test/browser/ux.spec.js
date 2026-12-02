@@ -197,17 +197,19 @@ test('weapon XP actions use clear labels and responsive control sizing', async (
 
   const card = page.locator('.weapon-card.card-ui');
   const input = card.locator('.weapon-actions input');
-  const buttons = card.locator('.weapon-actions button');
-  await expect(buttons).toHaveCount(2);
-  await expect(buttons).toHaveText(['Set', 'Raise to Lvl 50']);
+  const editor = card.locator('.weapon-xp-editor');
+  await expect(input).toBeHidden();
+  await editor.locator('summary').press('Enter');
+  const setXp = card.getByRole('button', { name: 'Set XP', exact: true });
+  const raise = card.getByRole('button', { name: 'Raise to Level 50', exact: true });
+  await expect(setXp).toBeVisible();
+  await expect(raise).toBeVisible();
   const inputBox = await input.boundingBox();
-  for (const button of await buttons.all()) {
-    const buttonBox = await button.boundingBox();
-    expect(Math.abs(buttonBox.height - inputBox.height)).toBeLessThanOrEqual(1);
-  }
+  const setBox = await setXp.boundingBox();
+  expect(Math.abs(setBox.height - inputBox.height)).toBeLessThanOrEqual(1);
 
-  await page.setViewportSize({ width: 390, height: 740 });
-  for (const button of await buttons.all()) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const button of [setXp, raise, editor.locator('summary')]) {
     const buttonBox = await button.boundingBox();
     expect(buttonBox.width).toBeGreaterThanOrEqual(44);
     expect(buttonBox.height).toBeGreaterThanOrEqual(44);
@@ -293,7 +295,7 @@ test('editable entity cards preserve headings, states, controls, and narrow cont
 
   await page.goto(`${baseURL}/#weapon-xp`);
   const weapon = page.locator('.weapon-card.card-ui');
-  await expect(page.locator('.weapon-cat h3')).toHaveJSProperty('tagName', 'H3');
+  await expect(page.locator('#weaponXpHeading')).toHaveJSProperty('tagName', 'H3');
   await expect(weapon.locator('h4.card-ui__title')).toContainText(probe);
   await expect(weapon.locator('.card-ui__footer [data-action="set-weapon-xp"]')).toHaveCount(2);
   await expect(weapon.locator('[data-editable-card-probe]')).toHaveCount(0);
@@ -539,6 +541,7 @@ test('value editors select, invoke only the marked primary action, and ignore di
 test('Weapon XP value editor Enter uses Set rather than the reference preset', async ({ page }) => {
   const mutations = await mockApi(page, { weaponXp: [{ weapon: 'Scope.Weapon.RFL12', xp: 100 }], weaponReference: { 'Scope.Weapon.RFL12': 1000 } });
   await page.goto(`${baseURL}/#weapon-xp`);
+  await page.locator('.weapon-xp-editor > summary').click();
   const xp = page.locator('.weapon-actions .value-editor');
   await xp.fill('321');
   await xp.press('Enter');
@@ -558,7 +561,8 @@ test('value editor pairs are named and contained on narrow screens', async ({ pa
   await page.goto(baseURL);
   await expect(page.locator('#res-WaterBarrels.value-editor')).toHaveAttribute('aria-label', 'New quantity for Water');
   await page.goto(`${baseURL}/#weapon-xp`);
-  await expect(page.locator('.weapon-actions .value-editor')).toHaveAttribute('aria-label', /XP for/);
+  await page.locator('.weapon-xp-editor > summary').click();
+  await expect(page.getByRole('spinbutton', { name: 'Exact XP for M4A1' })).toBeVisible();
   await page.goto(`${baseURL}/#vendors`);
   await expect(page.locator('.vendor-score .value-editor')).toHaveAttribute('aria-label', 'Trust score for Scavengers');
   await page.goto(`${baseURL}/#characters`);
@@ -692,6 +696,7 @@ test('routine weapon mutations report inline with a verification receipt', async
   await mockApi(page, { weaponXp: [{ weapon: 'Scope.Weapon.RFL12', xp: 100 }], weaponReference: { 'Scope.Weapon.RFL12': 1000 } });
   await page.goto(baseURL);
   await page.locator('[data-page="weapon-xp"]').click();
+  await page.locator('.weapon-xp-editor > summary').click();
   await page.locator('[id="xp-Scope.Weapon.RFL12"]').fill('250');
   await page.locator('[data-action="set-weapon-xp"]').first().click();
   await expect(page.locator('#weaponXpOperationStatus')).toContainText('Weapon XP set to 250');
@@ -986,6 +991,7 @@ test('per-weapon "set XP" preset button issues the mutation it advertises', asyn
   });
   await page.goto(baseURL);
   await page.locator('[data-page="weapon-xp"]').click();
+  await page.locator('.weapon-xp-editor > summary').click();
   const preset = page.locator('[data-action="set-weapon-xp"][data-value]').first();
   await expect(preset).toBeVisible();
   await preset.click();
@@ -1027,26 +1033,33 @@ test('weapon XP cards show level, next-level XP and handling; Set level writes t
   ] });
   await page.goto(`${baseURL}/#weapon-xp`);
   const m4 = page.locator('.weapon-card', { hasText: 'M4A1' });
-  await expect(m4.locator('.weapon-progress-badge')).toHaveText('Lvl 2 / 50');
-  await expect(m4).toContainText('500 XP to Lvl 3');
-  await expect(m4).toContainText('99,400 XP to Level 50');
+  await expect(m4.locator('.weapon-progress-badge')).toHaveText('Level 2');
+  await expect(m4).toContainText('500 XP to Level 3');
+  await expect(m4.getByRole('progressbar', { name: 'Progress to Level 3' })).toHaveAttribute('aria-valuenow', '9');
   await expect(m4).toContainText('0.9978');
+  await expect(m4.locator('.weapon-handling')).toBeHidden();
   await expect(m4).not.toHaveClass(/done/);
   const flat = page.locator('.weapon-card[data-weapon-scope="Scope.Weapon.GRL01"]');
   await expect(flat).toContainText('No handling bonus');
   await expect(flat).toHaveClass(/done/);
-  await expect(flat.locator('.weapon-progress-badge')).toHaveText('Lvl 50 / 50');
+  await expect(flat.locator('.weapon-progress-badge')).toHaveText('Level 50');
   const aboveMax = page.locator('.weapon-card[data-weapon-scope="Scope.Weapon.PST02"]');
-  await expect(aboveMax.getByRole('button', { name: 'Raise to Lvl 50' })).toBeDisabled();
+  await aboveMax.locator('.weapon-xp-editor > summary').click();
+  await expect(aboveMax.getByRole('button', { name: 'Raise to Level 50' })).toBeDisabled();
   const category = page.locator('#weaponFilter');
   await category.selectOption('Rifles');
+  await m4.locator('.weapon-xp-editor > summary').click();
   await m4.locator('.weapon-level-set select').selectOption('10');
   await m4.locator('[data-action="set-weapon-level"]').click();
   await expect.poll(() => mutations.length).toBe(1);
   expect(mutations[0]).toMatchObject({ pathname: '/api/weapon-xp/Scope.Weapon.RFL12', method: 'PUT', body: { xp: 5790 } });
   await expect(m4).toBeVisible();
+  await expect(m4.locator('.weapon-xp-editor')).toHaveAttribute('open', '');
+  await expect(m4.locator('.weapon-xp-editor > summary')).toBeFocused();
   await expect(category).toHaveValue('Rifles');
   await expect(aboveMax).toHaveCount(0);
+  await category.selectOption('Pistols');
+  await expect(page.locator('#setWeaponReferenceButton')).toBeDisabled();
 });
 
 test('Raise to Level 50 skips weapons already at or above 100,000 XP', async ({ page }) => {

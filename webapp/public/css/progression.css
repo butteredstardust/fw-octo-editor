@@ -51,46 +51,38 @@
     .hub-btn.lock-btn:hover:not(:disabled) { background: var(--red-bg-hover); }
     .hub-btn.perm-btn { background: var(--warn-bg); color: var(--amber-warn); cursor: default; }
     .char-hint { font-size: 0.82rem; color: var(--text-2); margin-bottom: 1rem; line-height: 1.4; }
-    .weapon-xp-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; margin:.85rem 0 1rem; }
-    .weapon-xp-summary > div { min-width:0; padding:.7rem .75rem; border:1px solid var(--gunmetal-dark); border-radius:8px; background:var(--surface-2); }
-    .weapon-xp-summary span { display:block; color:var(--text-2); font-size:.64rem; text-transform:uppercase; letter-spacing:.05em; }
-    .weapon-xp-summary strong { display:block; margin-top:.15rem; color:var(--text); font-size:1.2rem; font-variant-numeric:tabular-nums; }
-    .weapon-xp-summary strong small { color:var(--text-2); font-size:.72rem; font-weight:500; }
-    .weapon-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%,300px), 1fr)); grid-auto-flow:dense; gap:.4rem .9rem; align-items:start; }
-    .weapon-group { grid-column:span var(--group-span, 1); min-width:0; }
-    .weapon-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%,280px), 1fr)); gap:.7rem; margin-top:.6rem; }
-    .weapon-cat { display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; margin:.6rem 0 0; padding:.45rem .15rem; border-bottom:1px solid var(--gunmetal); }
-    .weapon-cat h3 { margin:0; color:var(--amber); font-size:1rem; }
-    .weapon-cat span { color:var(--text-2); font-size:.68rem; }
-    .weapon-card { gap:0.5rem; padding:.85rem; }
-    .weapon-card.done { border-color: var(--green-border); box-shadow: 0 0 0 1px rgba(95,211,138,0.25); }
+    .weapon-xp-results { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem .85rem; margin:.75rem 0; color:var(--text-2); font-size:.82rem; }
+    .weapon-xp-results button { font-size:.8rem; }
+    .weapon-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,max(270px,30%)),1fr)); gap:.65rem; }
+    .weapon-card { gap:.6rem; padding:.8rem; }
+    .weapon-card .card-ui__header { flex-wrap:nowrap; }
+    .weapon-card .card-ui__status { width:auto; }
     .weapon-icon { display:grid; place-items:center; width:1.85rem; height:1.85rem; flex:0 0 1.85rem; padding:.28rem; border:1px solid var(--chip-border); border-radius:6px; background:var(--chip-bg); color:var(--teal-soft); }
-    .weapon-progress-badge { padding:.18rem .45rem; border:1px solid var(--teal); border-radius:999px; background:var(--teal-bg); color:var(--teal-soft); font-size:.67rem; font-weight:700; white-space:nowrap; }
-    .weapon-progress-badge.complete { border-color:var(--green-border); background:var(--green-bg); color:var(--green); }
-    .weapon-xp-current { display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:.12rem .5rem; }
-    .weapon-xp-current > span { color:var(--text-2); font-size:.68rem; }
-    .weapon-xp-current strong { color:var(--text); font-size:1.15rem; font-variant-numeric:tabular-nums; }
-    .weapon-xp-current small { grid-column:1 / -1; color:var(--text-2); font-size:.65rem; }
-    .weapon-xp-row { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-2); }
-    .weapon-xp-row b { color: var(--text); }
-    .weapon-bar { height: 8px; background: var(--gunmetal-dark); border-radius: 4px; overflow: hidden; margin: 0.15rem 0 0.35rem; }
-    .weapon-bar > span { display: block; height: 100%; background: linear-gradient(90deg,var(--teal),var(--teal-soft)); }
-    .weapon-bar > span.full { background: linear-gradient(90deg,var(--green-border),var(--green)); }
-    .weapon-done { color: var(--green); font-size: 0.78rem; }
-    .weapon-handling { color:var(--text-2); font-size:.74rem; }
-    .weapon-handling b { color:var(--text); font-variant-numeric:tabular-nums; }
-    .weapon-level-set { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem; align-items:center; margin-bottom:.4rem; }
-    .weapon-level-set select { width:100%; min-width:0; background:var(--surface-2); color:var(--text); border:1px solid var(--gunmetal); border-radius:5px; padding:.3rem .5rem; }
-    .weapon-level-set button { white-space:nowrap; }
-    .weapon-delta { color: var(--amber-warn); font-size: 0.78rem; }
-    .weapon-exact { display:grid; gap:.25rem; padding-top:.45rem; border-top:1px dashed var(--gunmetal-dark); }
-    .weapon-exact-label { color:var(--text-2); font-size:.66rem; text-transform:uppercase; letter-spacing:.05em; }
+    .weapon-progress-badge { color:var(--text-2); font-size:.78rem; font-weight:600; white-space:nowrap; }
+    .weapon-progress-badge.complete { color:var(--green); }
+    .weapon-xp-current { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.2rem .65rem; }
+    .weapon-xp-current strong { color:var(--text); font-size:1.08rem; font-variant-numeric:tabular-nums; }
+    .weapon-xp-current strong span, .weapon-xp-next { color:var(--text-2); font-size:.75rem; font-weight:400; }
+    .weapon-bar { height:4px; background:var(--gunmetal-dark); border-radius:4px; overflow:hidden; margin-top:.4rem; }
+    .weapon-bar > span { display:block; height:100%; background:var(--teal-soft); }
+    .weapon-card .card-ui__footer { padding-top:0; }
+    .weapon-xp-editor > summary { cursor:pointer; padding:.5rem 0 .1rem; color:var(--text-2); font-size:.82rem; }
+    .weapon-xp-editor > summary:hover, .weapon-xp-editor[open] > summary { color:var(--text); }
+    .weapon-xp-editor-fields { display:grid; gap:.55rem; margin-top:.55rem; }
+    .weapon-xp-field { display:grid; gap:.24rem; }
+    .weapon-xp-field label, .weapon-handling, .weapon-scope { color:var(--text-2); font-size:.76rem; }
+    .weapon-handling, .weapon-scope { margin:0; }
+    .weapon-scope code { overflow-wrap:anywhere; }
+    .weapon-xp-raise { justify-self:start; }
+    .weapon-level-set, .weapon-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem; align-items:center; }
+    .weapon-level-set select, .weapon-actions input[type=number] { width:100%; min-width:0; background:var(--surface-2); color:var(--text); border:1px solid var(--gunmetal); border-radius:5px; padding:.3rem .5rem; }
+    .weapon-level-set button, .weapon-actions button { white-space:nowrap; }
     .weapon-level-set button, .weapon-actions button, .weapon-level-set select, .weapon-actions input[type=number] { min-height:2.5rem; }
-    .weapon-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:.4rem; align-items:center; }
-    .weapon-actions input[type=number] { width:100%; min-width:0; background:var(--surface-2); color:var(--text); border:1px solid var(--gunmetal); border-radius:5px; padding:.3rem .5rem; }
-    .weapon-actions button { white-space:nowrap; }
-    @media (max-width:700px) { .weapon-level-set button, .weapon-actions button, .weapon-level-set select, .weapon-actions input[type=number] { min-height:2.75rem; } .weapon-group { grid-column:auto; } .hub-card .card-ui__status { width:auto; } .weapon-xp-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media (max-width:380px) { .weapon-xp-summary { grid-template-columns:1fr; } .weapon-actions { grid-template-columns:1fr 1fr; } .weapon-actions input { grid-column:1 / -1; } }
+    @media (max-width:700px) {
+      .weapon-level-set button, .weapon-actions button, .weapon-level-set select, .weapon-actions input[type=number], .weapon-xp-editor > summary { min-height:44px; }
+      .weapon-xp-editor > summary { padding:.76rem 0; }
+      .hub-card .card-ui__status { width:auto; }
+    }
 
     /* ---- SkillV2 tree (character detail page) ---- */
     .sk-root { display:grid; gap:.75rem; }

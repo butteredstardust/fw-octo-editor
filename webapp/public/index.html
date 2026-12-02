@@ -165,7 +165,7 @@
 
     <div class="page" id="page-weapon-xp">
       <div class="card weapon-xp-page-card">
-        <div class="page-head feature-page-head"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11h10l3-3h5v4h-4l-2 3h-4l-1 5H7l1-5H3z"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Weapon progression</span><h2>Weapon XP</h2><p>Set the level or exact XP for weapons with XP recorded in your save. Level 50 needs 100,000 XP. Raise the filtered selection to that level in one batch. The handling multiplier is inferred from game data.</p></div></div>
+        <div class="page-head feature-page-head"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11h10l3-3h5v4h-4l-2 3h-4l-1 5H7l1-5H3z"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Weapon progression</span><h2>Weapon XP</h2><p>Weapons with XP recorded in your save. Level 50 needs 100,000 XP.</p></div></div>
         <div class="filter-bar filter-bar--sticky weapon-xp-controls" role="search" aria-label="Filter weapon experience">
           <label class="filter-search">Search weapons<input type="search" id="weaponXpSearch" placeholder="Weapon name or ID…" autocomplete="off"></label>
           <label>Category
@@ -173,9 +173,12 @@
               <option value="">All categories</option>
             </select>
           </label>
-          <div class="filter-checks"><button class="hub-btn unlock-btn" id="setWeaponReferenceButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.6M4 13a8 8 0 0 0 13.7 4.7L20 15.4M4 4v5h5M15 20h5v-5"/></svg></span>Raise visible weapons to Level 50</button><button type="button" class="mini" data-action="clear-weapon-xp-filters"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button></div>
+          <button type="button" class="mini" data-action="clear-weapon-xp-filters"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button>
         </div>
-        <div id="weaponXpFilterSummary" class="filter-summary" role="status" aria-live="polite"></div>
+        <div class="weapon-xp-results">
+          <div id="weaponXpFilterSummary" role="status" aria-live="polite"></div>
+          <button type="button" class="btn-ghost" id="setWeaponReferenceButton" disabled>Raise results to Level 50</button>
+        </div>
         <div id="weaponXpOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>
         <div id="weaponXpList">Loading…</div>
       </div>
