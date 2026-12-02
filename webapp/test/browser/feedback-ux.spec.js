@@ -118,11 +118,11 @@ test('a success toast keeps auto-expiring on its own', async ({ page }) => {
   await expect(toast).toHaveCount(0);
 });
 
-test('a catalog fetch failure on Manage Inventory produces visible user feedback instead of silently degrading', async ({ page }) => {
+test('a catalog fetch failure on the Items page produces visible user feedback instead of silently degrading', async ({ page }) => {
   await mockApi(page, { inventory: [{ name: 'Bolts', quantity: 5, sourceMap: 'Items', validLayout: true }] });
   await page.route('**/catalog.json', route => route.fulfill({ status: 500, contentType: 'text/plain', body: 'internal error' }));
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
+  await page.locator('[data-page="items"]').click();
 
   // Toast fires from loadCatalog()'s catch and persists (it's an error toast).
   const toast = page.locator('#toastRegion .toast.error').first();
@@ -130,7 +130,7 @@ test('a catalog fetch failure on Manage Inventory produces visible user feedback
   await expect(toast).toContainText('item catalog');
 
   // The page itself also carries a persistent banner, not just a toast that
-  // could be missed -- covers the "Add Items page silently degrades" case.
-  await expect(page.locator('#inventoryList .catalog-warning')).toBeVisible();
-  await expect(page.locator('#inventoryList .catalog-warning')).toContainText('Item catalog failed to load');
+  // could be missed -- covers the "Items page silently degrades" case.
+  await expect(page.locator('#itemsList .catalog-warning')).toBeVisible();
+  await expect(page.locator('#itemsList .catalog-warning')).toContainText('Item catalog failed to load');
 });

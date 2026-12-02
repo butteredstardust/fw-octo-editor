@@ -193,7 +193,10 @@ async function getDashboardData(key) {
       character = {
         tag: match.name,
         level: match.level,
-        xp: match.xp,
+        xp: match.xp, // deprecated alias of lifetimeXp
+        lifetimeXp: match.lifetimeXp,
+        prestigeXp: match.prestigeXp,
+        prestigeCap: match.prestigeCap,
         characterId: match.characterId,
         shortName: match.name.replace('Pawn.Player.', '')
       };

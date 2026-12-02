@@ -36,6 +36,12 @@ the **live** save, so the game must be closed during any write.
   not call the API from a different origin or a `localhost` proxy that rewrites
   the Host header (you'll get HTTP 403 "Invalid Host").
 
+## UI looks outdated after updating the app
+
+Fixed: the server now sends `Cache-Control: no-cache` for all app files, so a
+normal reload picks up new code. If you are upgrading from an older version that
+still cached them, do one hard reload (Ctrl+Shift+R) after the first start.
+
 ## Write rejected: "Another save operation is active" (HTTP 409)
 
 Mutations are serialized. A previous operation may still be finishing, or a
@@ -117,8 +123,8 @@ decryption fails:
 - If your save needs a different key (different game build/region), use
   **Settings → Database Key** in the app to enter your own — it's verified
   against your live save before being accepted and stored encrypted at rest,
-  never as plain text. Use "Use default key" there to switch back to the
-  bundled key.
+  never as plain text. To switch back to the bundled key, choose "Use default
+  key" and then "Save settings".
 
 ## Integrity / foreign-key failures
 

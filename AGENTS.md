@@ -25,7 +25,7 @@ Read this before editing the webapp or save files. The **webapp** is the only su
   - `api-client.mjs` — typed fetch wrappers
   - `ui-utils.mjs` — filtering, ranking, debounce, receipts
   - `charts.mjs` — Chart.js wrapper (`createChart`/`chartFigure`/`destroyCharts`); the only module that imports `vendor/chart.mjs`. Always call `destroyCharts(container)` right before an innerHTML swap that removes old canvases, and always pair a chart with the paired data table `chartFigure()` renders — never canvas-only. Validate any multi-series (categorical) chart palette with the `dataviz` skill's `scripts/validate_palette.js` (not a repo script) before shipping it; if nothing passes, fall back to `chartFigure`'s `panels` option (small multiples — a lone series needs no legend and no CVD-separation check).
-  - `features/dashboard.mjs`, `characters.mjs`, `hub.mjs`, `inventory/`, `vendors-repair.mjs`, `settings-planners.mjs`, `weapons.mjs`
+  - `features/dashboard.mjs`, `characters.mjs`, `hub.mjs`, `inventory/` (`items.mjs` Items page, `item-policy.mjs` pure stackable/ownership rules, `catalog.mjs`, `rigs.mjs`), `vendors-repair.mjs`, `settings-planners.mjs`, `weapons.mjs`
   - `recipe-planner.mjs`, `recipe-data.mjs`, `game-data.mjs`
 - **Styles:** `public/styles.css` + `public/css/*.css` (foundation, shared-pages, shell, inventory, progression, people-and-vendors, planners, repair, refinements)
 - **Data:** `public/catalog.json`, loaded through the native ES module graph (`game-data.mjs` → `recipe-data.mjs`) — there is no separate `workshop-recipes.js`/`munitions-recipes.js` bundle
@@ -47,10 +47,12 @@ Read this before editing the webapp or save files. The **webapp** is the only su
 
 ### Key technical facts
 - Save is an encrypted SQLite3MC database (`cipher_compatibility = 3`).
-- Character prestige = `Characters.Level` + exact `CharacterSkills` rows (`PlayerSkill.Prestige.%`).
+- Character prestige = `Characters.Level` + `CharacterSkills` rows `PlayerSkill.Prestige.Health.02`..`Health.<Level>` (all State 1, nothing above the level, no `SpeedBuff` rows — the game's Nov 2026 migration deleted them; `setPrestige` deletes any it finds). Rule + provenance in `services/save/prestige-rule.js`. The prestige HP shown in the UI (`prestigeHealthBonus` in `game-data.mjs`: +40 per level 2..50, +80 at level 25, extracted from the game files) is approximate because an extra per-level `HealthModifier` is not modelled.
+- SkillV2 (Nov 2026 update): the legacy skill tree was deleted by the game's migration; each Scav has 4 tiers + 10 passives (+ Gunhead heads), defined in `data/skills-v2.canonical.json`. Ownership = a `CharacterSkills` row named by the canonical tag (`Skill.SkillId.V2.<Key>.<Name>`, Gunhead heads `PlayerSkill.Gunhead.Head.*`); State 0 = owned/inactive, 1 = enabled (passives are always 1); Gunhead heads use the same State rule but exactly ONE head is equipped (State 1) at a time, with `PlayerSkill.Gunhead.Head.SMG05` as the default when no head row is State 1 (verified in-game 2026-12-02: equipping AK inserted AK State 1 and flipped SMG05 to 0; `Characters.ActiveSkill` is not used for heads); no row = not owned. Refund = delete the row. Rules: tier N needs any tier N-1 skill owned, passive Pn needs P(n-1), one enabled skill per tier, the free head SMG05 and the equipped head cannot be removed, two equipped heads are rejected, and the plan auto-equips SMG05 if a change would leave none equipped. There is no points counter: `earned = max(floor(LegacyXP/LegacyRate), MinPoints) + floor(max(0, PersistentXP - LegacyXP)/10000)` from `UserSettings` `SkillV2.*` rows + `Counter.XP` (`DataWindow.Persistent`; verified in-game 2026-12-02: +100,000 Persistent XP raised a Scav's points 43 -> 53, TugOfWar is not used, and `DataWindow.Limit` - what `/xp` writes - grants no points); `available = earned - sum(cost of owned tags)`. Prestige no longer resets skills. Logic lives in `services/save/skills.js`.
+- Weapon levels (Nov 2026 update): all 51 weapons share one 50-level curve - cumulative weapon XP per level (L1 = 0, L2 = 550, ... L50 = 100,000) plus a per-level handling multiplier (1.0 at L1 to 0.75 at L50; meaning inferred from the exe's `HandlingMultiplier`/`ScatterMultiplier`, GRL00/GRL01/GRL02/PST07 are flat 1.0). Extracted from each `DT_<wpn>_WeaponPartUnlocks` table into `data/weapon-levels.canonical.json`; loaded + validated at boot by `services/weaponLevels.js` (`levelForXp()`), served by `GET /api/weapon-levels`. Part unlock thresholds in `weapon-builds.canonical.json` were verified identical (269/269) for build 27071276. Weapon XP page target = Level 50 = 100,000 XP (the old 100%-reference-save XP is no longer a UI target; `/api/weapon-xp/reference` remains). Base character stats (health/max sprint) are extracted per character in `game-data.mjs` `CHARACTER_META` (walk is wiki-measured); prestige XP caps are verified against `data/prestige-levels.canonical.json`.
 - Character XP = `ScopedCounterValues` resolved through `Names`. Never reuse numeric IDs across saves.
 - **Water** = `Currencies.RowName='WaterBarrels'`; **Credits** = `Currencies.RowName='TestCurrency'`.
-- Hub unlocks = `PlayerUpgrades.UpgradeTag` rows (`Permanent=0`). Include full prerequisite chains.
+- Hub unlocks = `PlayerUpgrades.UpgradeTag` rows (`Permanent=0`). The generator uses `data/game-hub-upgrades.snapshot.json` for prerequisite chains and Terminal/Welfare categories, with reviewed Cognition Cradle construction prerequisites in `data/recipe-map-overrides.json`. The Cradle group shows the saved quest statuses separately from construction. Crafting and repair quantities and base/Booster times come from `data/game-recipes.snapshot.json`.
 - Inventory = GVAS blob `Name='TempInventory'` inside `BinaryData.Value`. `Items` MapProperty is a JSON array of `{key, value}` pairs. To add an item, `push` onto the array — assigning by key disappears on re-serialization.
 - `KnownItems` (separate `BinaryData` blob) = the game's "discovered weapon attachments / rig containers" list, not a general item log (ammo/meds/drones/codex are never in it). `ensureInventoryItems()` (`services/gvas/inventory-write.js`, re-exported from `gvasService.js`) writes it in the same transaction as TempInventory whenever it adds a weapon part (sourceMap `'Items'`), so an added BIS part is also marked discovered; base weapons are intentionally excluded (never observed there in a real save).
 - `VaultInventory` (separate `BinaryData` blob) = the home stash, distinct from `TempInventory`/`Currencies` — items and Credits stored there are invisible to every other page. Read-only today (`getVaultInventory()`).
@@ -95,19 +97,18 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | Page | Route | Purpose |
 |---|---|---|
 | Overview | `#dashboard` | Resources, faction trust, active character/loadout, tracked quests, inventory summary |
-| Characters | `#characters` | List characters |
-| Character | `#character/:id` | Details, XP, skills |
+| Characters | `#characters` | Roster with health, prestige progress, available points, and expandable prestige controls |
+| Character | `#character/:id` | Character stats and prestige editing, skill points, expandable active and passive skills |
 | Weapon Builds | `#weapon-builds` | BIS recommendations, add missing parts for owned weapons |
 | Presets | `#presets` | Saved weapon/rig configurations with EXR preview correlation |
-| Weapon XP | `#weapon-xp` | Per-weapon XP, reference baselines, batch set |
+| Weapon XP | `#weapon-xp` | Per-weapon level (1-50), XP, handling multiplier, set XP / set level, batch raise to Level 50 |
 | Vendors | `#vendors` | Faction scores + trader unlocks |
 | Stats | `#stats` | Read-only lifetime combat/progression stats: kills/deaths/damage by faction, per-character combat, per-map entry/extract/death, Tug-of-War territory control |
 | Hub Upgrades | `#hub-upgrades` | Innards terminals/welfare with prerequisite chains |
-| Workshop | `#workshop` | Batch component planner (37 products) |
-| Munitions | `#munitions` | Batch component planner (23 ammo/grenade products) |
+| Workshop | `#workshop` | Batch component planner (38 recipes) |
+| Munitions | `#munitions` | Batch component planner (23 ammo/grenade recipes) |
 | Repair Bench | `#repair` | Repair timer, IFF chips, collect ready repairs |
-| Inventory | `#inventory` | Structured item list with search/filter, quantity edits |
-| Add Items | `#add-items` | Catalog of known items, add missing to inventory |
+| Items | `#items` | One page for the whole item catalog (925 known) merged with TempInventory: Ownership filter (default Owned), summary strip, lazy-rendered collapsible categories, quantity Set / +10 / +100 / Remove on owned items, Add on unowned. `#inventory` and `#add-items` remain aliases that open `#items` with Ownership preset to Owned / Not owned |
 | Rigs | `#rigs` | Rig ownership, container kits, class/ownership filters |
 | Backups | `#backups` | Create, restore, delete versioned backups |
 | Diagnostics | `#diagnostics` | Read-only readiness: compatibility, game status, inventory round-trip |
@@ -130,19 +131,24 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 ### Characters
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/api/characters` | List characters |
-| PUT | `/api/characters/:id/level` | Set prestige level |
-| POST | `/api/characters/prestige` | Set Level + CharacterSkills.State |
-| GET | `/api/characters/:id/details` | XP + skills |
-| PUT | `/api/characters/:id/xp` | Set character XP |
-| POST | `/api/characters/:id/skills` | Set skill states |
+| GET | `/api/characters` | List characters: `{characterId, name, level, lifetimeXp, prestigeXp, prestigeCap, xp, points}`. `lifetimeXp` = `DataWindow.Persistent` (drives skill points), `prestigeXp` = `DataWindow.Limit` (prestige progress, what `/xp` writes), `prestigeCap` = cap for the current level, `xp` = DEPRECATED alias of `lifetimeXp`, `points` = SkillV2 summary (`computePoints` fields + `skillAvailable`) built by one batched query pair, or null |
+| PUT | `/api/characters/:id/level` | LEGACY, level-only (writes `Characters.Level` without the prestige rows, a state the game never creates). Kept for API compatibility; the UI no longer calls it. Use `/characters/prestige` |
+| POST | `/api/characters/prestige` | The only prestige write the UI uses ("Set prestige"): Level + prestige Health rows (02..Level; deletes rows above and any SpeedBuff rows); learned skills kept |
+| GET | `/api/characters/:id/details` | `lifetimeXp`, `prestigeXp`, `prestigeCap`, deprecated `xp` (= lifetimeXp) + skill rows |
+| PUT | `/api/characters/:id/xp` | Set prestige progress (`DataWindow.Limit`), 0..cap of the character's current level (`data/prestige-levels.canonical.json`; level 0 uses level 1's cap, 422 above the cap); does NOT grant skill points |
+| POST | `/api/characters/:id/skills` | Set skill states (existing rows only). Server-side only: the UI no longer toggles prestige rows (they are derived from Level; the UI offers Repair via `/characters/prestige`) |
+| GET | `/api/characters/:id/skill-tree` | SkillV2 tree merged with owned rows, derived points, Gunhead heads (read-only) |
+| POST | `/api/characters/:id/skill-points` | Grant skill points; body `{points}` (integer 1-600) adds `points x 10,000` XP to the Scav's `DataWindow.Persistent` and `DataWindow.TugOfWar` `Counter.XP` (mirrored; a missing TugOfWar row is a receipt warning); never touches `DataWindow.Limit` |
+| POST | `/api/characters/:id/skill-tree` | Buy/refund/enable SkillV2 skills; body `{skills:[{tag,owned,enabled}]}` (1-60 entries), validated against gating/order/budget rules |
 
 ### Progression
 | Method | Route | Purpose |
 |---|---|---|
 | GET/POST | `/api/hub-upgrades` | List / set hub upgrades |
+| GET | `/api/hub-upgrades/quest-progress` | Read saved Cognition Cradle quest statuses |
 | GET | `/api/weapon-xp` | Weapon XP list |
-| GET | `/api/weapon-xp/reference` | 100% reference XP baselines |
+| GET | `/api/weapon-xp/reference` | 100% reference XP baselines (no longer used by the UI) |
+| GET | `/api/weapon-levels` | Read-only 50-level weapon curve: `{maxLevel, maxLevelXp, levels:[{level,cumulativeXp,handlingMultiplier}], flatHandlingWeapons}` (game data, no save access) |
 | POST | `/api/weapon-xp/batch` | Batch-set weapon XP |
 | PUT | `/api/weapon-xp/:weapon` | Set single weapon XP |
 | GET | `/api/presets` | Saved presets |
@@ -183,8 +189,8 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/api/dashboard` | Character + loadout + quests + inventory + currencies |
-| GET | `/api/repair` | Repair bench status, IFF chips, destroyed weapons |
-| POST | `/api/repair/collect` | Mark repair ready (NextOccurrence=now) |
+| GET | `/api/repair` | Repair bench status: `state` (`empty`/`repairing`/`finished`), `repair` job (`state`, `completionIso`, `remainingMs`, `weapon` always null - the save stores no weapon for the job), IFF chips, destroyed weapons |
+| POST | `/api/repair/collect` | Skip the running timer (NextOccurrence=now); does not collect in-game. 409 unless a repair is `repairing` |
 | POST | `/api/quests/:id/ready` | Mark quest ready to turn in (experimental) |
 
 ### Backups

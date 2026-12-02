@@ -137,6 +137,18 @@ test('weapon-xp batch rejects an empty items array', { timeout: 10000 }, async (
   assert.match(res.body.error, /items/i);
 });
 
+test('skill-tree POST rejects a missing CSRF token and GET is not gated', { timeout: 10000 }, async () => {
+  const res = await call('POST', '/api/characters/5/skill-tree', { origin: baseURL, body: { skills: [{ tag: 'Skill.SkillId.V2.Girl.Fade', owned: true }] } });
+  assert.equal(res.status, 403);
+  assert.match(res.body.error, /CSRF/i);
+});
+
+test('skill-points POST rejects a missing CSRF token', { timeout: 10000 }, async () => {
+  const res = await call('POST', '/api/characters/5/skill-points', { origin: baseURL, body: { points: 1 } });
+  assert.equal(res.status, 403);
+  assert.match(res.body.error, /CSRF/i);
+});
+
 test('session endpoint issues a CSRF token', { timeout: 10000 }, async () => {
   const res = await call('GET', '/api/session');
   assert.equal(res.status, 200);

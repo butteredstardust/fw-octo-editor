@@ -70,6 +70,8 @@ router.get('/inventory/catalog', handle(async (req, res) => {
     taxonomySubtype: meta.taxonomySubtype || null,
     taxonomyTags: Array.isArray(meta.taxonomyTags) ? meta.taxonomyTags : [],
     inventoryMap: meta.inventoryMap || null,
+    // Danglies_0 holds two DataTables (broken guns vs rig equipment); only this tells them apart.
+    dataTablePath: meta.dataTablePath || null,
     internalTag: meta.internalTag || null,
     imageFile: meta.imageFile || null,
     imageUrl: meta.imageUrl || null,

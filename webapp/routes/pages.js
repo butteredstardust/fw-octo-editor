@@ -6,7 +6,7 @@ const router = express.Router();
 // a static asset. Unknown /api/* paths fall through to the 404 handler below so
 // the client gets JSON (not HTML) on API errors.
 router.get(/^(?!\/api\/).*/, (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
+  res.sendFile(path.join(__dirname, '..', 'public', 'index.html'), { headers: { 'Cache-Control': 'no-cache' } });
 });
 
 // API 404 for unmatched /api routes (so fetch().json() doesn't get HTML).

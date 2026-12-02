@@ -98,3 +98,42 @@ test('game DataTable additions are attributed and free of unfinished rows', () =
     assert.doesNotMatch(item.displayName || '', /placeholder/i);
   }
 });
+
+// Danglies_0 holds two DataTables: broken guns (DanglyDetailsData_DroppedWeapons) and rig
+// equipment / turret parts / carryables (DanglyDetailsData). Both use inventoryMap
+// 'DamagedWeapons', so the presentation layer must separate them by dataTablePath.
+const ROUTE_SRC = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'routes', 'api', 'inventory.js'), 'utf8');
+const RIG_TABLE = '/Game/Blueprints/Data/DanglyDetailsData.DanglyDetailsData';
+const DROPPED_TABLE = '/Game/Blueprints/Data/DanglyDetailsData_DroppedWeapons.DanglyDetailsData_DroppedWeapons';
+
+test('DanglyDetailsData items are never presented as weapons; DroppedWeapons stay destroyed weapons', async () => {
+  const { itemPresentation } = await import('../public/modules/features/inventory/catalog.mjs');
+  const rig = Object.entries(catalog).filter(([, meta]) => meta.dataTablePath === RIG_TABLE);
+  const dropped = Object.entries(catalog).filter(([, meta]) => meta.dataTablePath === DROPPED_TABLE);
+  assert.ok(rig.length > 40 && dropped.length > 40);
+  for (const [id, meta] of rig) {
+    const p = itemPresentation(id, meta);
+    assert.notEqual(p.cat, 'Weapons', `${id} must not be categorised as a weapon`);
+    assert.doesNotMatch(p.sub, /destroyed weapons|^weapon$/i, `${id} must not be a destroyed weapon`);
+    assert.equal(p.sub, 'Rig equipment', id);
+  }
+  for (const [id, meta] of dropped) {
+    const p = itemPresentation(id, meta);
+    assert.equal(p.cat, 'Weapons', id);
+    assert.equal(p.sourceMap, 'Damaged Weapons', id);
+  }
+  assert.equal(itemPresentation('HRF04_Broken', catalog.HRF04_Broken).sourceMap, 'Damaged Weapons');
+});
+
+test('the /inventory/catalog response forwards dataTablePath so the UI can tell the Dangly tables apart', () => {
+  assert.match(ROUTE_SRC, /dataTablePath:\s*meta\.dataTablePath/);
+});
+
+test('internal "NOT USER FACING" rows are not admitted to the catalog', () => {
+  const pattern = /\b(?:not|non)[- ]?user[- ]?facing\b/i;
+  for (const [id, meta] of Object.entries(catalog)) {
+    assert.doesNotMatch(`${meta.wiki} ${meta.description || ''}`, pattern, id);
+  }
+  assert.equal(catalog.BASE, undefined);
+  assert.equal(catalog['Item.Ammo'], undefined);
+});

@@ -4,13 +4,12 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { createE2EContext } = require('./helpers/e2e-harness');
+const { withE2EContext, SAVE_FILES } = require('./helpers/e2e-harness');
 const saveService = require('../../services/saveService');
 const gvasService = require('../../services/gvasService');
 const weaponBuildService = require('../../services/weaponBuildService');
 const backupService = require('../../services/backupService');
 const binaryParser = require('../../services/binaryParser');
-const { SAVE_FILES } = require('./helpers/e2e-harness');
 const { liveSaveAvailable } = require('../helpers/live-save');
 
 // Every test here drives the REAL save through the REAL sqlite3mc/uesave
@@ -22,7 +21,7 @@ const skipReason = liveSaveAvailable()
   : 'live save unavailable — set FW_LIVE_SAVE_DIR to a directory holding the save files';
 const test = skipReason
   ? (name, fn) => nodeTest(name, { skip: skipReason }, fn)
-  : nodeTest;
+  : (name, fn) => nodeTest(name, t => withE2EContext(t, ctx => fn(ctx, t)));
 
 async function primaryHash(ctx) {
   return crypto.createHash('sha256').update(await fs.readFile(path.join(ctx.saveDir, SAVE_FILES[0]))).digest('hex');
@@ -45,8 +44,7 @@ function exactInventoryQuantity(json, itemId, sourceMap) {
 // mutation pipeline runs end-to-end on the actual sqlite3mc/uesave toolchain.
 // Nothing here touches the live save directory.
 
-test('C2: listInventoryItems reads real inventory and findMapsForItem locates a known drone', async t => {
-  const ctx = await createE2EContext(t);
+test('C2: listInventoryItems reads real inventory and findMapsForItem locates a known drone', async ctx => {
   const items = await gvasService.listInventoryItems(ctx.key);
   assert.ok(Array.isArray(items) && items.length > 0);
   const construction = items.find(i => i.id === 'Drone_Construction' || (i.name && i.name.includes('Construction')));
@@ -61,8 +59,7 @@ test('C2: listInventoryItems reads real inventory and findMapsForItem locates a 
   }
 });
 
-test('C1/B1: setCurrency writes through the real mutation pipeline and passes integrity', async t => {
-  const ctx = await createE2EContext(t);
+test('C1/B1: setCurrency writes through the real mutation pipeline and passes integrity', async ctx => {
   const before = await saveService.getCurrencies(ctx.key);
   assert.ok(typeof before.WaterBarrels === 'number', 'WaterBarrels currency row must exist');
   const newValue = before.WaterBarrels === 12345 ? 12346 : 12345;
@@ -75,8 +72,7 @@ test('C1/B1: setCurrency writes through the real mutation pipeline and passes in
   assert.equal(after.WaterBarrels, newValue);
 });
 
-test('B1: backup + restore round-trips the primary byte-for-byte on the real toolchain', async t => {
-  const ctx = await createE2EContext(t);
+test('B1: backup + restore round-trips the primary byte-for-byte on the real toolchain', async ctx => {
   const primary = require('node:path').join(ctx.saveDir, '0002524f464349c086ad775367f0b95a.dat');
   const beforeHash = crypto.createHash('sha256').update(await require('node:fs/promises').readFile(primary)).digest('hex');
 
@@ -104,8 +100,7 @@ test('B1: backup + restore round-trips the primary byte-for-byte on the real too
   assert.equal(afterHash, beforeHash, 'restore must reproduce the pre-backup primary exactly');
 });
 
-test('C3: weaponBuildService.addBuildPart writes a trusted BIS part to inventory', async t => {
-  const ctx = await createE2EContext(t);
+test('C3: weaponBuildService.addBuildPart writes a trusted BIS part to inventory', async (ctx, t) => {
   // Picks a genuinely-missing part dynamically rather than always AK's parts[0]:
   // a save that already owns that specific part (e.g. from earlier play, or a
   // prior structured write) would otherwise make this fail closed on "All
@@ -126,8 +121,7 @@ test('C3: weaponBuildService.addBuildPart writes a trusted BIS part to inventory
   assert.ok(receipt.added.includes(target.part.itemId), `expected BIS part ${target.part.itemId} in the added set`);
 });
 
-test('C3: addBuildPart fails closed on an unknown part id', async t => {
-  const ctx = await createE2EContext(t);
+test('C3: addBuildPart fails closed on an unknown part id', async ctx => {
   const data = require('../../data/weapon-builds.canonical.json');
   const weapon = data.weapons.find(w => w.name === 'AK');
   await assert.rejects(() => weaponBuildService.addBuildPart(ctx.key, weapon.id, '../Escape'), /Invalid partId|not in the trusted BIS build/);
@@ -138,8 +132,7 @@ test('C3: addBuildPart fails closed on an unknown part id', async t => {
 // in gvasService.js. Picks a genuinely-missing part dynamically (rather than
 // always index [0]) so this doesn't depend on which parts a given save
 // already owns.
-test('C4: ensureInventoryItems registers an added weapon part in KnownItems', async t => {
-  const ctx = await createE2EContext(t);
+test('C4: ensureInventoryItems registers an added weapon part in KnownItems', async (ctx, t) => {
   const builds = await weaponBuildService.listBuilds(ctx.key);
   let target = null;
   for (const weapon of builds.weapons) {
@@ -162,8 +155,7 @@ test('C4: ensureInventoryItems registers an added weapon part in KnownItems', as
 // C5: the base weapon itself must NOT be registered in KnownItems -- only
 // parts (ItemDetailsData/sourceMap 'Items') were ever observed there in a
 // real save; base weapons (Base Weapons/Damaged Weapons sourceMap) never are.
-test('C5: addMissingWithWeapon does not register the base weapon in KnownItems', async t => {
-  const ctx = await createE2EContext(t);
+test('C5: addMissingWithWeapon does not register the base weapon in KnownItems', async (ctx, t) => {
   const builds = await weaponBuildService.listBuilds(ctx.key);
   const target = builds.weapons.find(weapon => !weapon.weaponOwned && weapon.build.parts.some(part => part.missing));
   if (!target) { t.skip('no unowned weapon with a missing part to test with'); return; }
@@ -181,8 +173,7 @@ test('C5: addMissingWithWeapon does not register the base weapon in KnownItems',
 // path on real save data -- not just on synthetic fixtures. Cross-validates
 // every entry across all three inventory maps against uesave's own JSON
 // output, the same way the parser's byte format was originally verified.
-test('C6: binaryParser fallback matches the real uesave-based inventory read exactly', async t => {
-  const ctx = await createE2EContext(t);
+test('C6: binaryParser fallback matches the real uesave-based inventory read exactly', async ctx => {
   const blob = await gvasService.readTempInventoryBlob(ctx.key);
   const { items, errors } = binaryParser.parseInventoryBlob(blob);
   assert.equal(errors.length, 0, `expected zero structural parse errors, got: ${JSON.stringify(errors.slice(0, 5))}`);
@@ -202,12 +193,17 @@ test('C6: binaryParser fallback matches the real uesave-based inventory read exa
   }
 });
 
-test('C7: addInventoryItem increments only the requested source map for a cross-map collision', async t => {
-  const ctx = await createE2EContext(t);
-  const itemId = 'WPN_RFL01_MAG_545_08';
+test('C7: addInventoryItem increments only the requested source map for a cross-map collision', async (ctx, t) => {
   const delta = 3;
   const beforeJson = await gvasService.readNamedBlobJson(ctx.key, 'TempInventory');
-  assert.deepEqual(gvasService.findMapsForItem(beforeJson.root.properties, itemId).sort(), ['Items_0', 'Weapons_0'], 'fixture must retain the known cross-map collision');
+  const entries = gvasService.extractItems(beforeJson);
+  const weaponIds = new Set(entries.filter(entry => entry.sourceMap === 'Base Weapons').map(entry => entry.name));
+  const collision = entries.find(entry => entry.sourceMap === 'Items' && weaponIds.has(entry.name));
+  if (!collision) {
+    t.skip('the source save has no item in both Items and Base Weapons');
+    return;
+  }
+  const itemId = collision.name;
   const beforeItems = exactInventoryQuantity(beforeJson, itemId, 'Items');
   const beforeWeapons = exactInventoryQuantity(beforeJson, itemId, 'Base Weapons');
 
@@ -222,8 +218,7 @@ test('C7: addInventoryItem increments only the requested source map for a cross-
   assert.equal(exactInventoryQuantity(afterJson, itemId, 'Base Weapons'), beforeWeapons, 'Base Weapons row must remain byte-logically untouched');
 });
 
-test('C8: addInventoryItem rejects a noncanonical new id without changing the isolated primary', async t => {
-  const ctx = await createE2EContext(t);
+test('C8: addInventoryItem rejects a noncanonical new id without changing the isolated primary', async ctx => {
   const itemId = 'Definitely_Not_A_Canonical_Save_Item';
   const beforeJson = await gvasService.readNamedBlobJson(ctx.key, 'TempInventory');
   assert.deepEqual(gvasService.findMapsForItem(beforeJson.root.properties, itemId), []);
@@ -236,8 +231,7 @@ test('C8: addInventoryItem rejects a noncanonical new id without changing the is
   assert.equal(await primaryHash(ctx), beforeHash, 'rejected addition must leave the isolated primary byte-identical');
 });
 
-test('C9: setHubUpgrades rejects an incomplete prerequisite set without changing the isolated primary', async t => {
-  const ctx = await createE2EContext(t);
+test('C9: setHubUpgrades rejects an incomplete prerequisite set without changing the isolated primary', async ctx => {
   const beforeHash = await primaryHash(ctx);
   await assert.rejects(
     () => saveService.setHubUpgrades(ctx.key, ['Hub.Upgrade.Category.Water.V2']),

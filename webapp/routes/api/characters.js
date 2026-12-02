@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { listCharacters, updateCharacterLevel, setPrestige, listCharacterDetails, setCharacterXp, setCharacterSkills } = require('../../services/saveService');
+const { listCharacters, updateCharacterLevel, setPrestige, listCharacterDetails, setCharacterXp, setCharacterSkills, getSkillTree, setSkillTree, grantSkillPoints } = require('../../services/saveService');
 const { resolveKey } = require('../lib/context');
 const { handle, handleMutation } = require('../lib/handler');
 
@@ -21,5 +21,13 @@ router.get('/characters/:id/details', handle(async (req, res) => {
 router.put('/characters/:id/xp', handleMutation('character-xp', req => setCharacterXp(resolveKey(req), req.params.id, req.body.xp)));
 
 router.post('/characters/:id/skills', handleMutation('character-skills', req => setCharacterSkills(resolveKey(req), req.params.id, req.body.skills)));
+
+router.get('/characters/:id/skill-tree', handle(async (req, res) => {
+  res.json(await getSkillTree(resolveKey(req), req.params.id));
+}));
+
+router.post('/characters/:id/skill-tree', handleMutation('character-skill-tree', req => setSkillTree(resolveKey(req), req.params.id, req.body.skills)));
+
+router.post('/characters/:id/skill-points', handleMutation('character-skill-points', req => grantSkillPoints(resolveKey(req), req.params.id, req.body.points)));
 
 module.exports = router;

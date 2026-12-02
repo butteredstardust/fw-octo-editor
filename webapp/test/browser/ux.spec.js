@@ -39,6 +39,7 @@ async function mockApi(page, options = {}) {
     else if (pathname === '/api/stats') body = options.stats || { player: {}, damage: {}, factions: {}, characters: {}, maps: [], territory: [] };
     else if (pathname === '/api/weapon-builds') body = options.weaponBuilds || { categories: [], weapons: [] };
     else if (pathname === '/api/presets') body = options.presets || { weapons: [], rigs: [], summary: { weaponPresets: 0, rigPresets: 0, activeWeaponPreset: null } };
+    else if (pathname === '/api/settings' && method === 'GET') body = options.settings || {};
     else if (pathname === '/api/rigs') body = options.rigs || { rigs: [], ownedCount: 0, totalCount: 0 };
     else if (pathname === '/api/hub-upgrades') body = options.hubUpgrades || [];
     else if (pathname === '/api/backups') body = options.backups || [];
@@ -52,6 +53,7 @@ async function mockApi(page, options = {}) {
     else if (pathname === '/api/inventory/catalog') body = options.inventoryCatalog || [];
     else if (pathname === '/api/weapon-xp') body = options.weaponXp || [];
     else if (pathname === '/api/weapon-xp/reference') body = options.weaponReference || {};
+    else if (pathname === '/api/weapon-levels') body = require('../../services/weaponLevels').getWeaponLevels();
     else if (pathname === '/api/repair') body = options.repair || { repair: null, iffs: [], destroyed: {} };
     else body = { success: true, added: true, afterIntegrity: { passed: true }, afterFk: { passed: true }, operationId: 'fixture-op', backupId: 'fixture-backup', ...(options.mutationResponse || {}) };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
@@ -73,12 +75,12 @@ test('native modules and external styles boot without frontend errors', async ({
   expect(await page.locator('link[rel="stylesheet"][href*="styles.css"]').count()).toBe(1);
 });
 
-test('inventory loading clears busy state on errors and empty results', async ({ page }) => {
+test('item loading clears busy state on errors and empty results', async ({ page }) => {
   await mockApi(page, { inventoryError: true });
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
-  const list = page.locator('#inventoryList');
-  await expect(list).toContainText('Could not load your inventory');
+  await page.locator('[data-page="items"]').click();
+  const list = page.locator('#itemsList');
+  await expect(list).toContainText('Could not load your items');
   await expect(list).not.toHaveAttribute('aria-busy', 'true');
 
   await page.unroute('**/api/**');
@@ -91,8 +93,8 @@ test('inventory loading clears busy state on errors and empty results', async ({
 test('shared inventory identity renders one technical ID and reusable metadata', async ({ page }) => {
   await mockApi(page, { inventory: [{ name: 'RareLoot_33_Bolts', quantity: 3, sourceMap: 'Items', validLayout: true }] });
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
-  const card = page.locator('.inv-item');
+  await page.locator('[data-page="items"]').click();
+  const card = page.locator('.item-card');
   await expect(card).toContainText('Bolts');
   await expect(card.locator('.technical-details')).toHaveCount(1);
   await expect(card.locator('.item-taxonomy .item-pill')).not.toHaveCount(0);
@@ -104,7 +106,7 @@ test('inventory mutation feedback has shared receipt and accessible error semant
   const inventory = [{ name: 'RareLoot_33_Bolts', quantity: 3, sourceMap: 'Items', validLayout: true }];
   await mockApi(page, { inventory });
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
+  await page.locator('[data-page="items"]').click();
   await page.locator('[data-action="update-item"]').click();
   const success = page.locator('#op-RareLoot_33_Bolts');
   await expect(success).toHaveClass(/success/);
@@ -119,7 +121,7 @@ test('inventory mutation feedback has shared receipt and accessible error semant
     mutationError: 'SQL failed at C:\\private\\save <img data-inline-probe src=x>'
   });
   await page.reload();
-  await page.locator('[data-page="inventory"]').click();
+  await page.locator('[data-page="items"]').click();
   await page.locator('[data-action="update-item"]').click();
   const failure = page.locator('#op-RareLoot_33_Bolts');
   await expect(failure).toHaveClass(/error/);
@@ -128,70 +130,6 @@ test('inventory mutation feedback has shared receipt and accessible error semant
   await expect(failure).toContainText('This quantity could not be saved.');
   await expect(failure.locator('[data-inline-probe]')).toHaveCount(0);
   await expect(failure.locator('.technical-details')).toContainText('SQL failed');
-});
-
-test('Add Items search expands matching sections and section focus survives rerender', async ({ page }) => {
-  await mockApi(page, { inventoryCatalog: [
-    { id: 'FixtureWeapon', wiki: 'Test Rifle', inventoryMap: 'Weapons', taxonomyTags: ['Weapons', 'Rifle'], have: 0 },
-    { id: 'FixtureLoot', wiki: 'Test Relic', inventoryMap: 'Items', taxonomyGroup: 'Loot', taxonomyTags: ['Relic'], have: 0 }
-  ] });
-  await page.goto(baseURL);
-  await page.locator('[data-page="add-items"]').click();
-  const headers = page.locator('#addCatalogList .add-cat-head');
-  await expect(headers).toHaveCount(2);
-  await page.locator('#addSearch').fill('test');
-  await expect.poll(() => headers.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-expanded')))).toEqual(['true', 'true']);
-
-  const firstHeader = headers.first();
-  const headerId = await firstHeader.getAttribute('id');
-  const panelId = await firstHeader.getAttribute('aria-controls');
-  await expect(page.locator(`#${panelId}`)).toHaveCount(1);
-  await expect(firstHeader.locator('.disclosure-caret')).toHaveAttribute('aria-hidden', 'true');
-  await firstHeader.focus();
-  await firstHeader.press('Space');
-  await expect(page.locator(`#${headerId}`)).toBeFocused();
-  await expect(page.locator(`#${headerId}`)).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator(`#${panelId}`)).toHaveAttribute('hidden', '');
-  await expect(page.locator(`#${panelId} .add-item`)).toHaveCount(0);
-  await page.locator(`#${headerId}`).press('Enter');
-  await expect(page.locator(`#${headerId}`)).toBeFocused();
-  await expect(page.locator(`#${headerId}`)).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator(`#${panelId}`)).not.toHaveAttribute('hidden', '');
-  await expect(page.locator(`#${panelId} .add-item`)).not.toHaveCount(0);
-
-  const expandAll = page.locator('#add-items-expand-all');
-  await expandAll.focus();
-  await expandAll.click();
-  await expect(page.locator('#add-items-expand-all')).toBeFocused();
-  const collapseAll = page.locator('#add-items-collapse-all');
-  await collapseAll.focus();
-  await collapseAll.click();
-  await expect(page.locator('#add-items-collapse-all')).toBeFocused();
-  await expect.poll(() => headers.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-expanded')))).toEqual(['false', 'false']);
-});
-
-test('shared disclosures contain category controls and panels at 320px', async ({ page }) => {
-  await page.setViewportSize({ width:320, height:740 });
-  await mockApi(page, {
-    inventoryCatalog: [
-      { id:'FixtureWeapon', wiki:'Test Rifle', inventoryMap:'Weapons', taxonomyTags:['Weapons','Rifle'], have:0 },
-      { id:'FixtureLoot', wiki:'Test Relic', inventoryMap:'Items', taxonomyGroup:'Loot', taxonomyTags:['Relic'], have:0 }
-    ],
-    inventory: [{ name:'RareLoot_33_Bolts', quantity:1, sourceMap:'Items', validLayout:true }]
-  });
-  await page.goto(`${baseURL}/#add-items`);
-  for (const selector of ['.disclosure-toggle', '.disclosure-panel']) {
-    const nodes = page.locator(selector);
-    for (let i = 0; i < await nodes.count(); i++) {
-      expect(await nodes.nth(i).evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
-    }
-  }
-  await page.goto(`${baseURL}/#inventory`);
-  const inventoryToggle = page.locator('.disclosure-toggle').first();
-  await expect(inventoryToggle).toHaveAttribute('aria-expanded', 'true');
-  await inventoryToggle.click();
-  await expect(page.locator(`#${await inventoryToggle.getAttribute('id')}`)).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator(`#${await inventoryToggle.getAttribute('id')}`)).toBeFocused();
 });
 
 test('shared entity cards keep consistent anatomy, escaped content, and narrow layouts', async ({ page }) => {
@@ -259,17 +197,19 @@ test('weapon XP actions use clear labels and responsive control sizing', async (
 
   const card = page.locator('.weapon-card.card-ui');
   const input = card.locator('.weapon-actions input');
-  const buttons = card.locator('.weapon-actions button');
-  await expect(buttons).toHaveCount(2);
-  await expect(buttons).toHaveText(['Set', '100k']);
+  const editor = card.locator('.weapon-xp-editor');
+  await expect(input).toBeHidden();
+  await editor.locator('summary').press('Enter');
+  const setXp = card.getByRole('button', { name: 'Set XP', exact: true });
+  const raise = card.getByRole('button', { name: 'Raise to Level 50', exact: true });
+  await expect(setXp).toBeVisible();
+  await expect(raise).toBeVisible();
   const inputBox = await input.boundingBox();
-  for (const button of await buttons.all()) {
-    const buttonBox = await button.boundingBox();
-    expect(Math.abs(buttonBox.height - inputBox.height)).toBeLessThanOrEqual(1);
-  }
+  const setBox = await setXp.boundingBox();
+  expect(Math.abs(setBox.height - inputBox.height)).toBeLessThanOrEqual(1);
 
-  await page.setViewportSize({ width: 390, height: 740 });
-  for (const button of await buttons.all()) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const button of [setXp, raise, editor.locator('summary')]) {
     const buttonBox = await button.boundingBox();
     expect(buttonBox.width).toBeGreaterThanOrEqual(44);
     expect(buttonBox.height).toBeGreaterThanOrEqual(44);
@@ -283,12 +223,12 @@ test('dashboard empty states share anatomy and offer a direct inventory recovery
   await expect(page.locator('#dashQuests .empty-state__title')).toHaveText('No quests found');
   await expect(page.locator('#dashInventory .empty-state__title')).toHaveText('Inventory is empty');
   await expect(page.locator('#dashFactionTrust .empty-state__title')).toHaveText('No faction scores found');
-  const action = page.locator('#dashInventory [data-action="show-page"][data-page-target="add-items"]');
+  const action = page.locator('#dashInventory [data-action="show-page"][data-page-target="items"]');
   await expect(action).toBeVisible();
   await action.click();
-  await expect(page).toHaveURL(/#add-items$/);
-  await expect(page.locator('#page-add-items')).toBeVisible();
-  await expect(page.locator('#addCatalogList .empty-state[role="alert"]')).toContainText('No catalog loaded');
+  await expect(page).toHaveURL(/#items$/);
+  await expect(page.locator('#page-items')).toBeVisible();
+  await expect(page.locator('#itemsOwnership')).toHaveValue('missing');
   await page.goto(`${baseURL}/#backups`);
   await expect(page.locator('#backupList .empty-state__title')).toHaveText('No application backups found');
 });
@@ -319,7 +259,7 @@ test('overview inventory, vault, and faction trust emphasize useful summaries an
 
   await expect(page.locator('.inventory-overview-metrics .overview-metric strong')).toHaveText(['3', '12']);
   await expect(page.locator('.inventory-mix-row')).not.toHaveCount(0);
-  await expect(page.locator('.inventory-overview-actions button').first()).toContainText('Manage inventory');
+  await expect(page.locator('.inventory-overview-actions button').first()).toContainText('Manage items');
 
   await expect(page.locator('.vault-overview-metrics .overview-metric strong')).toHaveText(['12,345', '7', '28']);
   await expect(page.locator('#dashVault > .vault-item-list .vault-item-row')).toHaveCount(5);
@@ -348,13 +288,14 @@ test('editable entity cards preserve headings, states, controls, and narrow cont
   const character = page.locator('.char-card.card-ui');
   await expect(character.locator('h3.card-ui__title')).toContainText(probe);
   await expect(character.locator('.char-active-badge')).toContainText('Active');
-  await expect(character.locator('.card-ui__footer [data-action="set-level"]')).toHaveCount(1);
+  await expect(character.locator('.card-ui__footer [data-action="set-prestige"]')).toHaveCount(1);
+  await expect(character.locator('[data-action="apply-prestige"]')).toHaveCount(0);
   await expect(character.locator('[data-editable-card-probe]')).toHaveCount(0);
   expect(await character.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 
   await page.goto(`${baseURL}/#weapon-xp`);
   const weapon = page.locator('.weapon-card.card-ui');
-  await expect(page.locator('.weapon-cat h3')).toHaveJSProperty('tagName', 'H3');
+  await expect(page.locator('#weaponXpHeading')).toHaveJSProperty('tagName', 'H3');
   await expect(weapon.locator('h4.card-ui__title')).toContainText(probe);
   await expect(weapon.locator('.card-ui__footer [data-action="set-weapon-xp"]')).toHaveCount(2);
   await expect(weapon.locator('[data-editable-card-probe]')).toHaveCount(0);
@@ -403,7 +344,8 @@ test('Vendors prioritizes faction trust, integrates unlocks, and keeps stock sec
 
   const stock = page.locator('.vendor-stock-disclosure');
   await expect(stock).not.toHaveAttribute('open', '');
-  await expect(stock.locator(':scope > summary')).toContainText('1 shops');
+  await expect(stock.locator(':scope > summary')).toContainText('Sales and restock history');
+  await expect(stock.locator('.vendor-stock-count')).toHaveText('1 shop');
   expect(await page.locator('#page-vendors').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 });
 
@@ -422,6 +364,7 @@ test('shared status badges preserve card anatomy, domain hooks, and narrow conta
     },
     repair: {
       repair: null,
+      benchUnlocked: true,
       iffs: [{ tag: 'IFF_Europa_03', quantity: 2 }],
       destroyed: { GRL01_Broken: 1 }
     }
@@ -435,7 +378,7 @@ test('shared status badges preserve card anatomy, domain hooks, and narrow conta
   await expect(page.locator('.hub-card .hub-pill.unlocked')).toHaveClass(/status-badge--success/);
   await expect(page.locator('.hub-card .hub-pill.available').first()).toHaveClass(/status-badge--info/);
   await expect(page.locator('.hub-card .hub-pill.locked').first()).toHaveClass(/status-badge--danger/);
-  await expect(hub.locator('[data-action="add-upgrade-materials"]')).toHaveCount(1);
+  await expect(page.locator('.hub-card.available [data-action="add-upgrade-materials"]').first()).toBeVisible();
   await expect(hub.locator('.card-ui__footer [data-action="toggle-upgrade"]')).toHaveCount(1);
   const [hubIdentityBox, hubStatusBox] = await Promise.all([
     hub.locator('.card-ui__identity').boundingBox(),
@@ -465,16 +408,15 @@ test('shared status badges preserve card anatomy, domain hooks, and narrow conta
   expect(await rigCard.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 
   await page.goto(`${baseURL}/#repair`);
-  const readyRepair = page.locator('.repair-card.card-ui.ok').first();
+  const readyRepair = page.locator('.repair-card.card-ui[data-repair-status="ready"]').first();
   await expect(readyRepair).toHaveClass(/card-ui--compact/);
   await expect(readyRepair.locator('h4.card-ui__title')).toHaveText('Grenade Launcher');
-  await expect(readyRepair.locator('.repair-availability')).toHaveText('Ready');
-  await expect(readyRepair.locator('.repair-availability.ok')).toHaveClass(/status-badge--success/);
-  await expect(readyRepair.locator('.repair-card-status')).toContainText('Ready to repair');
-  const unavailableRepair = page.locator('.repair-card.card-ui.no').first();
-  await expect(unavailableRepair.locator('.repair-availability')).toHaveText('Unavailable');
-  await expect(unavailableRepair.locator('.repair-availability.no')).toHaveClass(/status-badge--danger/);
-  await expect(unavailableRepair.locator('.repair-card-status')).toContainText(/no destroyed counterpart|not enough IFF|bench occupied/);
+  await expect(readyRepair.locator('.repair-availability')).toHaveText('Materials ready');
+  await expect(readyRepair.locator('.repair-availability')).toHaveClass(/status-badge--success/);
+  await page.getByLabel('Show recipes').selectOption('all');
+  const unavailableRepair = page.locator('.repair-card.card-ui[data-repair-status="missing"]').first();
+  await expect(unavailableRepair.locator('.repair-availability')).toHaveText(/Need .*weapon/);
+  await expect(unavailableRepair.locator('.repair-availability')).toHaveClass(/status-badge--warning/);
   await expect(page.locator('.repair-card-dot')).toHaveCount(0);
   expect(await readyRepair.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 });
@@ -507,15 +449,12 @@ test('shared metric grids preserve values, descriptions, zero states, and narrow
   expect(await lifetime.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 
   await page.goto(`${baseURL}/#repair`);
-  const repairSummary = page.locator('dl[aria-label="Repair bench summary"]');
-  await expect(repairSummary.locator('dt')).toHaveCount(3);
-  await expect(repairSummary.locator('dd')).toHaveCount(3);
-  await expect(repairSummary).toContainText('0 / 41');
+  await expect(page.getByText('No damaged weapons on hand')).toBeVisible();
+  await page.locator('.repair-iff-stock > summary').click();
   const iff = page.locator('dl[aria-label="Faction IFF chip inventory"] .iff-card.zero');
-  await expect(iff.locator('dd strong')).toHaveText('0');
+  await expect(iff.locator('dd')).toHaveText('0');
   await expect(iff).toContainText(probe);
   await expect(iff.locator('[data-metric-probe]')).toHaveCount(0);
-  expect(await repairSummary.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   expect(await iff.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 
   await page.goto(`${baseURL}/#rigs`);
@@ -599,6 +538,7 @@ test('value editors select, invoke only the marked primary action, and ignore di
 test('Weapon XP value editor Enter uses Set rather than the reference preset', async ({ page }) => {
   const mutations = await mockApi(page, { weaponXp: [{ weapon: 'Scope.Weapon.RFL12', xp: 100 }], weaponReference: { 'Scope.Weapon.RFL12': 1000 } });
   await page.goto(`${baseURL}/#weapon-xp`);
+  await page.locator('.weapon-xp-editor > summary').click();
   const xp = page.locator('.weapon-actions .value-editor');
   await xp.fill('321');
   await xp.press('Enter');
@@ -618,12 +558,14 @@ test('value editor pairs are named and contained on narrow screens', async ({ pa
   await page.goto(baseURL);
   await expect(page.locator('#res-WaterBarrels.value-editor')).toHaveAttribute('aria-label', 'New quantity for Water');
   await page.goto(`${baseURL}/#weapon-xp`);
-  await expect(page.locator('.weapon-actions .value-editor')).toHaveAttribute('aria-label', /XP for/);
+  await page.locator('.weapon-xp-editor > summary').click();
+  await expect(page.getByRole('spinbutton', { name: 'Exact XP for M4A1' })).toBeVisible();
   await page.goto(`${baseURL}/#vendors`);
   await expect(page.locator('.vendor-score .value-editor')).toHaveAttribute('aria-label', 'Trust score for Scavengers');
   await page.goto(`${baseURL}/#characters`);
   await expect(page.locator('.char-control-group .value-editor')).toHaveCount(2);
   await page.locator('[data-action="show-character"]').click();
+  await page.locator('.char-profile-details > summary').click();
   await expect(page.locator('.char-detail-actions > .value-editor-pair')).toHaveCount(2);
   await expect(page.locator('.char-detail-actions .value-editor').first()).toHaveAttribute('aria-label', /for Gunhead/);
   const pairs = page.locator('#page-character .value-editor-pair');
@@ -636,6 +578,10 @@ test('mobile navigation isolates content and restores toggle focus', async ({ pa
   await page.setViewportSize({ width: 390, height: 740 });
   await mockApi(page);
   await page.goto(baseURL);
+  const header = page.locator('.header');
+  expect((await header.boundingBox()).height).toBeLessThan(130);
+  await expect(page.locator('#gameStatus')).toBeVisible();
+  await expect(page.locator('#writesStatus')).toBeVisible();
   await page.locator('#navToggle').click();
   await expect(page.locator('#main-content')).toHaveAttribute('inert', '');
   await expect(page.locator('#navBackdrop')).toBeVisible();
@@ -656,7 +602,7 @@ test('shared filter toolbars reset scoped controls, preserve navigation, and rem
   await page.goto(`${baseURL}/#hub-upgrades`);
 
   const bars = page.locator('.filter-bar--sticky');
-  await expect(bars).toHaveCount(8);
+  await expect(bars).toHaveCount(7);
   for (let index = 0; index < await bars.count(); index++) {
     expect(await bars.nth(index).evaluate(node => getComputedStyle(node).position)).toBe('sticky');
   }
@@ -702,8 +648,7 @@ test('shared filter toolbars reset scoped controls, preserve navigation, and rem
     ['presets', '.preset-toolbar'],
     ['weapon-builds', '.weapon-build-toolbar'],
     ['weapon-xp', '.weapon-xp-controls'],
-    ['inventory', '.inv-filter-bar'],
-    ['add-items', '.add-filter-bar'],
+    ['items', '.items-filter-bar'],
     ['rigs', '.rig-filter-bar'],
     ['crafting', '.recipe-filter-bar']
   ];
@@ -748,6 +693,7 @@ test('routine weapon mutations report inline with a verification receipt', async
   await mockApi(page, { weaponXp: [{ weapon: 'Scope.Weapon.RFL12', xp: 100 }], weaponReference: { 'Scope.Weapon.RFL12': 1000 } });
   await page.goto(baseURL);
   await page.locator('[data-page="weapon-xp"]').click();
+  await page.locator('.weapon-xp-editor > summary').click();
   await page.locator('[id="xp-Scope.Weapon.RFL12"]').fill('250');
   await page.locator('[data-action="set-weapon-xp"]').first().click();
   await expect(page.locator('#weaponXpOperationStatus')).toContainText('Weapon XP set to 250');
@@ -872,31 +818,73 @@ test('destructive actions keep the danger tone that routine adds gave up', async
   const mutations = await mockApi(page, { characters: [{ characterId: 'fixture', name: 'Gunhead', level: 3, xp: 0 }] });
   await page.goto(baseURL);
   await page.locator('[data-page="characters"]').click();
-  await page.locator('[data-action="apply-prestige"]').first().click();
+  await page.locator('.char-quick-edit > summary').first().click();
+  await page.locator('[data-action="set-prestige"]').first().click();
   await expect(page.locator('#appDialog')).toBeVisible();
-  await expect(page.locator('#appDialogTitle')).toHaveText('Apply prestige?');
+  await expect(page.locator('#appDialogTitle')).toHaveText('Set prestige?');
   await expect(page.locator('#appDialogAccept')).toHaveClass(/danger-btn/);
-  // The body must state the actual consequence (a skill reset), not a vague
+  // The body must state the actual consequence (prestige rows rewritten, skills kept), not a vague
   // "experimental" hedge of the kind that was removed from routine adds.
-  await expect(page.locator('#appDialogMessage')).toContainText('resets this character');
+  await expect(page.locator('#appDialogMessage')).toContainText('Learned skills are kept');
+  await expect(page.locator('#appDialogMessage')).not.toContainText('resets');
   await page.locator('#appDialogCancel').click();
   expect(mutations).toHaveLength(0);
 });
 
 test('Weapon Builds bulk action reports positive and zero missing states', async ({ page }) => {
   const weapon = (id, missing) => ({ id, name: id, category: 'Rifle', weaponOwned: true, stats: {}, build: { missing, owned: 0, score: 50, parts: [], suppressed: false, suppressionMessage: '' } });
-  await mockApi(page, { weaponBuilds: { categories: ['Rifle'], weapons: [weapon('A', 2), weapon('B', 1)] } });
+  const weaponBuilds = { categories: ['Rifle'], weapons: [weapon('A', 2), weapon('B', 1)] };
+  await mockApi(page, { weaponBuilds, mutationResponse: { added: ['part1', 'part2', 'part3'], weaponCount: 2 } });
   await page.goto(baseURL);
   await page.locator('[data-page="weapon-builds"]').click();
   await expect(page.locator('#weaponBuildOwnedSummary')).toContainText('3 missing parts across 2 owned weapons');
   await expect(page.locator('#weaponBuildAddOwned')).toBeEnabled();
 
-  await page.unroute('**/api/**');
-  await mockApi(page, { weaponBuilds: { categories: ['Rifle'], weapons: [weapon('A', 0)] } });
-  await page.reload();
-  await page.locator('[data-page="weapon-builds"]').click();
+  await page.locator('#weaponBuildAddOwned').click();
+  weaponBuilds.weapons = [weapon('A', 0), weapon('B', 0)];
+  await page.locator('#appDialogAccept').click();
   await expect(page.locator('#weaponBuildOwnedSummary')).toContainText('Nothing missing');
   await expect(page.locator('#weaponBuildAddOwned')).toBeDisabled();
+});
+
+test('Weapon Builds compares scores within a category and keeps keyboard focus on selection', async ({ page }) => {
+  const weapon = (id, category, score) => ({ id, name: id, category, weaponOwned: true, stats: {}, build: { missing: 0, owned: 0, score, parts: [] } });
+  await mockApi(page, { weaponBuilds: {
+    categories: ['Rifles', 'Pistols'],
+    weapons: [weapon('Rifle A', 'Rifles', 50), weapon('Rifle B', 'Rifles', 75), weapon('Pistol A', 'Pistols', 85)]
+  } });
+  await page.goto(`${baseURL}/#weapon-builds`);
+  const ranking = page.locator('#weaponBuildRanking');
+  await expect(ranking).toContainText('Select a category');
+  await expect(ranking.getByRole('button')).toHaveCount(0);
+  await page.locator('#weaponBuildCategory').selectOption('Rifles');
+  const rows = ranking.getByRole('button');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('Rifle B');
+  await rows.first().press('Enter');
+  await expect(rows.first()).toBeFocused();
+  await expect(rows.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#weaponBuildContent h3')).toContainText('Rifle B');
+});
+
+test('Settings applies directory and default key changes together on Save', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  const mutations = await mockApi(page, {
+    settings: { saveDir: 'C:/Old/SaveGames', activeSaveDir: 'C:/' + 'LongFolderName'.repeat(10), defaultSaveDir: 'C:/Default/SaveGames', hasCustomKey: true }
+  });
+  await page.goto(`${baseURL}/#settings`);
+  const key = page.getByLabel('Database key', { exact: true });
+  await expect(key).toHaveValue('');
+  const summary = page.locator('#settingsStatus');
+  await expect(summary).toContainText('Active save directory');
+  expect(await summary.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Use default key' }).click();
+  await expect(page.locator('#settingsDbKeyHint')).toContainText('Save settings');
+  await page.getByLabel('Save directory').fill('C:/New/SaveGames');
+  expect(mutations).toHaveLength(0);
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.locator('#settingsMsg')).toContainText('Saved');
+  expect(mutations).toEqual([{ pathname: '/api/settings', method: 'POST', body: { saveDir: 'C:/New/SaveGames', dbKey: null } }]);
 });
 
 test('Stats renders exact accessible comparisons, unknown entities, and narrow layouts safely', async ({ page }) => {
@@ -1000,6 +988,7 @@ test('per-weapon "set XP" preset button issues the mutation it advertises', asyn
   });
   await page.goto(baseURL);
   await page.locator('[data-page="weapon-xp"]').click();
+  await page.locator('.weapon-xp-editor > summary').click();
   const preset = page.locator('[data-action="set-weapon-xp"][data-value]').first();
   await expect(preset).toBeVisible();
   await preset.click();
@@ -1031,4 +1020,133 @@ test('batch weapon XP updates only the searched selection', async ({ page }) => 
     method: 'POST',
     body: { items: [{ scope: 'Scope.Weapon.RFL12', xp: 100000 }] }
   });
+});
+
+test('weapon XP cards show level, next-level XP and handling; Set level writes the level XP', async ({ page }) => {
+  const mutations = await mockApi(page, { weaponXp: [
+    { weapon: 'Scope.Weapon.RFL12', xp: 600 },
+    { weapon: 'Scope.Weapon.GRL01', xp: 100000 },
+    { weapon: 'Scope.Weapon.PST02', xp: 505000 }
+  ] });
+  await page.goto(`${baseURL}/#weapon-xp`);
+  const m4 = page.locator('.weapon-card', { hasText: 'M4A1' });
+  await expect(m4.locator('.weapon-progress-badge')).toHaveText('Level 2');
+  await expect(m4).toContainText('500 XP to Level 3');
+  await expect(m4.getByRole('progressbar', { name: 'Progress to Level 3' })).toHaveAttribute('aria-valuenow', '9');
+  await expect(m4).toContainText('0.9978');
+  await expect(m4.locator('.weapon-handling')).toBeHidden();
+  await expect(m4).not.toHaveClass(/done/);
+  const flat = page.locator('.weapon-card[data-weapon-scope="Scope.Weapon.GRL01"]');
+  await expect(flat).toContainText('No handling bonus');
+  await expect(flat).toHaveClass(/done/);
+  await expect(flat.locator('.weapon-progress-badge')).toHaveText('Level 50');
+  const aboveMax = page.locator('.weapon-card[data-weapon-scope="Scope.Weapon.PST02"]');
+  await aboveMax.locator('.weapon-xp-editor > summary').click();
+  await expect(aboveMax.getByRole('button', { name: 'Raise to Level 50' })).toBeDisabled();
+  const category = page.locator('#weaponFilter');
+  await category.selectOption('Rifles');
+  await m4.locator('.weapon-xp-editor > summary').click();
+  await m4.locator('.weapon-level-set select').selectOption('10');
+  await m4.locator('[data-action="set-weapon-level"]').click();
+  await expect.poll(() => mutations.length).toBe(1);
+  expect(mutations[0]).toMatchObject({ pathname: '/api/weapon-xp/Scope.Weapon.RFL12', method: 'PUT', body: { xp: 5790 } });
+  await expect(m4).toBeVisible();
+  await expect(m4.locator('.weapon-xp-editor')).toHaveAttribute('open', '');
+  await expect(m4.locator('.weapon-xp-editor > summary')).toBeFocused();
+  await expect(category).toHaveValue('Rifles');
+  await expect(aboveMax).toHaveCount(0);
+  await category.selectOption('Pistols');
+  await expect(page.locator('#setWeaponReferenceButton')).toBeDisabled();
+});
+
+test('Raise to Level 50 skips weapons already at or above 100,000 XP', async ({ page }) => {
+  const mutations = await mockApi(page, { weaponXp: [
+    { weapon: 'Scope.Weapon.RFL12', xp: 600 },
+    { weapon: 'Scope.Weapon.PST02', xp: 505000 },
+    { weapon: 'Scope.Weapon.PST01', xp: 100000 }
+  ], mutationResponse: { updated: 1, failed: 0 } });
+  await page.goto(`${baseURL}/#weapon-xp`);
+  await page.locator('#setWeaponReferenceButton').click();
+  await page.locator('#appDialogAccept').click();
+  await expect.poll(() => mutations.length).toBe(1);
+  expect(mutations[0].body).toEqual({ items: [{ scope: 'Scope.Weapon.RFL12', xp: 100000 }] });
+});
+
+test('crafting cards use plain quantity labels, recompute on Qty, and both add actions post exact counts', async ({ page }) => {
+  // Food Tin: 1 Smuggled Organs (Plans08) -> 8 Food Tin per craft. Trauma Kit has 5 parts.
+  const inventory = [
+    { name: 'FoodTin', quantity: 3 },
+    { name: 'Plans08', quantity: 1 },
+    { name: 'RareLoot_88_MiscMedication', quantity: 4 },
+    { name: 'RareLoot_89_Bandages', quantity: 4 }
+  ];
+  const mutations = await mockApi(page, { inventory });
+  await page.goto(`${baseURL}/#crafting`);
+  const foodTin = page.locator('.recipe-card', { has: page.locator('h3', { hasText: 'Food Tin' }) }).first();
+  await expect(foodTin).toBeVisible();
+  // Product meta row: owned count, output per craft, time, station.
+  await expect(foodTin.locator('.recipe-meta')).toContainText('You own3');
+  await expect(foodTin.locator('.recipe-meta')).toContainText('8 per craft');
+  await expect(foodTin.locator('.recipe-meta')).toContainText('Workshop');
+  await expect(foodTin.locator('.recipe-time [title]')).toHaveAttribute('title', 'No craft time in game data');
+  await expect(foodTin.locator('.recipe-time dd')).toHaveText('—');
+  const cables = page.locator('.recipe-card', { has: page.getByRole('heading', { name: /^Military Cables/ }) });
+  await expect(cables.locator('.recipe-time dd')).toHaveText('30 s · 10 s with Booster');
+  // Title and info button share one line.
+  const [titleBox, infoBox] = await Promise.all([foodTin.locator('.card-ui__title').boundingBox(), foodTin.locator('.card-ui__title .technical-details').boundingBox()]);
+  expect(infoBox.y).toBeGreaterThanOrEqual(titleBox.y - 1);
+  expect(infoBox.y + infoBox.height).toBeLessThanOrEqual(titleBox.y + titleBox.height + 1);
+  // Qty is product units; 8 per craft => 1 craft for 1..8, 2 crafts for 9.
+  await expect(foodTin.locator('label', { hasText: 'Units wanted' })).toBeVisible();
+  await expect(foodTin.locator('.recipe-crafts-note')).toHaveText('1 wanted = 1 craft (makes 8)');
+  await expect(foodTin.locator('.recipe-comp-status')).toHaveText('needs 1 · have 1 ✓');
+  await expect(foodTin.locator('[data-action="craft-add-missing"]')).toBeDisabled();
+  await expect(foodTin.locator('[data-action="craft-add-missing"]')).toHaveAttribute('title', 'Nothing missing for 1 craft');
+  await foodTin.locator('.recipe-qty-input').fill('9');
+  await expect(foodTin.locator('.recipe-crafts-note')).toHaveText('9 wanted = 2 crafts (makes 16)');
+  await expect(foodTin.locator('.recipe-comp-status')).toHaveText('needs 2 · have 1 · missing 1');
+  await expect(foodTin.locator('[data-action="craft-add-missing"]')).toBeEnabled();
+  await expect(foodTin.locator('[data-action="craft-add-missing"]')).toHaveAttribute('title', /1 item across 1 component type/);
+
+  await foodTin.locator('[data-action="craft-add-missing"]').click();
+  await expect(page.locator('dialog[open]')).toContainText('1 component type(s) (1 item in total)');
+  await expect(page.locator('dialog[open]')).toContainText('shortfall for 2 crafts');
+  await page.locator('dialog[open] button', { hasText: 'Add components' }).click();
+  await expect.poll(() => mutations.filter(m => m.pathname === '/api/inventory/add').length).toBe(1);
+  expect(mutations.find(m => m.pathname === '/api/inventory/add').body).toMatchObject({ itemId: 'Plans08', quantity: 1 });
+
+  const foodTin2 = page.locator('.recipe-card', { has: page.locator('h3', { hasText: 'Food Tin' }) }).first();
+  await foodTin2.locator('[data-action="craft-add-all"]').click();
+  await expect(page.locator('dialog[open]')).toContainText('full set for 2 crafts');
+  await expect(page.locator('dialog[open]')).toContainText('2× Smuggled Organs');
+  await page.locator('dialog[open] button', { hasText: 'Add components' }).click();
+  await expect.poll(() => mutations.filter(m => m.pathname === '/api/inventory/add').length).toBe(2);
+  expect(mutations.filter(m => m.pathname === '/api/inventory/add')[1].body).toMatchObject({ itemId: 'Plans08', quantity: 2 });
+
+  // Long component lists collapse, shortfalls first.
+  const kit = page.locator('.recipe-card', { has: page.locator('h3', { hasText: 'Heavy-Duty Trauma Kit' }) }).first();
+  await expect(kit.locator('.recipe-more')).toHaveCount(1);
+  await expect(kit.locator('.recipe-components > .recipe-comp-row')).toHaveCount(4);
+  await expect(kit.locator('.recipe-components > .recipe-comp-row').first()).toContainText('missing 1');
+  await kit.locator('.recipe-more > summary').click();
+  await expect(kit.locator('.recipe-comp-row')).toHaveCount(5);
+
+  // Sort: ready first puts Food Tin (ready for 1 craft) ahead of Trauma Kit.
+  await page.locator('#craftingSort').selectOption('ready');
+  const titles = await page.locator('.recipe-card h3').allInnerTexts();
+  expect(titles.findIndex(t => t.startsWith('Food Tin'))).toBeLessThan(titles.findIndex(t => t.startsWith('Heavy-Duty Trauma Kit')));
+});
+
+
+test('crafting toolbar keeps all four controls on one row at 1440px', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockApi(page);
+  await page.goto(`${baseURL}/#crafting`);
+  const toolbar = page.locator('.recipe-filter-bar');
+  await expect(toolbar).toBeVisible();
+  const bottoms = await toolbar.locator('input, select, button').evaluateAll(controls =>
+    controls.map(control => control.getBoundingClientRect().bottom)
+  );
+  expect(bottoms).toHaveLength(4);
+  expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(2);
 });

@@ -62,17 +62,24 @@ test('application dialogs replace blocking browser alert and confirm calls', () 
   assert.match(frontendCss, /\.dialog-actions \{ display:flex; flex-wrap:wrap/);
 });
 
-test('every feature page except Overview uses the shared visual header', () => {
+test('feature pages have a primary heading and use the shared header for section pages', () => {
   const pages = [...html.matchAll(/<div class="page(?: active)?" id="page-([^"]+)">([\s\S]*?)(?=<div class="page(?: active)?" id="page-|<\/main>)/g)];
   for (const [, id, body] of pages) {
     if (id === 'dashboard') {
       assert.doesNotMatch(body, /class="[^"]*feature-page-head/);
       continue;
     }
+    if (id === 'character') {
+      assert.match(body, /<h2 id="characterPageTitle">/);
+      assert.match(body, />Back to characters<\/button>/);
+      assert.equal([...body.matchAll(/<h2[ >]/g)].length, 1);
+      continue;
+    }
     assert.match(body, /class="[^"]*feature-page-head/, `page-${id} should use the shared feature header`);
     assert.match(body, /class="feature-page-icon"/, `page-${id} should have a header icon`);
     assert.match(body, /class="feature-page-copy"/, `page-${id} should have header copy`);
-    assert.match(body, /<span class="eyebrow">[^<]+<\/span><h2[ >]/, `page-${id} should have an eyebrow and h2`);
+    if (id === 'characters') assert.match(body, /<h2>Characters<\/h2>/);
+    else assert.match(body, /<span class="eyebrow">[^<]+<\/span><h2[ >]/, `page-${id} should have an eyebrow and h2`);
   }
 });
 
@@ -82,7 +89,7 @@ test('interpolated hub and inventory category/name text is escaped', () => {
   // route through entityCard, whose title field is escaped centrally.
   assert.match(frontendJs, /title: meta\.name/);
   assert.match(frontendJs, /<\$\{Heading\} class="card-ui__title"\$\{titleAttributes\}>\$\{esc\(title\)\}\$\{titleHtml\}/);
-  assert.match(frontendJs, /<span class="hub-chevron">▾<\/span>\$\{esc\(group\)\}/);
+  assert.match(frontendJs, /<span class="hub-group-title">\$\{esc\(group\)\}<\/span>/);
   assert.match(frontendJs, /disclosureSectionHtml\(\{/);
   assert.match(frontendJs, /data: \{ category: cat \}/);
   assert.match(frontendCss, /\.disclosure-panel\[hidden\] \{ display:none; \}/);
@@ -132,8 +139,7 @@ test('reduced-motion preference and visible focus styling are present', () => {
 });
 
 test('reactive search and mutation feedback expose live status regions', () => {
-  assert.match(html, /id="invFilterSummary"[^>]*role="status"[^>]*aria-live="polite"/);
-  assert.match(html, /id="addFilterSummary"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html, /id="itemsFilterSummary"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(html, /id="toastRegion"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(frontendJs, /function showToast\(/);
   assert.match(frontendJs, /function receiptHtml\(/);
@@ -199,7 +205,7 @@ test('overview rig build hides its internal row behind the shared technical disc
 });
 
 test('remaining pages share one consistent full-width tier', () => {
-  assert.match(frontendCss, /#page-inventory, #page-add-items, #page-rigs, #page-hub-upgrades, #page-weapon-xp, #page-characters, #page-character, #page-vendors, #page-repair, #page-crafting, #page-backups, #page-weapon-builds, #page-presets, #page-stats \{ max-width:var\(--content-wide\)/);
+  assert.match(frontendCss, /#page-items, #page-rigs, #page-hub-upgrades, #page-weapon-xp, #page-characters, #page-character, #page-vendors, #page-repair, #page-crafting, #page-backups, #page-weapon-builds, #page-presets, #page-stats \{ max-width:var\(--content-wide\)/);
   assert.match(frontendCss, /#page-settings, #page-diagnostics \{ max-width:var\(--content-wide\)/);
 });
 
@@ -215,6 +221,11 @@ test('crafting recipes render as a searchable, filterable card grid with per-car
   assert.match(frontendJs, /cardClass: `recipe-card \$\{ready \? 'is-ready' : ''\}`/);
   assert.match(frontendJs, /data-action="craft-add-missing"/);
   assert.match(frontendJs, /data-action="craft-add-all"/);
+  assert.match(html, /id="craftingSort"/);
+  assert.match(frontendJs, /Add missing parts/);
+  assert.match(frontendJs, /Add full set/);
+  assert.match(frontendJs, /perCraft === 1 \? 'Crafts' : 'Units wanted'/);
+  assert.match(frontendJs, /titleHtml: technicalDetails\(recipe\.product\.itemId/);
 });
 
 test('dense app-wide controls retain mobile and reduced-motion fallbacks', () => {
@@ -235,7 +246,7 @@ test('value editors are explicitly opted in and bind one primary submit safely',
   assert.match(frontendJs, /import \{ bindValueEditors \} from '\.\.\/value-editor\.mjs';/);
   assert.match(frontendJs, /bindValueEditors\(\);/);
   assert.doesNotMatch(frontendJs, /QUICK_SUBMIT_SCOPE|function nextButtonFor/);
-  for (const source of ['inventory/list.mjs', 'inventory/add-items.mjs', 'weapons.mjs', 'vendors-repair.mjs', 'dashboard.mjs', 'characters.mjs']) {
+  for (const source of ['inventory/items.mjs', 'weapons.mjs', 'vendors-repair.mjs', 'dashboard.mjs', 'characters.mjs']) {
     const moduleJs = fs.readFileSync(path.join(publicRoot, 'modules', 'features', source), 'utf8');
     assert.match(moduleJs, /value-editor/);
     assert.match(moduleJs, /data-value-submit/);
@@ -246,7 +257,7 @@ test('value editors are explicitly opted in and bind one primary submit safely',
 
 test('filter toolbars are labelled landmarks with shared sticky behavior and scoped clear actions', () => {
   const filterBars = [...html.matchAll(/<div class="[^"]*\bfilter-bar\b[^"]*"[^>]*>/g)].map(match => match[0]);
-  assert.equal(filterBars.length, 8);
+  assert.equal(filterBars.length, 7);
   for (const bar of filterBars) {
     assert.match(bar, /\bfilter-bar--sticky\b/);
     assert.match(bar, /role="search"/);
@@ -266,8 +277,7 @@ test('inventory and add-item cards expose local iconography and visible taxonomy
   assert.match(frontendJs, /export function itemIdentityHtml/);
   assert.match(frontendJs, /itemTypeIcon\(category, subtype\)/);
   assert.match(frontendJs, /itemCategoryPills\(category, subtype, sourceMap\)/);
-  assert.match(frontendJs, /category: r\.d\.cat,[\s\S]*subtype: r\.d\.sub/);
-  assert.match(frontendJs, /category: r\.grp,[\s\S]*subtype: r\.sub \|\| r\.category/);
+  assert.match(frontendJs, /category: row\.d\.cat,[\s\S]*subtype: row\.d\.sub/);
 });
 
 test('app-wide decorative icons render through the local SVG registry', () => {
@@ -283,20 +293,22 @@ test('add-items source filtering trusts canonical inventory maps', () => {
   assert.match(frontendJs, /sourceMap !== 'Items'/);
 });
 
-test('manage and add-items share one canonical presentation taxonomy', () => {
+test('owned and catalog-only items share one canonical presentation taxonomy', () => {
   assert.match(frontendJs, /function itemPresentation\(name, meta = \{\}\)/);
   assert.match(frontendJs, /if \(e\) return itemPresentation\(name, e\)/);
-  assert.match(frontendJs, /const presentation = itemPresentation\(c\.id, c\)/);
-  assert.match(frontendJs, /const ADD_CAT_ORDER = ITEM_CAT_ORDER/);
+  assert.match(frontendJs, /itemPresentation\(entry\.name, meta\)/);
+  assert.match(frontendJs, /itemPresentation\(meta\.id, meta\)/);
 });
 
-test('manage and add-items expose the same primary filter anatomy', () => {
-  for (const id of ['inventorySearch', 'inventoryFilter', 'inventorySubFilter', 'inventorySource', 'inventoryQty', 'addSearch', 'addFilter', 'addSubFilter', 'addSource', 'addState']) {
+test('the merged Items page has one filter bar with an ownership filter', () => {
+  for (const id of ['itemsSearch', 'itemsOwnership', 'itemsCategory', 'itemsSubFilter', 'itemsSource', 'itemsQty', 'itemsInvalidOnly', 'clearItemsFiltersButton']) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
+  assert.doesNotMatch(html, /id="(?:inventory|add)(?:Search|Filter|SubFilter|Source|Qty|State|InvalidOnly)"/);
   assert.doesNotMatch(html + frontendJs, /addMissingOnly|addBaseWeaponsOnly/);
-  assert.match(frontendJs, /stateFilter === 'missing'/);
-  assert.match(frontendJs, /stateFilter === 'owned'/);
+  for (const value of ['all', 'owned', 'missing', 'empty']) assert.match(html, new RegExp(`<option value="${value}"`));
+  assert.match(frontendJs, /if \(mode === 'owned'\)/);
+  assert.match(frontendJs, /if \(mode === 'missing'\)/);
 });
 
 test('vendors render as cards with an accessible three-stage trust track', () => {
@@ -361,14 +373,13 @@ test('loading placeholders use a consistent ellipsis character, not three dots',
   assert.doesNotMatch(html, /\.\.\./);
 });
 
-test('the weapon XP intro cites the real reference-save value, not a stale example', () => {
-  // Regression guard for the PST02 = 100k factual error: the app's actual
-  // fallback is only used when a weapon is absent from the reference save,
-  // and PST02 IS present (186 XP), so the intro must not claim 100k for it.
-  const weaponXpRef = require('../data/weapon-xp-reference.canonical.json').weaponXp;
-  assert.equal(weaponXpRef['Scope.Weapon.PST02'], 186);
-  assert.doesNotMatch(html, /PST02\s*=\s*100k/);
-  assert.match(html, /PST02\s*=\s*186/);
+test('the weapon XP intro describes the 50-level curve, not the old reference-save target', () => {
+  // The primary target is Level 50 = 100,000 XP (game data, build 27071276);
+  // the per-weapon reference-save XP is no longer a UI target.
+  const { levels } = require('../data/weapon-levels.canonical.json');
+  assert.equal(levels[49].cumulativeXp, 100000);
+  assert.match(html, /Level 50 needs 100,000 XP/);
+  assert.doesNotMatch(html, /PST02\s*=\s*186/);
 });
 
 test('overview leads with actionable inventory, then read-only vault and faction trust', () => {

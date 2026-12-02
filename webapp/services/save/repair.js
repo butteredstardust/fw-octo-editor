@@ -4,6 +4,7 @@ const { getSavePaths } = require('./paths');
 const { requireChangedRows } = require('./validators');
 const { withWriteReceipt } = require('./receipt');
 const { ticksToDate, dateToTicks } = require('./constants');
+const { recipes: repairRecipes } = require('../../data/repair-recipes.canonical.json');
 
 // Faction IFF chips (LVL1-3 for each of the 3 factions) used to repair destroyed
 // weapons of that faction. Required to repair: the matching destroyed weapon's IFF.
@@ -12,6 +13,37 @@ const IFF_TAGS = [
   'IFF_Europa_01', 'IFF_Europa_02', 'IFF_Europa_03',
   'IFF_Euruskan_01', 'IFF_Euruskan_02', 'IFF_Euruskan_03'
 ];
+
+// One bench state model, shared by the API and the UI:
+//   empty     no TimedEvents row, or NextOccurrence 0 -- bench is free
+//   repairing NextOccurrence is in the future -- timer still running
+//   finished  NextOccurrence has passed -- the game keeps the row (and the bench
+//             occupied) until the player collects the weapon in-game
+// `active`/`ready` are kept for older clients. The save stores no weapon
+// reference for the job (TimedEvents is only Name/NextOccurrence/Period/
+// RepeatCount), so `weapon` is always null and `weaponKnown` false.
+function deriveRepairState(ticks, nowMs) {
+  if (!(ticks > 0)) return 'empty';
+  return ticksToDate(ticks).getTime() > nowMs ? 'repairing' : 'finished';
+}
+
+function buildRepairJob({ name, ticks, period, repeatCount }, nowMs) {
+  const completion = ticksToDate(ticks);
+  const state = deriveRepairState(ticks, nowMs);
+  return {
+    name,
+    rawTicks: ticks,
+    completionIso: ticks > 0 ? completion.toISOString() : null,
+    period,
+    repeatCount,
+    state,
+    active: state === 'repairing',
+    ready: state === 'finished',
+    remainingMs: ticks > 0 ? completion.getTime() - nowMs : 0,
+    weapon: null,
+    weaponKnown: false
+  };
+}
 
 async function getRepairStatus(key) {
   const dbPath = getSavePaths()[0];
@@ -23,24 +55,9 @@ async function getRepairStatus(key) {
   let repair = null;
   if (teRows.length) {
     const [name, next, period, repeat] = teRows[0].split('|');
-    const ticks = parseInt(next, 10) || 0;
-    const completion = ticksToDate(ticks);
-    const now = Date.now();
-    // A past completion time means the repair is already done and the item is
-    // ready for the player to collect from the bench. A future time means the
-    // job is still running on its timer.
-    const ready = ticks > 0 && completion.getTime() <= now;
-    repair = {
-      name,
-      rawTicks: ticks,
-      completionIso: completion.toISOString(),
-      period: parseInt(period, 10) || 0,
-      repeatCount: parseInt(repeat, 10) || 0,
-      active: !ready,
-      ready,
-      remainingMs: completion.getTime() - now
-    };
+    repair = buildRepairJob({ name, ticks: parseInt(next, 10) || 0, period: parseInt(period, 10) || 0, repeatCount: parseInt(repeat, 10) || 0 }, Date.now());
   }
+  const state = repair ? repair.state : 'empty';
 
   // Repair Bench upgrade (terminal gate).
   const benchRows = await runShell(dbPath, key, [
@@ -56,23 +73,9 @@ async function getRepairStatus(key) {
 
   const iffs = IFF_TAGS.map(tag => ({ tag, quantity: inv[tag] != null ? inv[tag] : 0 }));
 
-  // On-hand counts of every destroyed-weapon counterpart the bench can repair.
-  // Driven by the same recipe list the frontend uses to render cards.
-  const DESTROYED_TAGS = [
-    'GRL01_Broken', 'GRL02_Broken', 'HMG01_Broken', 'HRF01_Broken', 'HRF02_REAL_Broken',
-    'HRF03_Broken', 'HRF04_Broken', 'LMG01_Broken', 'LMG02_Broken', 'LMG03_Broken',
-    'LMG04_Broken', 'PST01_Broken', 'PST02_Broken', 'PST03_Broken', 'PST04_Broken',
-    'PST05_Broken', 'PST06_Broken', 'PST07_Broken', 'PST10_Broken', 'RFL01_Broken',
-    'RFL01B_Broken', 'RFL12_Broken', 'RFL15_Broken', 'RFL16_Broken', 'RFL19_Broken',
-    'RFL20_Broken', 'RFL23_Broken', 'RFL29_Broken', 'RFL30_Broken', 'SHG01_Broken',
-    'SHG03_Broken', 'SHG04_Broken', 'SHG05_Broken', 'SMG01_Broken', 'SMG02_Broken',
-    'SMG03_Broken', 'SMG04_Broken', 'SMG05_Broken', 'SMG06_Broken', 'SMG07_Broken',
-    'SMG08_Broken'
-  ];
-  const destroyed = {};
-  for (const tag of DESTROYED_TAGS) destroyed[tag] = inv[tag] != null ? inv[tag] : 0;
+  const destroyed = Object.fromEntries(repairRecipes.map(({ broken }) => [broken, inv[broken] ?? 0]));
 
-  return { repair, benchUnlocked, iffs, destroyed };
+  return { state, repair, benchUnlocked, iffs, destroyed };
 }
 
 // Mark the active repair as finished now: set its TimedEvents.NextOccurrence
@@ -83,6 +86,12 @@ async function collectRepair(key) {
   const dbPath = getSavePaths()[0];
 
   return withWriteReceipt(dbPath, key, async () => {
+    // Skipping the timer only means something while it is still running.
+    const current = await runShell(dbPath, key, [`SELECT NextOccurrence FROM TimedEvents WHERE Name = 'Recipe.RepairWeapon'`]);
+    const currentTicks = current.length ? parseInt(current[0], 10) || 0 : 0;
+    if (deriveRepairState(currentTicks, Date.now()) !== 'repairing') {
+      throw Object.assign(new Error('No repair is in progress. A finished repair is collected in-game.'), { status: 409 });
+    }
     const nowTicks = dateToTicks(new Date());
     const mutation = await runShell(dbPath, key, [
       `BEGIN IMMEDIATE`,
@@ -103,5 +112,7 @@ async function collectRepair(key) {
 
 module.exports = {
   getRepairStatus,
-  collectRepair
+  collectRepair,
+  deriveRepairState,
+  buildRepairJob
 };

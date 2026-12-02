@@ -81,7 +81,13 @@ const gameRow = id => gameById.get(id) || gameByIdLower.get(String(id).toLowerCa
 // "Sleeping Roll" and friends are named, weighted danglies the wiki lists as real recipe
 // ingredients, so excluding them left those recipes permanently unwritable.
 const IGNORABLE_PROBLEMS = new Set(['no-description']);
+// The extractor's `problems` heuristics miss rows the designers tagged in their own text
+// ("Base Dropped Weapon NOT USER FACING", "Base ammo. Non-user-facing"); those are abstract
+// parent rows, never real items, so they are excluded by wording as well.
+const NOT_USER_FACING = /\b(?:not|non)[- ]?user[- ]?facing\b/i;
+const isNotUserFacing = item => NOT_USER_FACING.test(item.displayName || '') || NOT_USER_FACING.test(item.description || '');
 const gameAdmissible = item => Boolean(item.inventoryMap)
+  && !isNotUserFacing(item)
   && !(item.problems || []).some(problem => !IGNORABLE_PROBLEMS.has(problem));
 // IDs the wiki documents but the reference save never contained; admitted into the catalog anyway. See data/item-overrides.json.
 const allowlist = new Set(Object.keys(overrides.additionalItems || {}).filter(id => !id.startsWith('_')));

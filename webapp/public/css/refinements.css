@@ -1,4 +1,4 @@
-:root { --sidebar: 236px; --shadow: 0 18px 50px rgba(0,0,0,.32); }
+:root { --sidebar: 236px; --shadow: 0 18px 50px rgba(0,0,0,.32); --shell-header-bottom:5.5rem; /* sticky .header: .75rem top + 74px tall; sticky toolbars dock just below it */ }
 body {
   background:
     radial-gradient(circle at 80% -10%, rgba(217,107,39,.16), transparent 36rem),
@@ -12,13 +12,16 @@ body {
    rounded corners (now handled directly via border-radius:inherit above), but
    it also silently breaks position:sticky on any descendant. Pages using the
    shared filter-bar--sticky modifier opt back into normal overflow here. */
-#page-inventory .card, #page-add-items .card, #page-rigs .card, #page-weapon-xp .card, #page-crafting .card, #page-presets .card, #page-weapon-builds .card, #page-hub-upgrades .card { overflow:visible; }
-.hub-filter-bar{grid-template-columns:minmax(260px,2fr) minmax(160px,1fr)}
-.recipe-filter-bar { grid-template-columns:minmax(260px,2fr) minmax(180px,1fr); }
+#page-items .card, #page-rigs .card, #page-weapon-xp .card, #page-crafting .card, #page-presets .card, #page-weapon-builds .card, #page-hub-upgrades .card { overflow:visible; }
+.hub-filter-bar{grid-template-columns:minmax(260px,2fr) minmax(160px,1fr) auto;padding:.6rem .85rem}.hub-filter-bar .filter-checks{grid-column:auto!important;margin:0!important;padding:0!important;border-top:0!important}.hub-filter-bar .filter-checks .mini{margin-left:0!important}
 .card h2 { font-size:clamp(1.08rem,2vw,1.35rem); letter-spacing:.015em; }
 .page-intro { margin:-.35rem 0 1.1rem; color:var(--text-2); font-size:0.82rem; line-height:1.5; }
 .filter-bar { display:grid; grid-template-columns:minmax(220px,2fr) repeat(4,minmax(140px,1fr)); gap:.7rem; align-items:end; padding:.85rem; margin:1rem 0 .65rem; background:rgba(10,11,14,.45); border:1px solid var(--gunmetal-dark); border-radius:var(--radius-lg); box-shadow:0 8px 18px rgba(0,0,0,.18); }
-.filter-bar--sticky { position:sticky; top:7rem; z-index:8; box-shadow:0 8px 18px rgba(0,0,0,.22); backdrop-filter:blur(8px); }
+/* Sticky toolbars dock directly under the sticky app header (z-index 40) with a
+   solid fill so scrolled cards never show through, and drop to static when the
+   viewport is too short or narrow for a pinned bar to leave room for content. */
+.filter-bar--sticky { position:sticky; top:var(--shell-header-bottom); z-index:30; background:var(--surface-2); box-shadow:0 -.5rem 0 var(--bg), 0 8px 18px rgba(0,0,0,.35); }
+@media (max-height:700px) { .filter-bar--sticky { position:static; box-shadow:0 8px 18px rgba(0,0,0,.22); } }
 .filter-bar label { display:grid; gap:.3rem; color:var(--text-2); font-size:var(--fs-xs); }
 .filter-search { position:relative; }
 .filter-search input { padding-left:2.15rem; }
@@ -28,7 +31,6 @@ body {
 .filter-checks input { width:auto; }
 .filter-bar:not(.rig-filter-bar):not(.weapon-xp-controls) .filter-checks { grid-column:1 / -1; margin-top:.15rem; padding-top:.6rem; border-top:1px solid var(--gunmetal-dark); }
 .filter-bar:not(.rig-filter-bar):not(.weapon-xp-controls) .filter-checks .mini { margin-left:auto; }
-.weapon-xp-controls .filter-checks .hub-btn { width:auto; margin-top:0; padding:.4rem .8rem; }
 .filter-summary { min-height:1.8rem; display:flex; gap:.4rem; align-items:center; flex-wrap:wrap; color:var(--text-2); font-size:.8rem; }
 .filter-chip { display:inline-flex; padding:.2rem .48rem; border:1px solid var(--teal); border-radius:999px; color:var(--teal-soft); background:rgba(42,140,134,.08); }
 .result-count { color:var(--green); font-weight:700; }
@@ -37,11 +39,7 @@ body {
 .technical-details summary::-webkit-details-marker { display:none; }
 .technical-details .technical-id { position:absolute; z-index:15; left:0; top:1.55rem; min-width:max-content; max-width:min(420px,80vw); padding:.5rem .65rem; border:1px solid var(--gunmetal); border-radius:4px; background:var(--surface-deep); color:var(--text-tooltip); box-shadow:var(--shadow); font: .72rem/1.35 ui-monospace,Consolas,monospace; overflow-wrap:anywhere; }
 .technical-details:not([open]) .technical-id { display:none; }
-.inv-tag,.add-tag { display:none; }
-.inv-item,.add-item { transition:border-color .18s,background .18s,transform .18s; }
-.inv-item:hover,.add-item:hover { border-color:var(--divider-soft); background:var(--surface-hover); }
 /* "Worth keeping" per https://theforeverwinter.wiki.gg/wiki/Guides/Items_to_keep */
-.inv-item.high-value,.add-item.high-value { border-color:var(--amber); box-shadow:inset 3px 0 0 var(--amber); }
 .hv-badge { display:inline-flex; align-items:center; gap:.2rem; flex:0 0 auto; padding:.1rem .45rem; border-radius:999px; background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--amber-soft); font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; white-space:nowrap; }
 .hv-badge .action-icon { width:9px; height:9px; flex-basis:9px; margin-right:0; }
 .hv-badge .action-icon svg { fill:currentColor; stroke:none; }
@@ -71,7 +69,7 @@ body {
 .empty-state__title { display:block; color:var(--text); }
 .empty-state__hint { margin:.4rem 0 0; color:var(--text-2); }
 .empty-state__actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin-top:1rem; }
-@media (max-width:1050px) { .filter-bar { grid-template-columns:repeat(2,minmax(0,1fr)); } .filter-bar--sticky { position:static; } }
+@media (max-width:1050px) { .filter-bar { grid-template-columns:repeat(2,minmax(0,1fr)); } .filter-bar--sticky { position:static; box-shadow:0 8px 18px rgba(0,0,0,.22); } }
 @media (max-width:780px) {
   .filter-bar { grid-template-columns:1fr; }
   .card { padding:1rem; border-radius:6px; }
@@ -91,7 +89,8 @@ body {
 .rig-summary .metric-tile__label{font-size:.72rem;letter-spacing:.05em}
 .rig-summary .metric-tile__value strong{color:var(--amber-soft);font-size:1.1rem}
 .rig-filter-bar{grid-template-columns:minmax(260px,2fr) minmax(145px,1fr) minmax(160px,1fr) auto}
-.weapon-xp-controls{grid-template-columns:minmax(260px,2fr) minmax(180px,1fr) auto}
+.weapon-xp-controls{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto}
+.weapon-xp-controls > button { align-self:end; justify-self:start; }
 .rig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:.8rem}
 .rig-card{position:relative;gap:.72rem}
 .rig-card.owned{border-color:var(--green-border);box-shadow:0 0 0 1px rgba(95,211,138,.14)}
@@ -113,7 +112,9 @@ body {
 .rig-actions{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .rig-actions button{width:100%}
 .rig-card>.technical-details{position:absolute;right:.75rem;bottom:.75rem;transform:translateY(calc(100% + .25rem))}
-@media(max-width:1050px){.rig-filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.weapon-xp-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1050px){.rig-filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.filter-bar.weapon-xp-controls{grid-template-columns:minmax(0,1fr) auto}.weapon-xp-controls .filter-search{grid-column:1 / -1}}
+@media(max-width:360px){.filter-bar.weapon-xp-controls{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){.rig-capacity{grid-template-columns:1fr}.rig-grid{grid-template-columns:1fr}.rig-card{padding:.85rem}.rig-actions{grid-template-columns:1fr}.rig-kit-details li{grid-template-columns:minmax(0,1fr) auto}.rig-kit-details li .technical-details{grid-column:1/-1;margin-left:0}.rig-card>.technical-details{position:static;transform:none}}
 
 .weapon-build-toolbar{grid-template-columns:2fr 1fr 2fr}.weapon-build-summary{display:flex;justify-content:space-between;gap:1rem;margin:1.25rem 0;padding:1rem;border:1px solid var(--gunmetal)}.build-metrics{display:grid;text-align:right}.build-metrics strong{font-size:2rem;color:var(--amber-soft)}.weapon-build-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}.weapon-part-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.75rem}

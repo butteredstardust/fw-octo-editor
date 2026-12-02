@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $stage = (Resolve-Path -LiteralPath $StageRoot).Path
 $failures = [System.Collections.Generic.List[string]]::new()
 $forbiddenNames = @('.git','.github','.temp','test','tests','reference','references','config','backups','settings.json','fwinter-db-key.txt','playwright.config.js','eslint.config.js')
-$developmentScripts = @('fetch-wiki-items.js','fetch-wiki-quests.js','fetch-wiki-recipes.js','fetch-wiki-weapon-data.js','extract-reference-items.js','extract-prestige-reference.js','extract-weapon-xp-reference.js')
+$developmentScripts = @('fetch-wiki-items.js','fetch-wiki-quests.js','fetch-wiki-recipes.js','fetch-wiki-weapon-data.js','extract-reference-items.js','extract-weapon-xp-reference.js')
 
 Get-ChildItem -LiteralPath $stage -Recurse -Force | ForEach-Object {
   if ($forbiddenNames -contains $_.Name -or $developmentScripts -contains $_.Name) {

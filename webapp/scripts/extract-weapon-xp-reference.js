@@ -11,8 +11,7 @@ const output = path.resolve(__dirname, '..', 'data', 'weapon-xp-reference.canoni
 // request time for per-weapon XP target baselines. These are static 100%-save
 // values, not something that varies per live save, so extract once here and
 // ship canonical JSON -- avoids a runtime dependency on reference/*.dat, which
-// is gitignored and never bundled into release builds (see
-// extract-prestige-reference.js for the same fix applied to prestige).
+// is gitignored and never bundled into release builds.
 async function main() {
   if (!fs.existsSync(source)) throw new Error(`Reference save not found: ${source}`);
   const key = await loadKey();

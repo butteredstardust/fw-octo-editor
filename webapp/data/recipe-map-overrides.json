@@ -40,6 +40,10 @@
     "Shrine": "Hub.Upgrade.Category.Shrine",
     "Cognition Cradle": "Hub.Upgrade.Category.BossRoom.00"
   },
+  "upgradePrerequisites": {
+    "Hub.Upgrade.Category.BossRoom.01": ["Hub.Upgrade.Category.BossRoom.00"],
+    "Hub.Upgrade.Category.BossRoom.02": ["Hub.Upgrade.Category.BossRoom.01"]
+  },
   "itemIds": {
     "Mother Courage Codex": "Codex.MotherCourage",
     "Orga Codex": "Codex.Orga",

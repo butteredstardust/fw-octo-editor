@@ -41,6 +41,7 @@ async function mockApi(page, options = {}) {
     else if (pathname === '/api/inventory') body = [];
     else if (pathname === '/api/weapon-xp') body = [];
     else if (pathname === '/api/weapon-xp/reference') body = {};
+    else if (pathname === '/api/weapon-levels') body = require('../../services/weaponLevels').getWeaponLevels();
     else if (pathname === '/api/repair') body = { repairs: [], iff: [], destroyed: [] };
     else if (pathname === '/api/backups') body = [];
     else if (pathname === '/api/diagnostics') body = { checkedAt: new Date().toISOString(), gameRunning: [], compatibility: { compatible: true, tools: { sqlite3mc: true, uesave: true }, reasons: [], files: [{ exists: true }, { exists: true }, { exists: true }] }, gameVersion: { detected: false }, inventoryRoundTrip: { byteIdentical: true, bytes: 10, inventoryEntries: 1, maps: [] }, mutation: {}, activeSaveDir: 'C:\\fixture', writeReady: true, steamCloudWarning: 'Steam Cloud may overwrite edited saves.' };
@@ -192,13 +193,13 @@ test('navigating sets the URL hash and a reload restores that page with focus on
 test('browser Back restores the previous page via popstate', async ({ page }) => {
   await mockApi(page);
   await page.goto(baseURL);
-  await page.locator('[data-page="inventory"]').click();
-  await expect(page.locator('#page-inventory')).toHaveClass(/active/);
+  await page.locator('[data-page="items"]').click();
+  await expect(page.locator('#page-items')).toHaveClass(/active/);
   await page.locator('[data-page="rigs"]').click();
   await expect(page.locator('#page-rigs')).toHaveClass(/active/);
 
   await page.goBack();
-  await expect(page.locator('#page-inventory')).toHaveClass(/active/);
+  await expect(page.locator('#page-items')).toHaveClass(/active/);
   await page.goBack();
   await expect(page.locator('#page-dashboard')).toHaveClass(/active/);
 });

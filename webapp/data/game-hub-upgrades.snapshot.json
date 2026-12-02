@@ -1,0 +1,1216 @@
+{
+  "schemaVersion": 1,
+  "gameBuild": "27071276",
+  "sourceAssets": [
+    "ForeverWinter/Content/FW/HUB/MetaDataTables/DT_HubUpgrades_Default.uasset",
+    "ForeverWinter/Content/FW/HUB/MetaDataTables/DT_HubUpgrades_Water.uasset",
+    "ForeverWinter/Content/FW/HUB/MetaDataTables/DT_HubUpgradeCategories.uasset"
+  ],
+  "generatedAt": "2026-12-02T12:28:33.937316+00:00",
+  "provenance": "Extracted from shipped Steam DataTables with retoc/CUE4Parse and build-matched mappings. Durations are Unreal ticks divided by 10,000,000.",
+  "upgrades": [
+    {
+      "tag": "Hub.Upgrade.Category.Crafting.Ammo",
+      "water": 12,
+      "credits": 150000,
+      "buildSeconds": 7200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_44_BasicPliers",
+          "quantity": 1
+        },
+        {
+          "itemId": "Fuse",
+          "quantity": 6
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_53_Punch",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_48_MastertoldSet",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Crafting.WeaponParts",
+      "water": 8,
+      "credits": 75000,
+      "buildSeconds": 7200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_130_3DPrintingmaterial",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_54_SewingKit",
+          "quantity": 1
+        },
+        {
+          "itemId": "Tools06",
+          "quantity": 1
+        },
+        {
+          "itemId": "MetalFragments",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_49_NormalToolset",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.TvScreens.Small",
+      "water": 5,
+      "credits": 75000,
+      "buildSeconds": 1800.0,
+      "items": [
+        {
+          "itemId": "RareLoot_24_LCD",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_27_Wires",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_11_GPUCaps",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_135_RechargeableBattery",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_138_RechargeableBatteryCharger",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.TvScreens.Mega",
+      "water": 8,
+      "credits": 1000000,
+      "buildSeconds": 5400.0,
+      "items": [
+        {
+          "itemId": "RareLoot_25_OLED",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_92_SolidState",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_22_Blu-RayPlayer",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_30_Relay",
+          "quantity": 10
+        },
+        {
+          "itemId": "RareLoot_137_SolarBattery",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.MusicSystem",
+      "water": 1,
+      "credits": 25000,
+      "buildSeconds": 7200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_27_Wires",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_21_DVDplayer",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_22_Blu-RayPlayer",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_10_PortableHardDrive",
+          "quantity": 1
+        },
+        {
+          "itemId": "Plans01",
+          "quantity": 3
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.DogHouse",
+      "water": 1,
+      "credits": 250000,
+      "buildSeconds": 3600.0,
+      "items": [
+        {
+          "itemId": "RareLoot_125_2x4s",
+          "quantity": 12
+        },
+        {
+          "itemId": "RareLoot_128_sheetmetal",
+          "quantity": 12
+        },
+        {
+          "itemId": "RareLoot_1_Glue",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_3_MeasuringTape",
+          "quantity": 1
+        },
+        {
+          "itemId": "FoodTin",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Shrine",
+      "water": 5,
+      "credits": 2000000,
+      "buildSeconds": 86400.0,
+      "items": [
+        {
+          "itemId": "RareLoot_119_CryoCoffeeSaved",
+          "quantity": 1
+        },
+        {
+          "itemId": "Plans08",
+          "quantity": 1
+        },
+        {
+          "itemId": "DecoLoot_04_WaterThiefMask01",
+          "quantity": 1
+        },
+        {
+          "itemId": "Quest_RatKingPart",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_123_Apocalypseseeds",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.SpecialTree",
+      "water": 1,
+      "credits": 100000,
+      "buildSeconds": 2700.0,
+      "items": [
+        {
+          "itemId": "RareLoot_65_ESLamp",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_64_LightBulb",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_63_UVLightBulb",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_117_WeaponParts",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_129_slats",
+          "quantity": 10
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Water.WaterBot.Delivery.v1",
+      "water": 25,
+      "credits": 50000,
+      "buildSeconds": 3600.0,
+      "items": [
+        {
+          "itemId": "Drone_Debris_Loot_Eurasia",
+          "quantity": 5
+        },
+        {
+          "itemId": "Drone_Debris_Loot_Europa",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_74_MachineParts",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_36_ScrewDriver",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_93_LiquidCoolingUnit",
+          "quantity": 3
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Water.WaterBot.Delivery.v2",
+      "water": 50,
+      "credits": 250000,
+      "buildSeconds": 21600.0,
+      "items": [
+        {
+          "itemId": "RareLoot_18_Processorboard",
+          "quantity": 5
+        },
+        {
+          "itemId": "Quest_SpineComponent",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_16_GPC",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_78_Plugcord",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_29_OutletPort",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Water.WaterBot.Delivery.v1"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Water.WaterBot.Delivery.v3",
+      "water": 75,
+      "credits": 750000,
+      "buildSeconds": 43200.0,
+      "items": [
+        {
+          "itemId": "Tools10",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_97_AdvancedNetworkboard",
+          "quantity": 1
+        },
+        {
+          "itemId": "SignalScrambler",
+          "quantity": 3
+        },
+        {
+          "itemId": "Quest_EM_Armor_Shards",
+          "quantity": 6
+        },
+        {
+          "itemId": "Codex.Orga",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Water.WaterBot.Delivery.v2"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Defense.Turrets.01",
+      "water": 25,
+      "credits": 75000,
+      "buildSeconds": 3600.0,
+      "items": [
+        {
+          "itemId": "BallBearings",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_117_WeaponParts",
+          "quantity": 5
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_19_MotherBoard",
+          "quantity": 2
+        },
+        {
+          "itemId": "Turret_Debris_Loot",
+          "quantity": 10
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Defense.Turrets.02",
+      "water": 50,
+      "credits": 150000,
+      "buildSeconds": 21600.0,
+      "items": [
+        {
+          "itemId": "Tools11",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_69_WD40",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_99_CameraLens",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_31_ElectricMotor",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_72_WeaponLubricant",
+          "quantity": 2
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Defense.Turrets.01"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Defense.Turrets.03",
+      "water": 75,
+      "credits": 500000,
+      "buildSeconds": 43200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_139_MilitaryBattery",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareComputerBits",
+          "quantity": 6
+        },
+        {
+          "itemId": "Plans06",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_26_AdvancedProcessor",
+          "quantity": 2
+        },
+        {
+          "itemId": "Quest_TargetingSoftwareChip",
+          "quantity": 2
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Defense.Turrets.02"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Crafting.WeaponRepairs",
+      "water": 16,
+      "credits": 150000,
+      "buildSeconds": 3600.0,
+      "items": [
+        {
+          "itemId": "RareLoot_67_ReleaseClamp",
+          "quantity": 1
+        },
+        {
+          "itemId": "Tools01",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_01",
+          "quantity": 3
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 3
+        },
+        {
+          "itemId": "IFF_Euruskan_01",
+          "quantity": 3
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.ShootingRange.00",
+      "water": 6,
+      "credits": 50000,
+      "buildSeconds": 21600.0,
+      "items": [
+        {
+          "itemId": "RareLoot_125_2x4s",
+          "quantity": 10
+        },
+        {
+          "itemId": "RareLoot_33_Bolts",
+          "quantity": 12
+        },
+        {
+          "itemId": "RareLoot_34_Nuts",
+          "quantity": 12
+        },
+        {
+          "itemId": "RareLoot_6_MaskingTape",
+          "quantity": 6
+        },
+        {
+          "itemId": "MetalPipe",
+          "quantity": 8
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.ShootingRange.01",
+      "water": 12,
+      "credits": 125000,
+      "buildSeconds": 43200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_128_sheetmetal",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_126_sheetrock",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_35_Nails",
+          "quantity": 10
+        },
+        {
+          "itemId": "RareLoot_69_WD40",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_65_ESLamp",
+          "quantity": 8
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.ShootingRange.00"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.ShootingRange.02",
+      "water": 24,
+      "credits": 250000,
+      "buildSeconds": 86400.0,
+      "items": [
+        {
+          "itemId": "RareLoot_76_ConcretePowder",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_63_UVLightBulb",
+          "quantity": 6
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_2_SealantBuildingGlue",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_77_ConcreteMixer",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.ShootingRange.00",
+        "Hub.Upgrade.Category.ShootingRange.01"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.ShootingRange.03",
+      "water": 48,
+      "credits": 500000,
+      "buildSeconds": 172800.0,
+      "items": [
+        {
+          "itemId": "RareLoot_75_ConstructionFoam",
+          "quantity": 3
+        },
+        {
+          "itemId": "DecoLoot_06_WaterThiefMask03",
+          "quantity": 1
+        },
+        {
+          "itemId": "DecoLoot_05_WaterThiefMask02",
+          "quantity": 1
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 3
+        },
+        {
+          "itemId": "CodexShieldOfficer",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.ShootingRange.00",
+        "Hub.Upgrade.Category.ShootingRange.01",
+        "Hub.Upgrade.Category.ShootingRange.02"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.PersonalQuarters.00",
+      "water": 12,
+      "credits": 75000,
+      "buildSeconds": 21600.0,
+      "items": [
+        {
+          "itemId": "RareLoot_40_HandDrill",
+          "quantity": 3
+        },
+        {
+          "itemId": "BP_Loot_Explosives_C",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_125_2x4s",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_73_Cleaner",
+          "quantity": 8
+        },
+        {
+          "itemId": "Tools06",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.PersonalQuarters.01",
+      "water": 26,
+      "credits": 250000,
+      "buildSeconds": 43200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_114_Fleece",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_126_sheetrock",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_64_LightBulb",
+          "quantity": 12
+        },
+        {
+          "itemId": "RareLoot_84_MedicalTools",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_48_MastertoldSet",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.PersonalQuarters.00"
+      ],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.PersonalQuarters.02",
+      "water": 52,
+      "credits": 750000,
+      "buildSeconds": 86400.0,
+      "items": [
+        {
+          "itemId": "RareLoot_85_AdvancedMedicalTools",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_25_OLED",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_63_UVLightBulb",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_39_PowerDrill",
+          "quantity": 2
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.PersonalQuarters.00",
+        "Hub.Upgrade.Category.PersonalQuarters.01"
+      ],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.PersonalQuarters.03",
+      "water": 72,
+      "credits": 1500000,
+      "buildSeconds": 172800.0,
+      "items": [
+        {
+          "itemId": "RareLoot_108_ToiletPaper",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_79_Vitamins",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_82_MedicalScanner",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_62_AdvancedLightBulbs",
+          "quantity": 5
+        },
+        {
+          "itemId": "Codex.Toothy",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.PersonalQuarters.00",
+        "Hub.Upgrade.Category.PersonalQuarters.01",
+        "Hub.Upgrade.Category.PersonalQuarters.02"
+      ],
+      "questUpgradeTags": [],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Bar.00",
+      "water": 32,
+      "credits": 250000,
+      "buildSeconds": 21600.0,
+      "items": [
+        {
+          "itemId": "MetalFragments",
+          "quantity": 15
+        },
+        {
+          "itemId": "MetalPipe",
+          "quantity": 12
+        },
+        {
+          "itemId": "RareLoot_58_RibbedTube",
+          "quantity": 8
+        },
+        {
+          "itemId": "FoodTin",
+          "quantity": 10
+        },
+        {
+          "itemId": "Bar_Vodka",
+          "quantity": 10
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [
+        "Quest.SideQuest.Bartender.01"
+      ],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Bar.01",
+      "water": 44,
+      "credits": 750000,
+      "buildSeconds": 43200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_59_ClearTube",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_130_3DPrintingmaterial",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_128_sheetmetal",
+          "quantity": 12
+        },
+        {
+          "itemId": "RareLoot_124_Goodies",
+          "quantity": 8
+        },
+        {
+          "itemId": "Bar_Rum",
+          "quantity": 8
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Bar.00"
+      ],
+      "questUpgradeTags": [
+        "Quest.SideQuest.Bartender.01"
+      ],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Bar.02",
+      "water": 56,
+      "credits": 1500000,
+      "buildSeconds": 86400.0,
+      "items": [
+        {
+          "itemId": "RareLoot_76_ConcretePowder",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_77_ConcreteMixer",
+          "quantity": 2
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 1
+        },
+        {
+          "itemId": "CerealBox",
+          "quantity": 6
+        },
+        {
+          "itemId": "Bar_Tequila",
+          "quantity": 6
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Bar.00",
+        "Hub.Upgrade.Category.Bar.01"
+      ],
+      "questUpgradeTags": [
+        "Quest.SideQuest.Bartender.01"
+      ],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Bar.03",
+      "water": 68,
+      "credits": 2500000,
+      "buildSeconds": 172800.0,
+      "items": [
+        {
+          "itemId": "RareLoot_47_SentientDrill",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_62_AdvancedLightBulbs",
+          "quantity": 5
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 3
+        },
+        {
+          "itemId": "Alcohol01",
+          "quantity": 10
+        },
+        {
+          "itemId": "Codex.RatKing",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Bar.00",
+        "Hub.Upgrade.Category.Bar.01",
+        "Hub.Upgrade.Category.Bar.02"
+      ],
+      "questUpgradeTags": [
+        "Quest.SideQuest.Bartender.01"
+      ],
+      "category": "Welfare"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.TransRoom.00",
+      "water": 80,
+      "credits": 5000000,
+      "buildSeconds": 86400.0,
+      "items": [
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_75_ConstructionFoam",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_98_Militarycodebreaker",
+          "quantity": 3
+        },
+        {
+          "itemId": "SignalScrambler",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_97_AdvancedNetworkboard",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_26_AdvancedProcessor",
+          "quantity": 2
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [
+        "Quest.SideQuest.TransTower.01"
+      ],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.TransRoom.01",
+      "water": 2,
+      "credits": 2,
+      "buildSeconds": 0.0,
+      "items": [],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.TransRoom.00"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.TransRoom.02",
+      "water": 2,
+      "credits": 2,
+      "buildSeconds": 0.0,
+      "items": [],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.TransRoom.00",
+        "Hub.Upgrade.Category.TransRoom.01"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.TransRoom.03",
+      "water": 2,
+      "credits": 2,
+      "buildSeconds": 0.0,
+      "items": [],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.TransRoom.00",
+        "Hub.Upgrade.Category.TransRoom.01",
+        "Hub.Upgrade.Category.TransRoom.02"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Garage.00",
+      "water": 32,
+      "credits": 2500000,
+      "buildSeconds": 86400.0,
+      "items": [
+        {
+          "itemId": "RareLoot_50_Ratchet",
+          "quantity": 1
+        },
+        {
+          "itemId": "Tools10",
+          "quantity": 1
+        },
+        {
+          "itemId": "Tools05",
+          "quantity": 2
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 3
+        },
+        {
+          "itemId": "Plans09",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [
+        "Quest.Bunco.Garage.03"
+      ],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.BossRoom.00",
+      "water": 50,
+      "credits": 2000000,
+      "buildSeconds": 43200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_75_ConstructionFoam",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_76_ConcretePowder",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_47_SentientDrill",
+          "quantity": 3
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_96_VentilationRegulator",
+          "quantity": 2
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [
+        "Quest.SideQuest.BuildBossRoom.01.BuildBaseRoom",
+        "Quest.SideQuest.BuildBossRoom.02.UpgradeRoom01",
+        "Quest.SideQuest.BuildBossRoom.03.UpgradeRoom02"
+      ],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.BossRoom.01",
+      "water": 60,
+      "credits": 3500000,
+      "buildSeconds": 86400.0,
+      "items": [
+        {
+          "itemId": "RareLoot_78_Plugcord",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_29_OutletPort",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_132_MCCMilitaryComputerPowerCell",
+          "quantity": 4
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 4
+        },
+        {
+          "itemId": "RareLoot_57_CarbonFiberTube",
+          "quantity": 6
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [
+        "Quest.SideQuest.BuildBossRoom.01.BuildBaseRoom",
+        "Quest.SideQuest.BuildBossRoom.02.UpgradeRoom01",
+        "Quest.SideQuest.BuildBossRoom.03.UpgradeRoom02"
+      ],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.BossRoom.02",
+      "water": 70,
+      "credits": 5000000,
+      "buildSeconds": 172800.0,
+      "items": [
+        {
+          "itemId": "RareLoot_98_Militarycodebreaker",
+          "quantity": 3
+        },
+        {
+          "itemId": "Awareness_LootObject_01",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_26_AdvancedProcessor",
+          "quantity": 4
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 5
+        },
+        {
+          "itemId": "RareLoot_92_SolidState",
+          "quantity": 5
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [
+        "Quest.SideQuest.BuildBossRoom.01.BuildBaseRoom",
+        "Quest.SideQuest.BuildBossRoom.02.UpgradeRoom01",
+        "Quest.SideQuest.BuildBossRoom.03.UpgradeRoom02"
+      ],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Lift",
+      "water": 0,
+      "credits": 25000,
+      "buildSeconds": 1800.0,
+      "items": [],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Crafting.Booster",
+      "water": 50,
+      "credits": 332800,
+      "buildSeconds": 7200.0,
+      "items": [
+        {
+          "itemId": "RareLoot_44_BasicPliers",
+          "quantity": 1
+        },
+        {
+          "itemId": "Fuse",
+          "quantity": 6
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_53_Punch",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_48_MastertoldSet",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Crafting.Ammo",
+        "Hub.Upgrade.Category.Crafting.WeaponParts",
+        "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Water.V1",
+      "water": 10,
+      "credits": 175000,
+      "buildSeconds": 3600.0,
+      "items": [
+        {
+          "itemId": "RareLoot_131_ValveAdjustmentTool",
+          "quantity": 1
+        },
+        {
+          "itemId": "MetalPipe",
+          "quantity": 12
+        },
+        {
+          "itemId": "RareLoot_95_Pressuregauge",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_33_Bolts",
+          "quantity": 15
+        },
+        {
+          "itemId": "RareLoot_48_MastertoldSet",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.Water.V2",
+      "water": 20,
+      "credits": 750000,
+      "buildSeconds": 21600.0,
+      "items": [
+        {
+          "itemId": "RareLoot_46_Sledgehammer",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_2_SealantBuildingGlue",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_116_CarbonFiber",
+          "quantity": 8
+        },
+        {
+          "itemId": "Drone_Construction",
+          "quantity": 3
+        },
+        {
+          "itemId": "Codex.MotherCourage",
+          "quantity": 1
+        }
+      ],
+      "requiredUpgradeTags": [
+        "Hub.Upgrade.Category.Water.V1"
+      ],
+      "questUpgradeTags": [],
+      "category": "Terminal"
+    }
+  ]
+}

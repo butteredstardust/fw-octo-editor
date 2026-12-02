@@ -5,6 +5,7 @@ const config = require('./services/configService');
 const apiRoutes = require('./routes/api');
 const pagesRoutes = require('./routes/pages');
 const crypto = require('crypto');
+const { staticAssets } = require('./utils/staticAssets');
 
 const app = express();
 const PORT = 3000;
@@ -19,7 +20,7 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '50mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(staticAssets(path.join(__dirname, 'public')));
 
 app.get('/api/session', (req,res) => res.json({ csrfToken }));
 app.use('/api', async (req,res,next) => {

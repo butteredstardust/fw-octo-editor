@@ -18,8 +18,7 @@ async function listWeaponXp(key) {
 // Reference 100% save weapon XP values, used as a per-weapon target baseline.
 // Extracted once from the 100% reference save via
 // scripts/extract-weapon-xp-reference.js (see that script's header comment;
-// same fix as prestige-skills.canonical.json -- avoids a runtime dependency
-// on reference/*.dat, which is gitignored and never bundled into release
+// avoids a runtime dependency on reference/*.dat, which is gitignored and never bundled into release
 // builds). key is accepted only for call-site/signature compatibility.
 async function getReferenceWeaponXp(_key) {
   return { ...WEAPON_XP_REFERENCE };

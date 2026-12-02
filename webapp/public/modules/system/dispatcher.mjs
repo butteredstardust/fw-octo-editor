@@ -17,16 +17,10 @@ const addMissingForOwnedWeapons = feature('addMissingForOwnedWeapons');
 const renderWeaponXp = feature('renderWeaponXp');
 const clearWeaponXpFilters = feature('clearWeaponXpFilters');
 const setAllToReference = feature('setAllToReference');
-const onInvCategoryChange = feature('onInvCategoryChange');
-const resetInvExpansion = feature('resetInvExpansion');
-const renderInventory = feature('renderInventory');
-const clearInvFilters = feature('clearInvFilters');
-const renderAddCatalog = feature('renderAddCatalog');
-const resetAddExpansion = feature('resetAddExpansion');
-const onAddCategoryChange = feature('onAddCategoryChange');
-const clearAddFilters = feature('clearAddFilters');
-const toggleAddSection = feature('toggleAddSection');
-const toggleAllAddSections = feature('toggleAllAddSections');
+const setWeaponLevel = feature('setWeaponLevel');
+const onItemsCategoryChange = feature('onItemsCategoryChange');
+const onItemsFilterChange = feature('onItemsFilterChange');
+const clearItemsFilters = feature('clearItemsFilters');
 const renderRigs = feature('renderRigs');
 const clearRigFilters = feature('clearRigFilters');
 const renderCraftingGrid = feature('renderCraftingGrid');
@@ -34,7 +28,6 @@ const clearCraftingFilters = feature('clearCraftingFilters');
 const updateCraftQty = feature('updateCraftQty');
 const craftingAddMissing = feature('craftingAddMissing');
 const craftingAddAll = feature('craftingAddAll');
-const pickSaveDir = feature('pickSaveDir');
 const clearSaveDir = feature('clearSaveDir');
 const saveSettings = feature('saveSettings');
 const toggleDbKeyVisibility = feature('toggleDbKeyVisibility');
@@ -42,15 +35,16 @@ const clearDbKey = feature('clearDbKey');
 const markQuestReady = feature('markQuestReady');
 const setResource = feature('setResource');
 const addResource = feature('addResource');
-const setLevel = feature('setLevel');
-const prestige = feature('prestige');
+const setPrestige = feature('setPrestige');
+const setDetailPrestige = feature('setDetailPrestige');
+const repairPrestige = feature('repairPrestige');
 const setCharXp = feature('setCharXp');
 const showCharacter = feature('showCharacter');
-const setDetailLevel = feature('setDetailLevel');
-const detailPrestige = feature('detailPrestige');
 const setDetailXp = feature('setDetailXp');
-const toggleSkillNode = feature('toggleSkillNode');
-const applyDetailSkills = feature('applyDetailSkills');
+const stageSkill = feature('stageSkill');
+const discardSkillChanges = feature('discardSkillChanges');
+const applySkillTree = feature('applySkillTree');
+const grantSkillPoints = feature('grantSkillPoints');
 const confirmBulkHub = feature('confirmBulkHub');
 const toggleSection = feature('toggleSection');
 const toggleHubUpgrade = feature('toggleHubUpgrade');
@@ -59,10 +53,12 @@ const addWeaponBuildPart = feature('addWeaponBuildPart');
 const addMissingWeaponBuildBundle = feature('addMissingWeaponBuildBundle');
 const selectWeaponBuild = feature('selectWeaponBuild');
 const setWeaponXp = feature('setWeaponXp');
-const toggleAllInvSections = feature('toggleAllInvSections');
-const toggleInvSection = feature('toggleInvSection');
+const toggleAllItemsSections = feature('toggleAllItemsSections');
+const toggleItemsSection = feature('toggleItemsSection');
+const showMoreItems = feature('showMoreItems');
 const updateItem = feature('updateItem');
-const setQty = feature('setQty');
+const bumpItem = feature('bumpItem');
+const removeItem = feature('removeItem');
 const addItem = feature('addItem');
 const addRig = feature('addRig');
 const addRigKit = feature('addRigKit');
@@ -83,21 +79,17 @@ bind('weaponXpSearch', 'input', debounce(renderWeaponXp, 120));
 bind('hubStatusFilter', 'change', filterHubUpgrades);
 bind('hubSearch', 'input', debounce(filterHubUpgrades, 120));
 bind('setWeaponReferenceButton', 'click', setAllToReference);
-bind('inventorySearch', 'input', debounce(() => { resetInvExpansion(); renderInventory(); }, 120));
-bind('inventoryFilter', 'change', onInvCategoryChange);
-for (const id of ['inventorySource', 'inventorySubFilter', 'inventoryQty']) bind(id, 'change', () => { resetInvExpansion(); renderInventory(); });
-bind('inventoryInvalidOnly', 'change', renderInventory);
-bind('clearInventoryFiltersButton', 'click', clearInvFilters);
-bind('addSearch', 'input', debounce(() => { resetAddExpansion(); renderAddCatalog(); }, 120));
-bind('addFilter', 'change', onAddCategoryChange);
-for (const id of ['addSubFilter', 'addSource', 'addState']) bind(id, 'change', renderAddCatalog);
-bind('clearAddFiltersButton', 'click', clearAddFilters);
+bind('itemsSearch', 'input', debounce(onItemsFilterChange, 120));
+bind('itemsCategory', 'change', onItemsCategoryChange);
+for (const id of ['itemsSubFilter', 'itemsSource', 'itemsOwnership', 'itemsQty', 'itemsInvalidOnly']) bind(id, 'change', onItemsFilterChange);
+bind('clearItemsFiltersButton', 'click', clearItemsFilters);
 bind('rigSearch', 'input', debounce(renderRigs, 120));
 bind('rigOwnership', 'change', renderRigs);
 bind('rigClass', 'change', renderRigs);
 bind('clearRigFiltersButton', 'click', clearRigFilters);
 bind('craftingSearch', 'input', debounce(renderCraftingGrid, 120));
 bind('craftingStateFilter', 'change', renderCraftingGrid);
+bind('craftingSort', 'change', renderCraftingGrid);
 for (const tab of document.querySelectorAll('.crafting-tab')) tab.addEventListener('click', () => setCraftingKind(tab.dataset.kind));
 // Per-card craft-quantity fields are rendered dynamically, so they're bound
 // via delegation on the grid container rather than a static id.
@@ -105,7 +97,6 @@ document.getElementById('craftingGrid').addEventListener('input', debounce(event
   const input = event.target.closest('.recipe-qty-input');
   if (input) updateCraftQty(decodeURIComponent(input.dataset.recipe), input.value);
 }, 200));
-bind('pickSaveDirButton', 'click', pickSaveDir);
 bind('clearSaveDirButton', 'click', clearSaveDir);
 bind('saveSettingsButton', 'click', saveSettings);
 bind('toggleDbKeyVisibilityButton', 'click', toggleDbKeyVisibility);
@@ -120,16 +111,17 @@ const actionHandlers = new Map([
   ['clear-crafting-filters', () => clearCraftingFilters()],
   ['set-resource', control => setResource(control.dataset.id, control.dataset.kind)],
   ['add-resource', control => addResource(control.dataset.id)],
-  ['set-level', control => setLevel(control.dataset.id)],
-  ['apply-prestige', control => prestige(control.dataset.id)],
+  ['set-prestige', control => setPrestige(control.dataset.id)],
+  ['set-detail-prestige', control => setDetailPrestige(control.dataset.id)],
+  ['repair-prestige', control => repairPrestige(control.dataset.id, control)],
   ['set-character-xp', control => setCharXp(control.dataset.id)],
   ['show-character', control => showCharacter(control.dataset.id)],
-  ['show-page', control => showPage(control.dataset.pageTarget)],
-  ['set-detail-level', control => setDetailLevel(control.dataset.id)],
-  ['detail-prestige', control => detailPrestige(control.dataset.id)],
+  ['show-page', control => showPage(control.dataset.pageTarget, { ownership: control.dataset.ownership || null })],
   ['set-detail-xp', control => setDetailXp(control.dataset.id)],
-  ['toggle-skill', control => toggleSkillNode(control)],
-  ['apply-skills', control => applyDetailSkills(control.dataset.id)],
+  ['skill-stage', control => stageSkill(control)],
+  ['discard-skill-changes', () => discardSkillChanges()],
+  ['apply-skill-tree', control => applySkillTree(control.dataset.id)],
+  ['grant-skill-points', control => grantSkillPoints(control.dataset.id)],
   ['bulk-hub', control => confirmBulkHub(control.dataset.enabled === 'true')],
   ['toggle-section', control => toggleSection(control.dataset.target, control)],
   ['toggle-upgrade', control => toggleHubUpgrade(control.dataset.tag, control.dataset.enabled === 'true')],
@@ -137,14 +129,15 @@ const actionHandlers = new Map([
   ['weapon-build-add-part', control => addWeaponBuildPart(control.dataset.weaponId, control.dataset.partId, control)],
   ['weapon-build-add-bundle', control => addMissingWeaponBuildBundle(control.dataset.id, control)],
   ['select-weapon-build', control => selectWeaponBuild(control.dataset.id)],
+  ['set-weapon-level', control => setWeaponLevel(control.dataset.weapon)],
   ['set-weapon-xp', control => setWeaponXp(control.dataset.weapon, control.dataset.value === undefined ? undefined : Number(control.dataset.value))],
-  ['toggle-all-inventory', control => toggleAllInvSections(control.dataset.open === 'true', control)],
-  ['toggle-inventory-section', control => toggleInvSection(control.dataset.category, control)],
-  ['toggle-all-add-items', control => toggleAllAddSections(control.dataset.open === 'true', control)],
-  ['toggle-add-items-section', control => toggleAddSection(control.dataset.category, control)],
-  ['update-item', control => updateItem(control.dataset.name)],
-  ['set-quantity', control => setQty(control.dataset.name, Number(control.dataset.value))],
-  ['add-item', control => addItem(control.dataset.id)],
+  ['toggle-all-items', control => toggleAllItemsSections(control.dataset.open === 'true', control)],
+  ['toggle-items-section', control => toggleItemsSection(control.dataset.category, control)],
+  ['show-more-items', control => showMoreItems(control.dataset.category, control)],
+  ['update-item', control => updateItem(control.dataset.key)],
+  ['bump-item', control => bumpItem(control.dataset.key, Number(control.dataset.amount))],
+  ['remove-item', control => removeItem(control.dataset.key)],
+  ['add-item', control => addItem(control.dataset.key)],
   ['add-rig', control => addRig(control.dataset.id, control)],
   ['add-rig-kit', control => addRigKit(control.dataset.id, control)],
   ['craft-add-missing', control => craftingAddMissing(control.dataset.recipe)],

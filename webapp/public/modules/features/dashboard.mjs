@@ -1,7 +1,9 @@
 import { FW, expose } from '../runtime.mjs';
 import { lifetimeSummaryHtml } from './lifetime-summary.mjs';
+import { characterSpeedLabel } from '../game-data.mjs';
+import { xpReadoutHtml } from '../xp-ui.mjs';
 
-const { api, esc, technicalDetails, appIcon, actionIcon, readIntegerInput, setLocalBusy, setOperationFeedback, showLoading, setRenderedHtml, showToast, receiptHtml, CHARACTER_META, prestigeBonus, PRESTIGE_MAX_FOR_WARNING, PRESTIGE_XP_CAP, WEAPON_META, userMessage, errorDetailHtml, loadErrorHtml, emptyStateHtml } = FW;
+const { api, esc, technicalDetails, appIcon, actionIcon, readIntegerInput, setLocalBusy, setOperationFeedback, showLoading, setRenderedHtml, showToast, receiptHtml, CHARACTER_META, prestigeBonus, WEAPON_META, userMessage, errorDetailHtml, loadErrorHtml, emptyStateHtml } = FW;
 function describeItem(...args) { return FW.describeItem(...args); }
 function loadCatalog(...args) { return FW.loadCatalog(...args); }
 
@@ -41,9 +43,6 @@ function renderDashCharacter(character, loadout) {
   const lvl = parseInt(character.level, 10) || 0;
   const bonus = prestigeBonus(lvl);
   const totalHealth = (typeof meta.health === 'number') ? meta.health + bonus.health : '?';
-  const capped = lvl >= PRESTIGE_MAX_FOR_WARNING;
-  const xpCap = PRESTIGE_XP_CAP[lvl] != null ? PRESTIGE_XP_CAP[lvl] : null;
-  const xpPct = (xpCap && character.xp != null) ? Math.min(100, Math.round((character.xp / xpCap) * 100)) : null;
 
   const rig = loadout && loadout.rig
     ? `<span class="dash-wname">${esc(loadout.rig)}</span>${loadout.rigRow ? technicalDetails(loadout.rigRow, 'Show rig technical ID') : ''}`
@@ -58,17 +57,13 @@ function renderDashCharacter(character, loadout) {
       </div>
     </div>
     <div class="char-hp">
-      <div class="char-hp-total">${totalHealth}<span class="char-hp-unit"> HP</span></div>
-      <div class="char-hp-breakdown">base ${meta.health}${bonus.health ? ` + <span class="pos">${bonus.health} prestige</span>` : ''}${bonus.speed ? ` &middot; <span class="pos">+${bonus.speed}% speed</span>` : ''}</div>
+      <div class="char-hp-total">${bonus.health && typeof totalHealth === 'number' ? '&asymp;' : ''}${totalHealth}<span class="char-hp-unit"> HP</span></div>
+      <div class="char-hp-breakdown">base ${meta.health}${bonus.health ? ` + <span class="pos" title="Approximate: the game also adds an unmodelled health modifier per prestige level">&asymp;${bonus.health} prestige</span>` : ''}</div>
     </div>
     <div class="dash-stats">
-      <div><span class="k">Prestige Level</span><span class="v">${lvl}${capped ? ' <span class="char-capped" title="Health and speed bonuses stop increasing past prestige level 24">&#9888; capped</span>' : ''}</span></div>
-      <div><span class="k">Walk / Sprint</span><span class="v">${meta.walk} / ${meta.sprint} m/s</span></div>
-      <div class="char-xp-row" style="grid-column: 1 / -1">
-        <span class="k">Character XP</span>
-        <span class="v">${character.xp != null ? character.xp.toLocaleString() : 0}${xpCap != null ? ` <small>/ ${xpCap.toLocaleString()} cap</small>` : ''}</span>
-        ${xpPct != null ? `<span class="char-xp-bar"><span class="char-xp-fill" style="width:${xpPct}%"></span></span>` : ''}
-      </div>
+      <div><span class="k">Prestige Level</span><span class="v">${lvl}</span></div>
+      <div class="stat-speed"><span class="k">Speed</span><span class="v" title="Walk is measured (wiki); max sprint is the game's cap from the game files">${characterSpeedLabel(meta)}</span></div>
+      ${xpReadoutHtml(character, lvl)}
     </div>
     <div class="dash-loadout">
       <div class="dash-loadout-row"><span class="dash-slot">Primary</span><div class="dash-slot-body">${renderLoadoutWeapon(loadout && loadout.primary, 'Primary')}</div></div>
@@ -150,7 +145,7 @@ function renderDashInventory(inventory) {
   const el = document.getElementById('dashInventory');
   if (!inventory || !inventory.length) {
     setRenderedHtml(el, emptyStateHtml('Inventory is empty', 'Add an item to get started.', {
-      actionHtml: `<button type="button" class="mini" data-action="show-page" data-page-target="add-items">${actionIcon('add')}Open Add items</button>`
+      actionHtml: `<button type="button" class="mini" data-action="show-page" data-page-target="items" data-ownership="missing">${actionIcon('add')}Browse items to add</button>`
     }));
     return;
   }
@@ -178,7 +173,7 @@ function renderDashInventory(inventory) {
     </div>
     <div class="inventory-overview-body">
       <div class="inventory-mix"><div class="overview-subhead"><h3>Largest categories</h3><span>by total units</span></div>${mix}</div>
-      <div class="inventory-overview-actions"><button class="shortcut overview-primary-action" data-action="show-page" data-page-target="inventory">${actionIcon('arrowRight')}Manage inventory</button><button class="btn-ghost" data-action="show-page" data-page-target="add-items">${actionIcon('add')}Add items</button></div>
+      <div class="inventory-overview-actions"><button class="shortcut overview-primary-action" data-action="show-page" data-page-target="items" data-ownership="owned">${actionIcon('arrowRight')}Manage items</button><button class="btn-ghost" data-action="show-page" data-page-target="items" data-ownership="missing">${actionIcon('add')}Add items</button></div>
     </div>`);
 }
 

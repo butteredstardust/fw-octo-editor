@@ -67,6 +67,9 @@ const PAIRS = [
   ['green', 'skill-on-bg', 4.5, 'people-and-vendors.css active skill node'],
   ['red', 'red-bg', 4.5, 'danger/error banners and buttons'],
   ['red', 'red-deep-bg', 4.5, 'repair.css deep danger fill'],
+  ['red', 'surface-2', 4.5, 'progression.css .sk-drawback on tier panel'],
+  ['amber-warn', 'surface-2', 4.5, 'progression.css .sk-after on points panel'],
+  ['text', 'skill-on-bg', 4.5, 'progression.css active skill tile text'],
 ];
 
 // Note: decorative border/divider pairs (`border-color: var(--gunmetal)` etc.)

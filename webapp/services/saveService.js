@@ -12,7 +12,8 @@ const {
   setCharacterXp,
   setCharacterSkills
 } = require('./save/characters');
-const { listHubUpgrades, setHubUpgrades } = require('./save/hub');
+const { getSkillTree, setSkillTree, grantSkillPoints } = require('./save/skills');
+const { listHubUpgrades, getHubQuestProgress, setHubUpgrades } = require('./save/hub');
 const {
   listWeaponXp,
   setWeaponXp,
@@ -45,7 +46,11 @@ module.exports = {
   listCharacterDetails,
   setCharacterXp,
   setCharacterSkills,
+  getSkillTree,
+  setSkillTree,
+  grantSkillPoints,
   listHubUpgrades,
+  getHubQuestProgress,
   setHubUpgrades,
   listWeaponXp,
   setWeaponXp,

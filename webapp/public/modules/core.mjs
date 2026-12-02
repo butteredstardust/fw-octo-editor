@@ -13,8 +13,7 @@ import { itemTypeIcon, appIcon, actionIcon, itemCategoryPills } from './icons.mj
 import { showToast, receiptHtml, userMessage, errorDetailHtml, loadErrorHtml, emptyStateHtml, noMatchesHtml, setOperationFeedback, setInlineFeedback, openAppDialog, showNotice, confirmAction } from './feedback.mjs';
 import {
   CHARACTER_META,
-  PRESTIGE_CAP_LEVEL,
-  PRESTIGE_MAX_FOR_WARNING,
+  prestigeHealthBonus,
   PRESTIGE_XP_CAP,
   prestigeBonus,
   HUB_UPGRADE_META,
@@ -23,7 +22,7 @@ import {
   HUB_CATEGORY_LABELS
 } from './game-data.mjs';
 
-const MUTATION_ACTIONS = new Set(['quest-ready','set-resource','add-resource','set-level','apply-prestige','set-character-xp','set-detail-level','detail-prestige','set-detail-xp','apply-skills','bulk-hub','toggle-upgrade','add-upgrade-materials','weapon-build-add-part','weapon-build-add-bundle','set-weapon-xp','update-item','set-quantity','add-item','add-rig','add-rig-kit','set-faction','toggle-trader','collect-repair','craft-add-missing','craft-add-all']);
+const MUTATION_ACTIONS = new Set(['quest-ready','set-resource','add-resource','set-prestige','set-detail-prestige','repair-prestige','set-character-xp','set-detail-xp','apply-skill-tree','grant-skill-points','bulk-hub','toggle-upgrade','add-upgrade-materials','weapon-build-add-part','weapon-build-add-bundle','set-weapon-xp','set-weapon-level','update-item','bump-item','remove-item','add-item','add-rig','add-rig-kit','set-faction','toggle-trader','collect-repair','craft-add-missing','craft-add-all']);
 const DIRECT_MUTATION_IDS = new Set(['setWeaponReferenceButton','weaponBuildAddOwned','saveSettingsButton','clearDbKeyButton','createBackupButton']);
 let mutationClock = null;
 let mutationStartedAt = 0;
@@ -93,8 +92,7 @@ expose({
   setRenderedHtml,
   setLocalBusy,
   CHARACTER_META,
-  PRESTIGE_CAP_LEVEL,
-  PRESTIGE_MAX_FOR_WARNING,
+  prestigeHealthBonus,
   PRESTIGE_XP_CAP,
   prestigeBonus,
   HUB_UPGRADE_META,

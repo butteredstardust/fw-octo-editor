@@ -87,9 +87,10 @@ test('characters, weapon XP, and faction trust cards use shared anatomy without 
     assert.match(source, /import \{[^}]*entityCard/);
     assert.match(source, /entityCard\(\{/);
   }
-  assert.match(characters, /data-action="set-level"/);
+  assert.match(characters, /data-action="set-prestige"/);
+  assert.doesNotMatch(characters, /data-action="(set-level|apply-prestige)"/);
   assert.match(characters, /data-action="set-character-xp"/);
-  assert.match(weapons, /class="weapon-cat"><h3>/);
+  assert.match(weapons, /<h3 id="weaponXpHeading"/);
   assert.match(weapons, /headingLevel: 4/);
   assert.match(weapons, /data-action="set-weapon-xp"/);
   assert.match(vendors, /bodyHtml: `[^`]*\$\{trustTrack\(f\.score\)\}`/);
@@ -106,19 +107,18 @@ test('hub, vendor roster, and repair recipes use compact shared cards with seman
   assert.match(hub, /data-action="toggle-upgrade"/);
   assert.match(vendorsRepair, /compact: true/);
   assert.match(vendorsRepair, /cardClass: `trader-card trader-card--\$\{statusCls\}`/);
-  assert.match(vendorsRepair, /cardClass: `repair-card/);
+  assert.match(vendorsRepair, /cardClass: 'repair-card'/);
   assert.match(vendorsRepair, /repair-availability/);
   assert.doesNotMatch(vendorsRepair, /repair-card-dot/);
 });
 
-test('Stats, Repair, Rigs, and IFF summaries compose through metricGrid', () => {
+test('Stats and Rigs use metricGrid and Repair pairs IFF labels with counts', () => {
   const lifetime = fs.readFileSync(path.join(publicRoot, 'modules', 'features', 'lifetime-summary.mjs'), 'utf8');
   const vendorsRepair = fs.readFileSync(path.join(publicRoot, 'modules', 'features', 'vendors-repair.mjs'), 'utf8');
   const rigs = fs.readFileSync(path.join(publicRoot, 'modules', 'features', 'inventory', 'rigs.mjs'), 'utf8');
-  for (const source of [lifetime, vendorsRepair, rigs]) assert.match(source, /import \{[^}]*metricGrid/);
+  for (const source of [lifetime, rigs]) assert.match(source, /import \{[^}]*metricGrid/);
   assert.match(lifetime, /ariaLabel: 'Lifetime player statistics'/);
-  assert.match(vendorsRepair, /ariaLabel: 'Repair bench summary'/);
-  assert.match(vendorsRepair, /ariaLabel: 'Faction IFF chip inventory'/);
+  assert.match(vendorsRepair, /<dl aria-label="Faction IFF chip inventory">/);
   assert.match(rigs, /ariaLabel: 'Rig ownership summary'/);
 });
 

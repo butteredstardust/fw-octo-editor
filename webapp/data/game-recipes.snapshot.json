@@ -1,0 +1,3089 @@
+{
+  "schemaVersion": 1,
+  "gameBuild": "27071276",
+  "sourceAssets": [
+    "ForeverWinter/Content/FW/UI/Manufactoring/Data/DT_ManufactoringRecipies.uasset",
+    "ForeverWinter/Content/FW/UI/Manufactoring/Data/DT_ManufactoringGroups.uasset"
+  ],
+  "generatedAt": "2026-12-02T12:28:33.937316+00:00",
+  "provenance": "Extracted from shipped Steam DataTables with retoc/CUE4Parse and build-matched mappings. Durations are Unreal ticks divided by 10,000,000.",
+  "recipes": [
+    {
+      "id": "DA_CigarettesForCryo545",
+      "name": "Cryo 545",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.545.Cryo",
+        "quantity": 30
+      },
+      "components": [
+        {
+          "itemId": "Item.Ammo.545",
+          "quantity": 30
+        },
+        {
+          "itemId": "Tobacco01",
+          "quantity": 3
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "DA_WhiskeyForCryo545",
+      "name": "Cryo 545",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.545.Cryo",
+        "quantity": 30
+      },
+      "components": [
+        {
+          "itemId": "Item.Ammo.545",
+          "quantity": 30
+        },
+        {
+          "itemId": "Alcohol01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Recipe.TurretBase.01",
+      "name": "Universal Fixed Weapon Base",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "DeployableWeaponry.CRW01",
+          "stationTag": "None"
+        },
+        {
+          "group": "DeployableWeaponry.CRW02",
+          "stationTag": "None"
+        },
+        {
+          "group": "DeployableWeaponry.CRW03",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "CRWUniversalTurretBase",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "recipe.ingredient.fixedweapons.02",
+          "quantity": 4
+        }
+      ],
+      "craftSeconds": 10800.0,
+      "boosterSeconds": 3600.0
+    },
+    {
+      "id": "Recipe.CRW01.Ammo.01",
+      "name": "Fixed Machinegun Ammo Housing",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "DeployableWeaponry.CRW01",
+          "stationTag": "None"
+        }
+      ],
+      "product": {
+        "itemId": "CRW01TurretAmmo",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "recipe.ingredient.fixedweapons.05",
+          "quantity": 6
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.06",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 3600.0,
+      "boosterSeconds": 1200.0
+    },
+    {
+      "id": "Recipe.CRW01.Barrel.01",
+      "name": "Fixed Machinegun Main Weapon System",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "DeployableWeaponry.CRW01",
+          "stationTag": "None"
+        }
+      ],
+      "product": {
+        "itemId": "CRW01TurretBarrel",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "recipe.ingredient.fixedweapons.07",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.08",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.09",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.10",
+          "quantity": 2
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.11",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 7200.0,
+      "boosterSeconds": 2400.0
+    },
+    {
+      "id": "Recipe.CRW02.Ammo.01",
+      "name": "Fixed Grenade Launcher Ammo Housing",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "DeployableWeaponry.CRW02",
+          "stationTag": "None"
+        }
+      ],
+      "product": {
+        "itemId": "CRW02TurretAmmo",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "recipe.ingredient.fixedweapons.05",
+          "quantity": 4
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.06",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.12",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 7200.0,
+      "boosterSeconds": 2400.0
+    },
+    {
+      "id": "Recipe.CRW02.Barrel.01",
+      "name": "Fixed Grenade Launcher Main Weapon System",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "DeployableWeaponry.CRW02",
+          "stationTag": "None"
+        }
+      ],
+      "product": {
+        "itemId": "CRW02TurretBarrel",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "recipe.ingredient.fixedweapons.07",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.08",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.09",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.11",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.13",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 21600.0,
+      "boosterSeconds": 7200.0
+    },
+    {
+      "id": "Recipe.CRW03.Ammo.01",
+      "name": "Railgun Ammo Housing",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "DeployableWeaponry.CRW03",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "CRW03TurretAmmo",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "recipe.ingredient.fixedweapons.11",
+          "quantity": 2
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.14",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.08",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 14400.0,
+      "boosterSeconds": 4800.0
+    },
+    {
+      "id": "Recipe.CRW03.Barrel.01",
+      "name": "Railgun Main Weapon System",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "DeployableWeaponry.CRW03",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "CRW03TurretBarrel",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "recipe.ingredient.fixedweapons.07",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.13",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.10",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.05",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 18000.0,
+      "boosterSeconds": 6000.0
+    },
+    {
+      "id": "RFL01Repair",
+      "name": "AK Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL01Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL01",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL01_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Euruskan_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "GRL01Repair",
+      "name": "Grenade Launcher Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "GRL01Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "GRL01",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "GRL01_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_03",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 7200.0,
+      "boosterSeconds": 2400.0
+    },
+    {
+      "id": "GRL02Repair",
+      "name": "XM25 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "GRL02Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "GRL02",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "GRL02_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_03",
+          "quantity": 3
+        }
+      ],
+      "craftSeconds": 7200.0,
+      "boosterSeconds": 2400.0
+    },
+    {
+      "id": "HMG01Repair",
+      "name": "Heavy Machinegun Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "HMG01Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "HMG01",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "HMG01_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_03",
+          "quantity": 3
+        }
+      ],
+      "craftSeconds": 10800.0,
+      "boosterSeconds": 3600.0
+    },
+    {
+      "id": "HRF01Repair",
+      "name": "SCAR Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "HRF01Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "HRF01",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "HRF01_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 3600.0
+    },
+    {
+      "id": "HRF02Repair",
+      "name": "36M AntiTank Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "HRF02Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "HRF02",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "HRF02_REAL_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 3600.0,
+      "boosterSeconds": 1200.0
+    },
+    {
+      "id": "HRF03Repair",
+      "name": "NTW-20 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "HRF03Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "HRF03",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "HRF03_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_02",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 3600.0,
+      "boosterSeconds": 1200.0
+    },
+    {
+      "id": "HRF04Repair",
+      "name": "GM6 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "HRF04Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "HRF04",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "HRF04_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 3600.0,
+      "boosterSeconds": 1200.0
+    },
+    {
+      "id": "LMG01Repair",
+      "name": "MG34 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "LMG01Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "LMG01",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "LMG01_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 2700.0,
+      "boosterSeconds": 900.0
+    },
+    {
+      "id": "LMG02Repair",
+      "name": "SAW Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "LMG02Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "LMG02",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "LMG02_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_03",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 2700.0,
+      "boosterSeconds": 900.0
+    },
+    {
+      "id": "LMG03Repair",
+      "name": "M60 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "LMG03Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "LMG03",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "LMG03_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 2700.0,
+      "boosterSeconds": 900.0
+    },
+    {
+      "id": "LMG04Repair",
+      "name": "RPD Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "LMG04Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "LMG04",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "LMG04_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Euruskan_03",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 2700.0,
+      "boosterSeconds": 900.0
+    },
+    {
+      "id": "PST01Repair",
+      "name": "USP Pistol Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "PST01Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "PST01",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PST01_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "PST02Repair",
+      "name": "SOG Pistol Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "PST02Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "PST02",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PST02_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "PST03Repair",
+      "name": "87 Target Pistol Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "PST03Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "PST03",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PST03_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "PST04Repair",
+      "name": "C96 Pistol Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "PST04Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "PST04",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PST04_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "PST05Repair",
+      "name": "R8 Pistol Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "PST05Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "PST05",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PST05_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "PST06Repair",
+      "name": "Viper Pistol Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "PST06Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "PST06",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PST06_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "PST07Repair",
+      "name": "M79 Pistol Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "PST07Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "PST07",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PST07_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_03",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 3600.0,
+      "boosterSeconds": 1200.0
+    },
+    {
+      "id": "PST10Repair",
+      "name": "Glock 19 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "PST10Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "PST10",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PST10_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "RFL01bRepair",
+      "name": "RPK Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL01bRepair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL01B",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL01B_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Euruskan_02",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 2700.0,
+      "boosterSeconds": 900.0
+    },
+    {
+      "id": "RFL12Repair",
+      "name": "M4A1 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL12Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL12",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL12_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "RFL15Repair",
+      "name": "SA58 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL15Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL15",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL15_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "RFL16Repair",
+      "name": "G36 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL16Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL16",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL16_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "RFL19Repair",
+      "name": "R11 RSASS Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL19Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL19",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL19_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "RFL20Repair",
+      "name": "SVD Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL20Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL20",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL20_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Euruskan_02",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "RFL23Repair",
+      "name": "M16 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL23Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL23",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL23_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "RFL29Repair",
+      "name": "VKS Vykhlop Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL29Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL29",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL29_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Euruskan_01",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "RFL30Repair",
+      "name": "TKB-0146 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "RFL30Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "RFL30",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RFL30_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Euruskan_01",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "SHG01Repair",
+      "name": "Shotgun Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SHG01Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SHG01",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SHG01_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "SHG03Repair",
+      "name": "USAS-12 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SHG03Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SHG03",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SHG03_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_03",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 2700.0,
+      "boosterSeconds": 900.0
+    },
+    {
+      "id": "SHG04Repair",
+      "name": "Vspr-12 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SHG04Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SHG04",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SHG04_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_03",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 2700.0,
+      "boosterSeconds": 900.0
+    },
+    {
+      "id": "SHG05Repair",
+      "name": "AA12 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SHG05Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SHG05",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SHG05_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_03",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 2700.0,
+      "boosterSeconds": 900.0
+    },
+    {
+      "id": "SMG01Repair",
+      "name": "Kriss Vector 45 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SMG01Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SMG01",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SMG01_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1200.0,
+      "boosterSeconds": 400.0
+    },
+    {
+      "id": "SMG02Repair",
+      "name": "PPSH-41 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SMG02Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SMG02",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SMG02_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Euruskan_01",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 1200.0,
+      "boosterSeconds": 400.0
+    },
+    {
+      "id": "SMG03Repair",
+      "name": "PM-9 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SMG03Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SMG03",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SMG03_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1200.0,
+      "boosterSeconds": 400.0
+    },
+    {
+      "id": "SMG04Repair",
+      "name": "Walther MPL Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SMG04Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SMG04",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SMG04_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Eurasia_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1200.0,
+      "boosterSeconds": 400.0
+    },
+    {
+      "id": "SMG05Repair",
+      "name": "APC9 Pro Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SMG05Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SMG05",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SMG05_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1200.0,
+      "boosterSeconds": 400.0
+    },
+    {
+      "id": "SMG06Repair",
+      "name": "P90 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SMG06Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SMG06",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SMG06_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 1200.0,
+      "boosterSeconds": 400.0
+    },
+    {
+      "id": "SMG07Repair",
+      "name": "PP-19 Vityaz Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SMG07Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SMG07",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SMG07_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Euruskan_01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1200.0,
+      "boosterSeconds": 400.0
+    },
+    {
+      "id": "SMG08Repair",
+      "name": "Spectre M4 Repair",
+      "group": "Recipe.RepairWeapon",
+      "stations": [
+        {
+          "group": "SMG08Repair",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponRepairs"
+        }
+      ],
+      "product": {
+        "itemId": "SMG08",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "SMG08_Broken",
+          "quantity": 1
+        },
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 1200.0,
+      "boosterSeconds": 400.0
+    },
+    {
+      "id": "Grenade_Frag",
+      "name": "Frag Grenade",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "GrenadeAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.FragGrenade",
+        "quantity": 3
+      },
+      "components": [
+        {
+          "itemId": "CompCanister",
+          "quantity": 3
+        },
+        {
+          "itemId": "Fuse",
+          "quantity": 3
+        },
+        {
+          "itemId": "BP_Loot_Explosives_C",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Grenade_Faction",
+      "name": "Scrambler Grenade",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "GrenadeAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.FactionGrenade",
+        "quantity": 3
+      },
+      "components": [
+        {
+          "itemId": "CompCanister",
+          "quantity": 3
+        },
+        {
+          "itemId": "Fuse",
+          "quantity": 3
+        },
+        {
+          "itemId": "MetalPipe",
+          "quantity": 1
+        },
+        {
+          "itemId": "TransTower_Quest_Marker",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Grenade.Noise",
+      "name": "Decoy Grenade",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "GrenadeAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.NoiseMakerGrenade",
+        "quantity": 3
+      },
+      "components": [
+        {
+          "itemId": "CompCanister",
+          "quantity": 3
+        },
+        {
+          "itemId": "Fuse",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_21_DVDplayer",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Grenade_Cluster",
+      "name": "Cluster Grenade",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "GrenadeAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.ClusterGrenade",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "Item.Ammo.FragGrenade",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_5_MilitaryTape",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Drone_FastTravel",
+      "name": "Fast Travel Drone",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drones",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "Drone_FastTravel",
+        "quantity": 2
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_31_ElectricMotor",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_128_sheetmetal",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_24_LCD",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_133_PowerCell",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "Drone_Construction",
+      "name": "Construction Drone",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drones",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "Drone_Construction",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_9_CPU",
+          "quantity": 1
+        },
+        {
+          "itemId": "Tools10",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_31_ElectricMotor",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_132_MCCMilitaryComputerPowerCell",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "Drone_Recovery",
+      "name": "Recovery Drone",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drones",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "Drone_Recovery",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_99_CameraLens",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_121_ArmorRepairKit",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_31_ElectricMotor",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_139_MilitaryBattery",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 900.0,
+      "boosterSeconds": 300.0
+    },
+    {
+      "id": "Refinery_Gunpowder",
+      "name": "Gunpowder",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "GunPoweder",
+        "quantity": 3
+      },
+      "components": [
+        {
+          "itemId": "BP_Loot_Explosives_C",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_44_BasicPliers",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 30.0,
+      "boosterSeconds": 10.0
+    },
+    {
+      "id": "Refinery_Fertilizer",
+      "name": "Gunpowder",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "Poo01",
+        "quantity": 3
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_112_Alkaline",
+          "quantity": 1
+        },
+        {
+          "itemId": "FoodTin",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 30.0,
+      "boosterSeconds": 10.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_9_CPU",
+      "name": "CPU",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_9_CPU",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_36_ScrewDriver",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_13_SSD",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 60.0,
+      "boosterSeconds": 20.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_18_Processorboard",
+      "name": "Processor Board",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_18_Processorboard",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_36_ScrewDriver",
+          "quantity": 1
+        },
+        {
+          "itemId": "PDA",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 60.0,
+      "boosterSeconds": 20.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_31_ElectricMotor",
+      "name": "Electric Motor",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_31_ElectricMotor",
+        "quantity": 2
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_30_Relay",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_34_Nuts",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_33_Bolts",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_74_MachineParts",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 120.0,
+      "boosterSeconds": 40.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_133_PowerCell",
+      "name": "Power Cell",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_133_PowerCell",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_135_RechargeableBattery",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_138_RechargeableBatteryCharger",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_74_MachineParts",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 90.0,
+      "boosterSeconds": 30.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_28_MilitaryCables",
+      "name": "Military Cables",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_28_MilitaryCables",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_27_Wires",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_5_MilitaryTape",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 30.0,
+      "boosterSeconds": 10.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_85_AdvancedMedicalTools",
+      "name": "Advanced Medical Tools",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_85_AdvancedMedicalTools",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_88_MiscMedication",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_80_MedicalAlchohol",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_84_MedicalTools",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_89_Bandages",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_90_Tourniquets",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 150.0,
+      "boosterSeconds": 50.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_98_Militarycodebreaker",
+      "name": "Military Code Breaker",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_98_Militarycodebreaker",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "PDA",
+          "quantity": 1
+        },
+        {
+          "itemId": "Plans06",
+          "quantity": 1
+        },
+        {
+          "itemId": "Plans03",
+          "quantity": 1
+        },
+        {
+          "itemId": "Plans02",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_19_MotherBoard",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 150.0,
+      "boosterSeconds": 50.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_20_MilitaryComputer",
+      "name": "Military Computer",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_20_MilitaryComputer",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_16_GPC",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_13_SSD",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_17_ComputerFan",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 120.0,
+      "boosterSeconds": 50.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_97_AdvancedNetworkboard",
+      "name": "Advanced Network Board",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_97_AdvancedNetworkboard",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "Quest_Neuro_Uplink",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_16_GPC",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_19_MotherBoard",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_132_MCCMilitaryComputerPowerCell",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 150.0,
+      "boosterSeconds": 50.0
+    },
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_47_SentientDrill",
+      "name": "Sentient Drill",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Drone_Components",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RareLoot_47_SentientDrill",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_29_OutletPort",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_78_Plugcord",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_26_AdvancedProcessor",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 90.0,
+      "boosterSeconds": 30.0
+    },
+    {
+      "id": "HRF05",
+      "name": "Manufacture At-43 Mass",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "HRF05",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "HRF05",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "HRF05_Manufacture_BreechAssembly",
+          "quantity": 1
+        },
+        {
+          "itemId": "HRF05_Manufacture_Crucible",
+          "quantity": 1
+        },
+        {
+          "itemId": "HRF05_Manufacture_FeedMechanism",
+          "quantity": 1
+        },
+        {
+          "itemId": "HRF05_Manufacture_GrindStone",
+          "quantity": 5
+        },
+        {
+          "itemId": "HRF05_Manufacture_MaintenanceTool",
+          "quantity": 1
+        },
+        {
+          "itemId": "HRF05_Manufacture_MuzzleAssembly",
+          "quantity": 1
+        },
+        {
+          "itemId": "HRF05_Manufacture_SpringSystem",
+          "quantity": 1
+        },
+        {
+          "itemId": "HRF05_Manufacture_TriggerAssembly",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_72_WeaponLubricant",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_117_WeaponParts",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1800.0,
+      "boosterSeconds": 600.0
+    },
+    {
+      "id": "50PST_Ammo",
+      "name": ".50PST Ammo",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.50PST",
+        "quantity": 8
+      },
+      "components": [
+        {
+          "itemId": "Item.Ammo.50cal",
+          "quantity": 8
+        },
+        {
+          "itemId": "RareLoot_101_Thermite",
+          "quantity": 4
+        },
+        {
+          "itemId": "RareLoot_51_Multitool",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "SmallMeds",
+      "name": "Small First Aid",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Medical",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "FirstAid",
+        "quantity": 2
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_81_Syringe",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_110_Soidum",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "MediumMeds",
+      "name": "Medium First Aid",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Medical",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "FirstAid_Med",
+        "quantity": 2
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_89_Bandages",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_88_MiscMedication",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 1.0,
+      "boosterSeconds": 0.3333333
+    },
+    {
+      "id": "LargeMeds",
+      "name": "Large First Aid",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Medical",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "FirstAid_Large",
+        "quantity": 2
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_84_MedicalTools",
+          "quantity": 2
+        },
+        {
+          "itemId": "RareLoot_83_BloodPacs",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 5.0,
+      "boosterSeconds": 1.6666666
+    },
+    {
+      "id": "Adrenaline",
+      "name": "Adrenaline",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Medical",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "Stim",
+        "quantity": 2
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_81_Syringe",
+          "quantity": 2
+        },
+        {
+          "itemId": "JunkFood04",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_9mm",
+      "name": "9x19mm Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.919",
+        "quantity": 120
+      },
+      "components": [
+        {
+          "itemId": "MetalFragments",
+          "quantity": 2
+        },
+        {
+          "itemId": "Poo01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_12G",
+      "name": "12-gauge Shotgun Shells",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.12g",
+        "quantity": 30
+      },
+      "components": [
+        {
+          "itemId": "BallBearings",
+          "quantity": 2
+        },
+        {
+          "itemId": "Poo01",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_556",
+      "name": "5.56x45mm Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.556",
+        "quantity": 90
+      },
+      "components": [
+        {
+          "itemId": "MetalFragments",
+          "quantity": 2
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_545",
+      "name": "5.45x39mm Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.545",
+        "quantity": 90
+      },
+      "components": [
+        {
+          "itemId": "MetalFragments",
+          "quantity": 2
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_45acp",
+      "name": ".45ACP Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.45acp",
+        "quantity": 90
+      },
+      "components": [
+        {
+          "itemId": "MetalFragments",
+          "quantity": 2
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_762",
+      "name": "7.62x39mm Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.762",
+        "quantity": 90
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_35_Nails",
+          "quantity": 2
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_57",
+      "name": "5.7x28mm Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.57x28",
+        "quantity": 90
+      },
+      "components": [
+        {
+          "itemId": "MetalFragments",
+          "quantity": 2
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_308win",
+      "name": ".308 Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.308",
+        "quantity": 90
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_35_Nails",
+          "quantity": 2
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_357",
+      "name": ".357 Magnum Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.357",
+        "quantity": 60
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_35_Nails",
+          "quantity": 2
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_54mmR",
+      "name": "7.62x54mmR Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.54R",
+        "quantity": 30
+      },
+      "components": [
+        {
+          "itemId": "RareMetals",
+          "quantity": 1
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_12Subsonic",
+      "name": "12.7mm Subsonic Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.127",
+        "quantity": 30
+      },
+      "components": [
+        {
+          "itemId": "RareMetals",
+          "quantity": 1
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_50cal",
+      "name": ".50BMG Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.50cal",
+        "quantity": 30
+      },
+      "components": [
+        {
+          "itemId": "RareMetals",
+          "quantity": 2
+        },
+        {
+          "itemId": "GunPoweder",
+          "quantity": 2
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Ammo_20mm",
+      "name": "20x105mm AT Ammunition",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.20mm",
+        "quantity": 10
+      },
+      "components": [
+        {
+          "itemId": "RareMetals",
+          "quantity": 2
+        },
+        {
+          "itemId": "BP_Loot_Explosives_C",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Ammo_40HE",
+      "name": "40mm Grenades",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "CryoAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.40mmHE",
+        "quantity": 6
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_106_PlasticExplosive",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_101_Thermite",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Food_FoodTin",
+      "name": "Food Tin",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Food",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "FoodTin",
+        "quantity": 8
+      },
+      "components": [
+        {
+          "itemId": "Plans08",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Food_WaterCanteen",
+      "name": "Water Canteen",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Food",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "ChocBar",
+        "quantity": 2
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_83_BloodPacs",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Food_MRE",
+      "name": "MRE",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "Food",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "CerealBox",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "JunkFood01",
+          "quantity": 1
+        },
+        {
+          "itemId": "FoodTin",
+          "quantity": 1
+        },
+        {
+          "itemId": "JunkFood03",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "EurasiaIFF_LVL2",
+      "name": "Eurasian IFF Chip LVL2",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "UID",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "IFF_Eurasia_02",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "IFF_Eurasia_01",
+          "quantity": 5
+        }
+      ],
+      "craftSeconds": 300.0,
+      "boosterSeconds": 100.0
+    },
+    {
+      "id": "EurasiaIFF_LVL3",
+      "name": "Eurasia IFF Chip LVL3",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "UID",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "IFF_Eurasia_03",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "IFF_Eurasia_02",
+          "quantity": 3
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "EuropaIFF_LVL2",
+      "name": "Europa IFF Chip LVL2",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "UID",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "IFF_Europa_02",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "IFF_Europa_01",
+          "quantity": 5
+        }
+      ],
+      "craftSeconds": 300.0,
+      "boosterSeconds": 100.0
+    },
+    {
+      "id": "EuropaIFF_LVL3",
+      "name": "Europa IFF Chip LVL3",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "UID",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "IFF_Europa_03",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "IFF_Europa_02",
+          "quantity": 3
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "EuruskaIFF_LVL2",
+      "name": "Euruskan IFF Chip LVL2",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "UID",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "IFF_Euruskan_02",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "IFF_Euruskan_01",
+          "quantity": 5
+        }
+      ],
+      "craftSeconds": 300.0,
+      "boosterSeconds": 100.0
+    },
+    {
+      "id": "EuruskaIFF_LVL3",
+      "name": "Food Tin",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "UID",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "IFF_Euruskan_03",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "IFF_Euruskan_02",
+          "quantity": 3
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Rig_Light",
+      "name": "Rig Light",
+      "group": "None",
+      "stations": [
+        {
+          "group": "RigEquipment",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RIG_EQUIPMENT_RigLight",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_136_CarBattery",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_27_Wires",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_64_LightBulb",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Rig_Jumpkit",
+      "name": "Pneumatic Jump",
+      "group": "None",
+      "stations": [
+        {
+          "group": "RigEquipment",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RIG_EQUIPMENT_SuperJump",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_133_PowerCell",
+          "quantity": 1
+        },
+        {
+          "itemId": "recipe.ingredient.fixedweapons.02",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareComputerBits",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Rig_TacticalCamera",
+      "name": "Tactical Camera",
+      "group": "None",
+      "stations": [
+        {
+          "group": "RigEquipment",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RIG_EQUIPMENT_TacCam",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "EM_LootObject_01",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_28_MilitaryCables",
+          "quantity": 1
+        },
+        {
+          "itemId": "Cyborg_Loot_Eurasia",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Rig_Turret",
+      "name": "20mm Turret",
+      "group": "None",
+      "stations": [
+        {
+          "group": "RigEquipment",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RIG_EQUIPMENT_20mmTurret",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "Turret_Debris_Loot",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_99_CameraLens",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_31_ElectricMotor",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_133_PowerCell",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "Rig_IED",
+      "name": "Improvised Explosive",
+      "group": "None",
+      "stations": [
+        {
+          "group": "RigEquipment",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RIG_EQUIPMENT_IED",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "BP_Loot_Explosives_C",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_27_Wires",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_11_GPUCaps",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 0.0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "ExoLegs",
+      "name": "Exo Legs",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "RigEquipment",
+          "stationTag": "Hub.Upgrade.Category.Crafting.WeaponParts"
+        }
+      ],
+      "product": {
+        "itemId": "RIG_EQUIPMENT_ExoLegs",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "ExoDebrisLoot",
+          "quantity": 1
+        },
+        {
+          "itemId": "Quest_AdvancedJoint",
+          "quantity": 1
+        },
+        {
+          "itemId": "Tools11",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_28_MilitaryCables",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    },
+    {
+      "id": "AntiBossC4",
+      "name": "Anti-Boss C4",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "AntiBoss",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "AntiBossC4",
+        "quantity": 3
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_106_PlasticExplosive",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareLoot_101_Thermite",
+          "quantity": 6
+        },
+        {
+          "itemId": "RareComputerBits",
+          "quantity": 3
+        }
+      ],
+      "craftSeconds": 3600.0,
+      "boosterSeconds": 1200.0
+    },
+    {
+      "id": "AntiBossDroneSummon",
+      "name": "Summon Boss Part Drone",
+      "group": "Recipe",
+      "stations": [
+        {
+          "group": "AntiBoss",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "AntiBossExtractSummon",
+        "quantity": 1
+      },
+      "components": [
+        {
+          "itemId": "RareLoot_20_MilitaryComputer",
+          "quantity": 1
+        },
+        {
+          "itemId": "Drone_Recovery",
+          "quantity": 1
+        },
+        {
+          "itemId": "RareLoot_132_MCCMilitaryComputerPowerCell",
+          "quantity": 1
+        }
+      ],
+      "craftSeconds": 3600.0,
+      "boosterSeconds": 1200.0
+    },
+    {
+      "id": "Grenade_Smoke",
+      "name": "Smoke Grenade",
+      "group": "Recipe.Ammo",
+      "stations": [
+        {
+          "group": "GrenadeAmmo",
+          "stationTag": "Hub.Upgrade.Category.Crafting.Ammo"
+        }
+      ],
+      "product": {
+        "itemId": "Item.Ammo.SmokeGrenade",
+        "quantity": 3
+      },
+      "components": [
+        {
+          "itemId": "CompCanister",
+          "quantity": 3
+        },
+        {
+          "itemId": "Fuse",
+          "quantity": 3
+        },
+        {
+          "itemId": "RareLoot_111_Salt",
+          "quantity": 3
+        }
+      ],
+      "craftSeconds": 600.0,
+      "boosterSeconds": 200.0
+    }
+  ]
+}

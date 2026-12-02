@@ -1,0 +1,1576 @@
+{
+  "gameBuild": "2026-12-02 (pakchunk0-Windows.utoc mtime 2026-12-02T09:35:21)",
+  "source": "FW IoStore (UE 5.4.2). Costs: DT_SkillV2Costs raw rows (/Game/FW/Player/Skills/_V2/). Names/descriptions: ST_FW_UI_V2Skills. Tags/modes/tiers: DT_SkillV2Tags DevComments + FWSkillDefinition SD_SkillV2_* (CUE4Parse w/ Mappings-2026-08-01.usmap). Tier=group \"Uber\" 1-4.",
+  "saveTagNote": "VERIFIED 2026-12-02 by an in-game purchase diff (Scav Girl bought Fade + P01): CharacterSkills.SkillName = the 'tag' field (Skill.SkillId.V2.<Char>.<Skill|Pnn>); State 0 = owned/inactive, 1 = enabled (passives are written with 1). No points counter exists: available = earned - sum(cost of owned rows). Gunhead heads keep PlayerSkill.Gunhead.Head.*. activeTag/ownedTag are runtime grant tags, never saved.",
+  "characters": {
+    "Girl": {
+      "displayName": "Scav Girl skills",
+      "characterTag": "Pawn.Player.Girl",
+      "tierSkillTagPrefix": "Skill.SkillId.V2.Girl.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "Ghost Protocol",
+          "drawback": "Thin-skinned: The Scav Girl will take more damage.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Girl.Fade",
+              "name": "Fade",
+              "description": "[ALWAYS ON]: Foes take longer to detect the Scav Girl and any ally close to her.",
+              "mode": "ALWAYS ON",
+              "cost": 1,
+              "activeTag": "PlayerSkill.V2.Girl.Fade",
+              "devComment": "Scav Girl skill Fade [Uber 1, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Girl.Uber1",
+          "groupTag": "Skill.SkillGroup.V2.Girl.Uber1",
+          "drawbackActiveTag": "PlayerSkill.V2.Girl.Uber1",
+          "drawbackDevComment": "Scav Girl Uber 1 ACTIVE: debuff 'Thin-skinned' (Health, always-on)"
+        },
+        {
+          "tier": 2,
+          "name": "Misdirection",
+          "drawback": "Travel light: The Scav Girl cannot use these skills if her rig's load is close to capacity.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Girl.Blackout",
+              "name": "Blackout",
+              "description": "[TRIGGERED]: Causes enemies to forget Scav Girl for a time and increases her speed. Cannot be activated if Scav Girl is carrying a large load.",
+              "mode": "TRIGGERED",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.Girl.Blackout",
+              "devComment": "Scav Girl skill Blackout [Uber 2, PRESS]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.Girl.Static",
+              "name": "Static",
+              "description": "[TRIGGERED]: Causes enemies in earshot to turn on another enemy or be distracted by a noise for a time.",
+              "mode": "TRIGGERED",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.Girl.Static",
+              "devComment": "Scav Girl skill Static [Uber 2, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Girl.Uber2",
+          "groupTag": "Skill.SkillGroup.V2.Girl.Uber2",
+          "drawbackActiveTag": "PlayerSkill.V2.Girl.Uber2",
+          "drawbackDevComment": "Scav Girl Uber 2 ACTIVE: debuff 'Travel light' (Carry, situational)"
+        },
+        {
+          "tier": 3,
+          "name": "Slipstream",
+          "drawback": "Light frame: The Scav Girl's carry capacity for her rig is reduced.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Girl.Juke",
+              "name": "Juke",
+              "description": "[TRIGGERED]: Causes Hunter-killers to only be able to track Scav Girl by sight for a time.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.Girl.Juke",
+              "devComment": "Scav Girl skill Juke [Uber 3, PRESS]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.Girl.SprintVault",
+              "name": "Sprint Vault",
+              "description": "[TRIGGERED]: Gives Scav Girl a speed boost for a time.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.Girl.SprintVault",
+              "devComment": "Scav Girl skill Sprint Vault [Uber 3, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Girl.Uber3",
+          "groupTag": "Skill.SkillGroup.V2.Girl.Uber3",
+          "drawbackActiveTag": "PlayerSkill.V2.Girl.Uber3",
+          "drawbackDevComment": "Scav Girl Uber 3 ACTIVE: debuff 'Light frame' (Carry, always-on)"
+        },
+        {
+          "tier": 4,
+          "name": "Outrun",
+          "drawback": "Burnout: While these skills are active or cooling down, the Scav Girl will take more damage and cannot use consumables.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Girl.Outrun",
+              "name": "Outrun",
+              "description": "[TRIGGERED]: Causes Scav Girl to move faster and silently with no stamina drain for a time.",
+              "mode": "TRIGGERED",
+              "cost": 340,
+              "activeTag": "PlayerSkill.V2.Girl.Outrun",
+              "devComment": "Scav Girl skill Outrun [Uber 4, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Girl.Uber4",
+          "groupTag": "Skill.SkillGroup.V2.Girl.Uber4",
+          "drawbackActiveTag": "PlayerSkill.V2.Girl.Uber4",
+          "drawbackDevComment": "Scav Girl Uber 4 ACTIVE: debuff 'Burnout' (Health, situational)"
+        }
+      ],
+      "passives": [
+        {
+          "tag": "Skill.SkillId.V2.Girl.P01",
+          "name": "Stealth Boost: Large",
+          "cost": 5,
+          "order": 1,
+          "description": "Enemies must be a lot closer to see the Scav.",
+          "axis": "StealthLarge",
+          "ownedTag": "PlayerSkill.V2.Girl.P01"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P02",
+          "name": "Speed Boost: Large",
+          "cost": 10,
+          "order": 2,
+          "description": "Scav moves a lot faster.",
+          "axis": "SpeedLarge",
+          "ownedTag": "PlayerSkill.V2.Girl.P02"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P03",
+          "name": "Stamina Boost: Medium",
+          "cost": 10,
+          "order": 3,
+          "description": "Scav stamina is increased moderately.",
+          "axis": "StaminaMedium",
+          "ownedTag": "PlayerSkill.V2.Girl.P03"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P04",
+          "name": "Stealth Boost: Medium",
+          "cost": 10,
+          "order": 4,
+          "description": "Enemies must be closer to see the Scav.",
+          "axis": "StealthMedium",
+          "ownedTag": "PlayerSkill.V2.Girl.P04"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P05",
+          "name": "Speed Boost: Medium",
+          "cost": 10,
+          "order": 5,
+          "description": "Scav moves moderately faster.",
+          "axis": "SpeedMedium",
+          "ownedTag": "PlayerSkill.V2.Girl.P05"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P06",
+          "name": "Stamina Boost: Medium",
+          "cost": 20,
+          "order": 6,
+          "description": "Scav stamina is increased moderately.",
+          "axis": "StaminaMedium",
+          "ownedTag": "PlayerSkill.V2.Girl.P06"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P07",
+          "name": "Rig Equipment Boost: Small",
+          "cost": 20,
+          "order": 7,
+          "description": "Scav can deploy rig equipment faster.",
+          "axis": "RigSmall",
+          "ownedTag": "PlayerSkill.V2.Girl.P07"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P08",
+          "name": "Speed Boost: Small",
+          "cost": 20,
+          "order": 8,
+          "description": "Scav moves a bit faster.",
+          "axis": "SpeedSmall",
+          "ownedTag": "PlayerSkill.V2.Girl.P08"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P09",
+          "name": "Stamina Boost: Small",
+          "cost": 20,
+          "order": 9,
+          "description": "Scav has a bit more stamina.",
+          "axis": "StaminaSmall",
+          "ownedTag": "PlayerSkill.V2.Girl.P09"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Girl.P10",
+          "name": "Stealth Boost: Large",
+          "cost": 20,
+          "order": 10,
+          "description": "Enemies must be a lot closer to see the Scav.",
+          "axis": "StealthLarge",
+          "ownedTag": "PlayerSkill.V2.Girl.P10"
+        }
+      ],
+      "extras": [],
+      "totalTreeCost": 586
+    },
+    "BagMan": {
+      "displayName": "Bag Man skills",
+      "characterTag": "Pawn.Player.BagMan",
+      "tierSkillTagPrefix": "Skill.SkillId.V2.BagMan.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "Pack Mule+",
+          "drawback": "Hands full: The Bag Man cannot equip or use rig equipment.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.BagMan.Overflow",
+              "name": "Overflow",
+              "description": "[ALWAYS ON]: Bag Man's stamina is not impacted by the weight of his rig's content.",
+              "mode": "ALWAYS ON",
+              "cost": 1,
+              "activeTag": "PlayerSkill.V2.BagMan.Overflow",
+              "devComment": "Bag Man skill Overflow [Uber 1, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.BagMan.Uber1",
+          "groupTag": "Skill.SkillGroup.V2.BagMan.Uber1",
+          "drawbackActiveTag": "PlayerSkill.V2.BagMan.Uber1",
+          "drawbackDevComment": "Bag Man Uber 1 ACTIVE: debuff 'Hands full' (Rig, always-on)"
+        },
+        {
+          "tier": 2,
+          "name": "Heavy Lifting",
+          "drawback": "Plodding: The Bag Man cannot sprint if his rig's load is close to capacity.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.BagMan.ConsumableCarry",
+              "name": "Consumable Carry",
+              "description": "[ALWAYS ON]: Consumables take far less space and weight in the Bag Man's Rig.",
+              "mode": "ALWAYS ON",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.BagMan.ConsumableCarry",
+              "devComment": "Bag Man skill Consumable Carry [Uber 2, ALWAYS-ON]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.BagMan.DeadLift",
+              "name": "Dead Lift",
+              "description": "[ALWAYS ON]: Ammo takes far less space and weight in the Bag Man's Rig.",
+              "mode": "ALWAYS ON",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.BagMan.DeadLift",
+              "devComment": "Bag Man skill Dead Lift [Uber 2, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.BagMan.Uber2",
+          "groupTag": "Skill.SkillGroup.V2.BagMan.Uber2",
+          "drawbackActiveTag": "PlayerSkill.V2.BagMan.Uber2",
+          "drawbackDevComment": "Bag Man Uber 2 ACTIVE: debuff 'Plodding' (Speed, situational)"
+        },
+        {
+          "tier": 3,
+          "name": "Ballast",
+          "drawback": "Spent: After skill use: attachment points are locked and rig equipment is unusable for the rest of the raid.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.BagMan.Absorb",
+              "name": "Absorb",
+              "description": "[TRIGGERED]: The Bag Man takes less damage for a time.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.BagMan.Absorb",
+              "devComment": "Bag Man skill Absorb [Uber 3, PRESS]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.BagMan.SecondWind",
+              "name": "Second Wind",
+              "description": "[TRIGGERED]: Once per raid, the Bag Man can instantly restore his health and stamina to full.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.BagMan.SecondWind",
+              "devComment": "Bag Man skill Second Wind [Uber 3, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.BagMan.Uber3",
+          "groupTag": "Skill.SkillGroup.V2.BagMan.Uber3",
+          "drawbackActiveTag": "PlayerSkill.V2.BagMan.Uber3",
+          "drawbackDevComment": "Bag Man Uber 3 ACTIVE: debuff 'Spent' (Rig, situational)"
+        },
+        {
+          "tier": 4,
+          "name": "Emergency Eject",
+          "drawback": "Slow to turn: Turn speed and ADS speed reduced.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.BagMan.EmergencyEject",
+              "name": "Emergency Eject",
+              "description": "[TRIGGERED]: Causes the Bag Man to send his rig and its contents back to the Innards, safe and sound. This takes everything including his non-equipped weapon. Rig and its contents will be waiting when you return to the Innards.",
+              "mode": "TRIGGERED",
+              "cost": 340,
+              "activeTag": "PlayerSkill.V2.BagMan.EmergencyEject",
+              "devComment": "Bag Man skill Emergency Eject [Uber 4, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.BagMan.Uber4",
+          "groupTag": "Skill.SkillGroup.V2.BagMan.Uber4",
+          "drawbackActiveTag": "PlayerSkill.V2.BagMan.Uber4",
+          "drawbackDevComment": "Bag Man Uber 4 ACTIVE: debuff 'Slow to turn' (Speed, always-on)"
+        }
+      ],
+      "passives": [
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P01",
+          "name": "Carry Boost: Large",
+          "cost": 5,
+          "order": 1,
+          "description": "Scav can carry a lot more in their rig.",
+          "axis": "CarryLarge",
+          "ownedTag": "PlayerSkill.V2.BagMan.P01"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P02",
+          "name": "Health Boost: Medium",
+          "cost": 10,
+          "order": 2,
+          "description": "Scav has a moderate boost to health.",
+          "axis": "HealthMedium",
+          "ownedTag": "PlayerSkill.V2.BagMan.P02"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P03",
+          "name": "Reload Boost: Medium",
+          "cost": 10,
+          "order": 3,
+          "description": "Scav can reload much faster.",
+          "axis": "CombatMedium",
+          "ownedTag": "PlayerSkill.V2.BagMan.P03"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P04",
+          "name": "Carry Boost: Medium",
+          "cost": 10,
+          "order": 4,
+          "description": "Scav can carry a larger amount in their rig.",
+          "axis": "CarryMedium",
+          "ownedTag": "PlayerSkill.V2.BagMan.P04"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P05",
+          "name": "Stamina Boost: Medium",
+          "cost": 10,
+          "order": 5,
+          "description": "Scav stamina is increased moderately.",
+          "axis": "StaminaMedium",
+          "ownedTag": "PlayerSkill.V2.BagMan.P05"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P06",
+          "name": "Health Boost: Medium",
+          "cost": 20,
+          "order": 6,
+          "description": "Scav has a moderate boost to health.",
+          "axis": "HealthMedium",
+          "ownedTag": "PlayerSkill.V2.BagMan.P06"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P07",
+          "name": "Stealth Boost: Small",
+          "cost": 20,
+          "order": 7,
+          "description": "Enemies must be a bit closer to see the Scav.",
+          "axis": "StealthSmall",
+          "ownedTag": "PlayerSkill.V2.BagMan.P07"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P08",
+          "name": "Reload Boost: Medium",
+          "cost": 20,
+          "order": 8,
+          "description": "Scav can reload much faster.",
+          "axis": "CombatMedium",
+          "ownedTag": "PlayerSkill.V2.BagMan.P08"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P09",
+          "name": "Stamina Boost: Small",
+          "cost": 20,
+          "order": 9,
+          "description": "Scav has a bit more stamina.",
+          "axis": "StaminaSmall",
+          "ownedTag": "PlayerSkill.V2.BagMan.P09"
+        },
+        {
+          "tag": "Skill.SkillId.V2.BagMan.P10",
+          "name": "Carry Boost: Large",
+          "cost": 20,
+          "order": 10,
+          "description": "Scav can carry a lot more in their rig.",
+          "axis": "CarryLarge",
+          "ownedTag": "PlayerSkill.V2.BagMan.P10"
+        }
+      ],
+      "extras": [],
+      "totalTreeCost": 586
+    },
+    "Shaman": {
+      "displayName": "Shaman skills",
+      "characterTag": "Pawn.Player.Shaman",
+      "tierSkillTagPrefix": "Skill.SkillId.V2.Shaman.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "Second Sight",
+          "drawback": "Frail: Max health reduced.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Shaman.Watcher",
+              "name": "Watcher",
+              "description": "[ALWAYS ON]: The Shaman will see the health bar of the enemy under his crosshair.",
+              "mode": "ALWAYS ON",
+              "cost": 1,
+              "activeTag": "PlayerSkill.V2.Shaman.Watcher",
+              "devComment": "Shaman skill Watcher [Uber 1, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Shaman.Uber1",
+          "groupTag": "Skill.SkillGroup.V2.Shaman.Uber1",
+          "drawbackActiveTag": "PlayerSkill.V2.Shaman.Uber1",
+          "drawbackDevComment": "Shaman Uber 1 ACTIVE: debuff 'Frail' (Health, always-on)"
+        },
+        {
+          "tier": 2,
+          "name": "Reading",
+          "drawback": "Ritual weight: The Shaman's carry capacity for his rig is reduced.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Shaman.ManifestScan",
+              "name": "Manifest Scan",
+              "description": "[ALWAYS ON]: Marking a loot container shows the Shaman the names of its three most valuable items.",
+              "mode": "ALWAYS ON",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.Shaman.ManifestScan",
+              "devComment": "Shaman skill Manifest Scan [Uber 2, ALWAYS-ON]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.Shaman.RitualSight",
+              "name": "Ritual Sight",
+              "description": "[TRIGGERED]: Marks the container holding the most valuable loot in the raid and highlights it until it is opened by a Scav.",
+              "mode": "TRIGGERED",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.Shaman.RitualSight",
+              "devComment": "Shaman skill Ritual Sight [Uber 2, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Shaman.Uber2",
+          "groupTag": "Skill.SkillGroup.V2.Shaman.Uber2",
+          "drawbackActiveTag": "PlayerSkill.V2.Shaman.Uber2",
+          "drawbackDevComment": "Shaman Uber 2 ACTIVE: debuff 'Ritual weight' (Carry, situational)"
+        },
+        {
+          "tier": 3,
+          "name": "Omen",
+          "drawback": "Overextended: Takes more damage if Foresight is equipped or when Mark is active / cooling down.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Shaman.Foresight",
+              "name": "Foresight",
+              "description": "[ALWAYS ON]: The Shaman sees how many living combatants of each faction are in the raid, and how many of them are suspicious of the squad or aggro on it.",
+              "mode": "ALWAYS ON",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.Shaman.Foresight",
+              "devComment": "Shaman skill Foresight [Uber 3, ALWAYS-ON]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.Shaman.Mark",
+              "name": "Mark",
+              "description": "[TRIGGERED]: Targets the Shaman marks stay marked longer and take more damage.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.Shaman.Mark",
+              "devComment": "Shaman skill Mark [Uber 3, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Shaman.Uber3",
+          "groupTag": "Skill.SkillGroup.V2.Shaman.Uber3",
+          "drawbackActiveTag": "PlayerSkill.V2.Shaman.Uber3",
+          "drawbackDevComment": "Shaman Uber 3 ACTIVE: debuff 'Overextended' (Health, situational)"
+        },
+        {
+          "tier": 4,
+          "name": "Unnerve",
+          "drawback": "Unburdened: Carry capacity reduced.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Shaman.Unnerve",
+              "name": "Unnerve",
+              "description": "[TRIGGERED]: Interferes with enemy intel and causes weaker units to flee from the Shaman for a time.",
+              "mode": "TRIGGERED",
+              "cost": 340,
+              "activeTag": "PlayerSkill.V2.Shaman.Unnerve",
+              "devComment": "Shaman skill Unnerve [Uber 4, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Shaman.Uber4",
+          "groupTag": "Skill.SkillGroup.V2.Shaman.Uber4",
+          "drawbackActiveTag": "PlayerSkill.V2.Shaman.Uber4",
+          "drawbackDevComment": "Shaman Uber 4 ACTIVE: debuff 'Unburdened' (Carry, always-on)"
+        }
+      ],
+      "passives": [
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P01",
+          "name": "Stealth Boost: Medium",
+          "cost": 5,
+          "order": 1,
+          "description": "Enemies must be closer to see the Scav.",
+          "axis": "StealthMedium",
+          "ownedTag": "PlayerSkill.V2.Shaman.P01"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P02",
+          "name": "Rig: MediumEquipmentGR",
+          "cost": 10,
+          "order": 2,
+          "description": "Unlocks the ability to use the Medium Equipment GunRunner rig.",
+          "axis": "RigUnlockMediumEquipmentGR",
+          "ownedTag": "PlayerSkill.V2.Shaman.P02"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P03",
+          "name": "Speed Boost: Medium",
+          "cost": 10,
+          "order": 3,
+          "description": "Scav moves moderately faster.",
+          "axis": "SpeedMedium",
+          "ownedTag": "PlayerSkill.V2.Shaman.P03"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P04",
+          "name": "Stamina Boost: Small",
+          "cost": 10,
+          "order": 4,
+          "description": "Scav has a bit more stamina.",
+          "axis": "StaminaSmall",
+          "ownedTag": "PlayerSkill.V2.Shaman.P04"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P05",
+          "name": "Reload Boost: Small",
+          "cost": 10,
+          "order": 5,
+          "description": "Scav can reload faster.",
+          "axis": "CombatSmall",
+          "ownedTag": "PlayerSkill.V2.Shaman.P05"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P06",
+          "name": "Stealth Boost: Medium",
+          "cost": 20,
+          "order": 6,
+          "description": "Enemies must be closer to see the Scav.",
+          "axis": "StealthMedium",
+          "ownedTag": "PlayerSkill.V2.Shaman.P06"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P07",
+          "name": "Rig Equipment Boost: Medium",
+          "cost": 20,
+          "order": 7,
+          "description": "Scav can deploy rig equipment much faster.",
+          "axis": "RigMedium",
+          "ownedTag": "PlayerSkill.V2.Shaman.P07"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P08",
+          "name": "Speed Boost: Medium",
+          "cost": 20,
+          "order": 8,
+          "description": "Scav moves moderately faster.",
+          "axis": "SpeedMedium",
+          "ownedTag": "PlayerSkill.V2.Shaman.P08"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P09",
+          "name": "Stamina Boost: Small",
+          "cost": 20,
+          "order": 9,
+          "description": "Scav has a bit more stamina.",
+          "axis": "StaminaSmall",
+          "ownedTag": "PlayerSkill.V2.Shaman.P09"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Shaman.P10",
+          "name": "Stealth Boost: Large",
+          "cost": 20,
+          "order": 10,
+          "description": "Enemies must be a lot closer to see the Scav.",
+          "axis": "StealthLarge",
+          "ownedTag": "PlayerSkill.V2.Shaman.P10"
+        }
+      ],
+      "extras": [],
+      "totalTreeCost": 586
+    },
+    "MaskMan": {
+      "displayName": "Mask Man skills",
+      "characterTag": "Pawn.Player.MaskMan",
+      "tierSkillTagPrefix": "Skill.SkillId.V2.MaskMan.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "Subversion",
+          "drawback": "Drained: Stamina pool reduced.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.MaskMan.Slice",
+              "name": "Slice",
+              "description": "[ALWAYS ON]: The Mask Man can hack towers and other locked elements instantly.",
+              "mode": "ALWAYS ON",
+              "cost": 1,
+              "activeTag": "PlayerSkill.V2.MaskMan.Slice",
+              "devComment": "Mask Man skill Slice [Uber 1, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.MaskMan.Uber1",
+          "groupTag": "Skill.SkillGroup.V2.MaskMan.Uber1",
+          "drawbackActiveTag": "PlayerSkill.V2.MaskMan.Uber1",
+          "drawbackDevComment": "Mask Man Uber 1 ACTIVE: debuff 'Drained' (Stamina, always-on)"
+        },
+        {
+          "tier": 2,
+          "name": "Deep Hack",
+          "drawback": "Exposed: From use until cooldown ends: the Mask Man is slowed, cannot sprint, jump, mantle, attack, or loot. His HUD will also shut down while he recovers.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.MaskMan.Scramble",
+              "name": "Scramble",
+              "description": "[TRIGGERED]: Scrambles nearby mechanical enemies, causing them to attack anyone including allies for a time.",
+              "mode": "TRIGGERED",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.MaskMan.Scramble",
+              "devComment": "Mask Man skill Scramble [Uber 2, PRESS]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.MaskMan.Subvert",
+              "name": "Subvert",
+              "description": "[TRIGGERED]: Hacks the mechanical enemy the Mask Man is aiming at, causing it to fight for the Mask Man for a period of time.",
+              "mode": "TRIGGERED",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.MaskMan.Subvert",
+              "devComment": "Mask Man skill Subvert [Uber 2, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.MaskMan.Uber2",
+          "groupTag": "Skill.SkillGroup.V2.MaskMan.Uber2",
+          "drawbackActiveTag": "PlayerSkill.V2.MaskMan.Uber2",
+          "drawbackDevComment": "Mask Man Uber 2 ACTIVE: debuff 'Exposed' (Combat, situational)"
+        },
+        {
+          "tier": 3,
+          "name": "Retrofit",
+          "drawback": "Unreliable mods: From use until cooldown ends: shooting may jam the Mask Man's weapon. Reload to clear the jam.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.MaskMan.Disable",
+              "name": "Disable",
+              "description": "[TRIGGERED]: Shorts out the mechanical enemy the Mask Man is aiming at, completely shutting it down for a time.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.MaskMan.Disable",
+              "devComment": "Mask Man skill Disable [Uber 3, PRESS]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.MaskMan.Overclock",
+              "name": "Overclock",
+              "description": "[TRIGGERED]: The Mask Man tinkers with his firearm, causing it to recoil less and reload faster for a time.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.MaskMan.Overclock",
+              "devComment": "Mask Man skill Overclock [Uber 3, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.MaskMan.Uber3",
+          "groupTag": "Skill.SkillGroup.V2.MaskMan.Uber3",
+          "drawbackActiveTag": "PlayerSkill.V2.MaskMan.Uber3",
+          "drawbackDevComment": "Mask Man Uber 3 ACTIVE: debuff 'Unreliable mods' (Combat, situational)"
+        },
+        {
+          "tier": 4,
+          "name": "Ghost Signal",
+          "drawback": "Blown fuse: Use will drain the Mask Man's stamina and cause his / nearby allies to have a distorted HUD for a time.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.MaskMan.GhostSignal",
+              "name": "Ghost Signal",
+              "description": "[TRIGGERED]: Causes all nearby enemies to lose all comms, resulting in them only being able to detect Scavs by sight for a time.",
+              "mode": "TRIGGERED",
+              "cost": 340,
+              "activeTag": "PlayerSkill.V2.MaskMan.GhostSignal",
+              "devComment": "Mask Man skill Ghost Signal [Uber 4, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.MaskMan.Uber4",
+          "groupTag": "Skill.SkillGroup.V2.MaskMan.Uber4",
+          "drawbackActiveTag": "PlayerSkill.V2.MaskMan.Uber4",
+          "drawbackDevComment": "Mask Man Uber 4 ACTIVE: debuff 'Blown fuse' (Stamina, situational)"
+        }
+      ],
+      "passives": [
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P01",
+          "name": "Rig Equipment Boost: Large",
+          "cost": 5,
+          "order": 1,
+          "description": "Scav can deploy rig equipment significantly faster.",
+          "axis": "RigLarge",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P01"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P02",
+          "name": "Carry Boost: Medium",
+          "cost": 10,
+          "order": 2,
+          "description": "Scav can carry a larger amount in their rig.",
+          "axis": "CarryMedium",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P02"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P03",
+          "name": "Health Boost: Small",
+          "cost": 10,
+          "order": 3,
+          "description": "Scav has a bit more health.",
+          "axis": "HealthSmall",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P03"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P04",
+          "name": "Stealth Boost: Small",
+          "cost": 10,
+          "order": 4,
+          "description": "Enemies must be a bit closer to see the Scav.",
+          "axis": "StealthSmall",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P04"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P05",
+          "name": "Rig: PackMule",
+          "cost": 10,
+          "order": 5,
+          "description": "Unlocks the ability to use the PackMule rig.",
+          "axis": "RigUnlockPackMule",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P05"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P06",
+          "name": "Rig Equipment Boost: Medium",
+          "cost": 20,
+          "order": 6,
+          "description": "Scav can deploy rig equipment much faster.",
+          "axis": "RigMedium",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P06"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P07",
+          "name": "Speed Boost: Small",
+          "cost": 20,
+          "order": 7,
+          "description": "Scav moves a bit faster.",
+          "axis": "SpeedSmall",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P07"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P08",
+          "name": "Rig: HeavyContainerGR",
+          "cost": 20,
+          "order": 8,
+          "description": "Unlocks the ability to use the Heavy Container GunRunner rig.",
+          "axis": "RigUnlockHeavyContainerGR",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P08"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P09",
+          "name": "Health Boost: Small",
+          "cost": 20,
+          "order": 9,
+          "description": "Scav has a bit more health.",
+          "axis": "HealthSmall",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P09"
+        },
+        {
+          "tag": "Skill.SkillId.V2.MaskMan.P10",
+          "name": "Rig: TheRack",
+          "cost": 20,
+          "order": 10,
+          "description": "Unlocks the ability to use The Rack rig.",
+          "axis": "RigUnlockTheRack",
+          "ownedTag": "PlayerSkill.V2.MaskMan.P10"
+        }
+      ],
+      "extras": [],
+      "totalTreeCost": 586
+    },
+    "Gunhead": {
+      "displayName": "Gunhead skills",
+      "characterTag": "Pawn.Player.Gunhead",
+      "tierSkillTagPrefix": "Skill.SkillId.V2.Gunhead.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "Head Variant",
+          "drawback": "Can't heal: No healing, no revive, no stamina items.",
+          "drawbackTag": null,
+          "skills": [],
+          "tierTag": "Skill.SkillId.V2.Gunhead.Uber1",
+          "groupTag": "Skill.SkillGroup.V2.Gunhead.Uber1",
+          "drawbackActiveTag": "PlayerSkill.V2.Gunhead.Uber1",
+          "drawbackDevComment": "Gunhead Uber 1 ACTIVE: debuff 'Can't heal' (Rule11, permanent)"
+        },
+        {
+          "tier": 2,
+          "name": "Unstoppable",
+          "drawback": "Loud: Enemies detect him from farther away.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Gunhead.Breach",
+              "name": "Breach",
+              "description": "[TRIGGERED]: Gunhead temporarily overdrives his systems for a speed boost and a significant increase in melee damage. Weapon systems are also augmented a small amount.",
+              "mode": "TRIGGERED",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.Gunhead.Breach",
+              "devComment": "Gunhead skill Breach [Uber 2, PRESS]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.Gunhead.Bulwark",
+              "name": "Bulwark",
+              "description": "[TRIGGERED]: Causes all engaged enemies to focus on the Gunhead for a time. Gunhead takes significantly less damage while this is active.",
+              "mode": "TRIGGERED",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.Gunhead.Bulwark",
+              "devComment": "Gunhead skill Bulwark [Uber 2, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Gunhead.Uber2",
+          "groupTag": "Skill.SkillGroup.V2.Gunhead.Uber2",
+          "drawbackActiveTag": "PlayerSkill.V2.Gunhead.Uber2",
+          "drawbackDevComment": "Gunhead Uber 2 ACTIVE: debuff 'Loud' (Stealth, always-on)"
+        },
+        {
+          "tier": 3,
+          "name": "Fire Base",
+          "drawback": "Rooted: After use the Gunhead cannot sprint and moves slower during the cooldown.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Gunhead.Hardpoint",
+              "name": "Hardpoint",
+              "description": "[TRIGGERED]: Gunhead disables his movement systems to focus all subroutines on weapon usage. For a time he can't move but his weaponry does significantly more damage.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.Gunhead.Hardpoint",
+              "devComment": "Gunhead skill Hardpoint [Uber 3, PRESS]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.Gunhead.Suppress",
+              "name": "Suppress",
+              "description": "[TRIGGERED]: Gunhead broadcasts a large threat signature, causing his weapon fire to pin down non-mechanical units and forcing them to seek cover for a time.",
+              "mode": "TRIGGERED",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.Gunhead.Suppress",
+              "devComment": "Gunhead skill Suppress [Uber 3, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Gunhead.Uber3",
+          "groupTag": "Skill.SkillGroup.V2.Gunhead.Uber3",
+          "drawbackActiveTag": "PlayerSkill.V2.Gunhead.Uber3",
+          "drawbackDevComment": "Gunhead Uber 3 ACTIVE: debuff 'Rooted' (Speed, situational)"
+        },
+        {
+          "tier": 4,
+          "name": "Last Stand",
+          "drawback": "Heavy: Move and sprint speed reduced.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.Gunhead.LastStand",
+              "name": "Last Stand",
+              "description": "[ALWAYS ON]: Threat assessment overrides allow Gunhead to do more damage as his health gets lower.",
+              "mode": "ALWAYS ON",
+              "cost": 340,
+              "activeTag": "PlayerSkill.V2.Gunhead.LastStand",
+              "devComment": "Gunhead skill Last Stand [Uber 4, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.Gunhead.Uber4",
+          "groupTag": "Skill.SkillGroup.V2.Gunhead.Uber4",
+          "drawbackActiveTag": "PlayerSkill.V2.Gunhead.Uber4",
+          "drawbackDevComment": "Gunhead Uber 4 ACTIVE: debuff 'Heavy' (Speed, always-on)"
+        }
+      ],
+      "passives": [
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P01",
+          "name": "Health Boost: Large",
+          "cost": 5,
+          "order": 1,
+          "description": "Scav has a large boost of health.",
+          "axis": "HealthLarge",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P01"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P02",
+          "name": "Reload Boost: Large",
+          "cost": 10,
+          "order": 2,
+          "description": "Scav can reload significantly faster.",
+          "axis": "CombatLarge",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P02"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P03",
+          "name": "Rig Equipment Boost: Large",
+          "cost": 10,
+          "order": 3,
+          "description": "Scav can deploy rig equipment significantly faster.",
+          "axis": "RigLarge",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P03"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P04",
+          "name": "Health Boost: Medium",
+          "cost": 10,
+          "order": 4,
+          "description": "Scav has a moderate boost to health.",
+          "axis": "HealthMedium",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P04"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P05",
+          "name": "Rig: PackMule",
+          "cost": 10,
+          "order": 5,
+          "description": "Unlocks the ability to use the PackMule rig.",
+          "axis": "RigUnlockPackMule",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P05"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P06",
+          "name": "Reload Boost: Medium",
+          "cost": 20,
+          "order": 6,
+          "description": "Scav can reload much faster.",
+          "axis": "CombatMedium",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P06"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P07",
+          "name": "Carry Boost: Small",
+          "cost": 20,
+          "order": 7,
+          "description": "Scav can carry a bit more in their rig.",
+          "axis": "CarrySmall",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P07"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P08",
+          "name": "Carry Boost: Medium",
+          "cost": 20,
+          "order": 8,
+          "description": "Scav can carry a larger amount in their rig.",
+          "axis": "CarryMedium",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P08"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P09",
+          "name": "Reload Boost: Small",
+          "cost": 20,
+          "order": 9,
+          "description": "Scav can reload faster.",
+          "axis": "CombatSmall",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P09"
+        },
+        {
+          "tag": "Skill.SkillId.V2.Gunhead.P10",
+          "name": "Health Boost: Large",
+          "cost": 20,
+          "order": 10,
+          "description": "Scav has a large boost of health.",
+          "axis": "HealthLarge",
+          "ownedTag": "PlayerSkill.V2.Gunhead.P10"
+        }
+      ],
+      "extras": [
+        {
+          "kind": "head",
+          "tag": "PlayerSkill.Gunhead.Head.SMG05",
+          "name": "APC9 Pro Head",
+          "description": "Allows character to equip and use the APC9 Pro variant of the GunHead",
+          "cost": 0,
+          "note": "free default; no row in DT_SkillV2Costs (cost 0 inferred)"
+        },
+        {
+          "kind": "head",
+          "tag": "PlayerSkill.Gunhead.Head.RFL01",
+          "name": "AK Head",
+          "description": "Allows character to equip and use the AK variant of the GunHead",
+          "cost": 1
+        },
+        {
+          "kind": "head",
+          "tag": "PlayerSkill.Gunhead.Head.LMG04",
+          "name": "RPD Head",
+          "description": "Allows character to equip and use the RPD variant of the GunHead",
+          "cost": 5
+        },
+        {
+          "kind": "head",
+          "tag": "PlayerSkill.Gunhead.Head.SHG05",
+          "name": "AA12 Head",
+          "description": "Allows character to equip and use the AA12 variant of the GunHead",
+          "cost": 5
+        }
+      ],
+      "totalTreeCost": 585
+    },
+    "OldMan": {
+      "displayName": "Old Man skills",
+      "characterTag": "Pawn.Player.OldMan",
+      "tierSkillTagPrefix": "Skill.SkillId.V2.OldMan.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "Steady Hand",
+          "drawback": "Slow hands: No sprint while using a consumable or reviving, and for a short time after. Adrenaline Stims do not trigger it.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.OldMan.FieldAid",
+              "name": "Field Aid",
+              "description": "[ALWAYS ON]: All consumables used by the Old Man and allies that are near him are used faster and are more effective.",
+              "mode": "ALWAYS ON",
+              "cost": 1,
+              "activeTag": "PlayerSkill.V2.OldMan.FieldAid",
+              "devComment": "Old Man skill Field Aid [Uber 1, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.OldMan.Uber1",
+          "groupTag": "Skill.SkillGroup.V2.OldMan.Uber1",
+          "drawbackActiveTag": "PlayerSkill.V2.OldMan.Uber1",
+          "drawbackDevComment": "Old Man Uber 1 ACTIVE: debuff 'Slow hands' (Speed, situational)"
+        },
+        {
+          "tier": 2,
+          "name": "Bedside",
+          "drawback": "Medic first: Causes the Old Man's attacks to deal less damage.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.OldMan.HandOff",
+              "name": "Hand-Off",
+              "description": "[ALWAYS ON]: Any healing consumables that the Old Man uses will also grant healing to nearby allied Scavs that can be healed.",
+              "mode": "ALWAYS ON",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.OldMan.HandOff",
+              "devComment": "Old Man skill Hand-Off [Uber 2, ALWAYS-ON]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.OldMan.Triage",
+              "name": "Triage",
+              "description": "[ALWAYS ON]: Old Man can sometimes squeeze extra use out of consumables, causing him to get their effect without actually using up the consumable. In addition, any ally Scav the Old Man revives will rise to be at full health.",
+              "mode": "ALWAYS ON",
+              "cost": 10,
+              "activeTag": "PlayerSkill.V2.OldMan.Triage",
+              "devComment": "Old Man skill Triage [Uber 2, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.OldMan.Uber2",
+          "groupTag": "Skill.SkillGroup.V2.OldMan.Uber2",
+          "drawbackActiveTag": "PlayerSkill.V2.OldMan.Uber2",
+          "drawbackDevComment": "Old Man Uber 2 ACTIVE: debuff 'Medic first' (Combat, always-on)"
+        },
+        {
+          "tier": 3,
+          "name": "Old Habits",
+          "drawback": "Tired legs: Causes the Old Man's stamina to regenerate at a slower rate.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.OldMan.CoolHead",
+              "name": "Cool Head",
+              "description": "[ALWAYS ON]: The tough Old Man can't be knocked down.",
+              "mode": "ALWAYS ON",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.OldMan.CoolHead",
+              "devComment": "Old Man skill Cool Head [Uber 3, ALWAYS-ON]"
+            },
+            {
+              "tag": "Skill.SkillId.V2.OldMan.OldHabits",
+              "name": "Old Habits",
+              "description": "[ALWAYS ON]: The Old Man deploys rig equipment faster than others and gets more from it: stronger IEDs, a higher Pneumatic Jump, and a tougher 20mm Turret with more ammo.",
+              "mode": "ALWAYS ON",
+              "cost": 40,
+              "activeTag": "PlayerSkill.V2.OldMan.OldHabits",
+              "devComment": "Old Man skill Old Habits [Uber 3, ALWAYS-ON]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.OldMan.Uber3",
+          "groupTag": "Skill.SkillGroup.V2.OldMan.Uber3",
+          "drawbackActiveTag": "PlayerSkill.V2.OldMan.Uber3",
+          "drawbackDevComment": "Old Man Uber 3 ACTIVE: debuff 'Tired legs' (Stamina, always-on)"
+        },
+        {
+          "tier": 4,
+          "name": "Last Word",
+          "drawback": "Blood price: Using this skill will drop the Old Man's max health for the remainder of the raid. The amount of health lost is larger when more Scavs are rescued.",
+          "drawbackTag": null,
+          "skills": [
+            {
+              "tag": "Skill.SkillId.V2.OldMan.LastWord",
+              "name": "Last Word",
+              "description": "[TRIGGERED]: Once per raid the Old Man can instantly revive every downed ally Scav (himself included) to full health.",
+              "mode": "TRIGGERED",
+              "cost": 340,
+              "activeTag": "PlayerSkill.V2.OldMan.LastWord",
+              "devComment": "Old Man skill Last Word [Uber 4, PRESS]"
+            }
+          ],
+          "tierTag": "Skill.SkillId.V2.OldMan.Uber4",
+          "groupTag": "Skill.SkillGroup.V2.OldMan.Uber4",
+          "drawbackActiveTag": "PlayerSkill.V2.OldMan.Uber4",
+          "drawbackDevComment": "Old Man Uber 4 ACTIVE: debuff 'Blood price' (Health, situational)"
+        }
+      ],
+      "passives": [
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P01",
+          "name": "Heal Consumable Boost: Small",
+          "cost": 5,
+          "order": 1,
+          "description": "Health consumables heal a bit more when used.",
+          "axis": "HealSmall",
+          "ownedTag": "PlayerSkill.V2.OldMan.P01"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P02",
+          "name": "Carry Boost: Small",
+          "cost": 10,
+          "order": 2,
+          "description": "Scav can carry a bit more in their rig.",
+          "axis": "CarrySmall",
+          "ownedTag": "PlayerSkill.V2.OldMan.P02"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P03",
+          "name": "Stealth Boost: Small",
+          "cost": 10,
+          "order": 3,
+          "description": "Enemies must be a bit closer to see the Scav.",
+          "axis": "StealthSmall",
+          "ownedTag": "PlayerSkill.V2.OldMan.P03"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P04",
+          "name": "Rig: EquipmentRunner",
+          "cost": 10,
+          "order": 4,
+          "description": "Unlocks the ability to use the Equipment Runner rig.",
+          "axis": "RigUnlockEquipmentRunner",
+          "ownedTag": "PlayerSkill.V2.OldMan.P04"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P05",
+          "name": "Heal Consumable Boost: Medium",
+          "cost": 10,
+          "order": 5,
+          "description": "Health consumables heal a larger amount when used.",
+          "axis": "HealMedium",
+          "ownedTag": "PlayerSkill.V2.OldMan.P05"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P06",
+          "name": "Carry Boost: Small",
+          "cost": 20,
+          "order": 6,
+          "description": "Scav can carry a bit more in their rig.",
+          "axis": "CarrySmall",
+          "ownedTag": "PlayerSkill.V2.OldMan.P06"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P07",
+          "name": "Rig Equipment Boost: Small",
+          "cost": 20,
+          "order": 7,
+          "description": "Scav can deploy rig equipment faster.",
+          "axis": "RigSmall",
+          "ownedTag": "PlayerSkill.V2.OldMan.P07"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P08",
+          "name": "Stealth Boost: Small",
+          "cost": 20,
+          "order": 8,
+          "description": "Enemies must be a bit closer to see the Scav.",
+          "axis": "StealthSmall",
+          "ownedTag": "PlayerSkill.V2.OldMan.P08"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P09",
+          "name": "Carry Boost: Small",
+          "cost": 20,
+          "order": 9,
+          "description": "Scav can carry a bit more in their rig.",
+          "axis": "CarrySmall",
+          "ownedTag": "PlayerSkill.V2.OldMan.P09"
+        },
+        {
+          "tag": "Skill.SkillId.V2.OldMan.P10",
+          "name": "Heal Consumable Boost: Large",
+          "cost": 20,
+          "order": 10,
+          "description": "Health consumables heal a much larger amount when used.",
+          "axis": "HealLarge",
+          "ownedTag": "PlayerSkill.V2.OldMan.P10"
+        }
+      ],
+      "extras": [],
+      "totalTreeCost": 586
+    }
+  },
+  "migration": {
+    "asset": "DA_SkillV2Migration",
+    "namesFound": [
+      "Pawn.Player.BagMan",
+      "Pawn.Player.Girl",
+      "Pawn.Player.Gunhead",
+      "Pawn.Player.MaskMan",
+      "Pawn.Player.OldMan",
+      "Pawn.Player.Shaman",
+      "PlayerSkill.Gunhead.Head.LMG04",
+      "PlayerSkill.Gunhead.Head.RFL01",
+      "PlayerSkill.Gunhead.Head.SHG05",
+      "PlayerSkill.Gunhead.Head.SMG05",
+      "PlayerSkill.Prestige",
+      "PlayerSkill.Prestige.SpeedBuff"
+    ],
+    "interpretation": "inferred: tags/prefixes preserved when legacy skills are reset (heads + prestige)"
+  },
+  "unmapped": [
+    {
+      "tag": "PlayerSkill.V2.Axis.Carry.Large",
+      "devComment": "Passive axis Carry, Large step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Carry.Medium",
+      "devComment": "Passive axis Carry, Medium step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Carry.Small",
+      "devComment": "Passive axis Carry, Small step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Combat.Large",
+      "devComment": "Passive axis Combat, Large step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Combat.MedicFirst",
+      "devComment": "Old Man Medic first: own weapon damage reduced",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Combat.Medium",
+      "devComment": "Passive axis Combat, Medium step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Combat.Small",
+      "devComment": "Passive axis Combat, Small step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Combat.Unreliable",
+      "devComment": "Mask Man Unreliable mods: jam / misfire chance",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Heal.Large",
+      "devComment": "Passive axis Heal, Large step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Heal.Medium",
+      "devComment": "Passive axis Heal, Medium step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Heal.ReviveFullHealth",
+      "devComment": "Old Man Triage: players he revives by hand come up at full health",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Heal.Small",
+      "devComment": "Passive axis Heal, Small step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Health.KnockdownImmune",
+      "devComment": "Old Man Cool Head: cannot be knocked down",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Health.Large",
+      "devComment": "Passive axis Health, Large step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Health.Medium",
+      "devComment": "Passive axis Health, Medium step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Health.Small",
+      "devComment": "Passive axis Health, Small step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Rig.HandsFull",
+      "devComment": "Bag Man Hands full: attachment points carry cargo, not rig equipment (stripped in the hub, refused in the stash and in the field)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Rig.Large",
+      "devComment": "Passive axis Rig, Large step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Rig.Medium",
+      "devComment": "Passive axis Rig, Medium step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Rig.Small",
+      "devComment": "Passive axis Rig, Small step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Speed.Large",
+      "devComment": "Passive axis Speed, Large step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Speed.Medium",
+      "devComment": "Passive axis Speed, Medium step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Speed.Plodding",
+      "devComment": "Bag Man Plodding: no sprint while the rig bar is over 75%",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Speed.SlowHands",
+      "devComment": "Old Man Slow hands: no sprint while he uses a consumable or revives, and for a while after",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Speed.SlowToTurn",
+      "devComment": "Bag Man Slow to turn: look speed and ADS blend speed reduced",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Speed.Small",
+      "devComment": "Passive axis Speed, Small step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stamina.Drained",
+      "devComment": "Mask Man Drained: stamina pool reduced",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stamina.Large",
+      "devComment": "Passive axis Stamina, Large step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stamina.Medium",
+      "devComment": "Passive axis Stamina, Medium step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stamina.NoRigWeightPenalty",
+      "devComment": "Bag Man Overflow: BPC_Stamina skips rig weight mod",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stamina.Small",
+      "devComment": "Passive axis Stamina, Small step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stamina.TiredLegs",
+      "devComment": "Old Man Tired legs: stamina regen reduced",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stealth.Fade",
+      "devComment": "Scav Girl Fade: squad detection buildup suppressed in radius",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stealth.Large",
+      "devComment": "Passive axis Stealth, Large step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stealth.Loud",
+      "devComment": "Gunhead Loud: detection radius increased",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stealth.Medium",
+      "devComment": "Passive axis Stealth, Medium step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.Axis.Stealth.Small",
+      "devComment": "Passive axis Stealth, Small step (count = stacks)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Breach",
+      "devComment": "State: Gunhead Breach is active: melee damage and swing speed doubled, gun and thrown grenade damage up",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Channeling",
+      "devComment": "State: a PRESS skill's channel is running (Bag Man Emergency Eject): he cannot fire",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Disabled",
+      "devComment": "State: on an AI, not a player: switched off by Mask Man Disable; draws the DISABLED label over it",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Ejected",
+      "devComment": "State: Bag Man ejected his rig this raid: rig empty and hidden, one gun, nothing can be looted, attached or bought",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Erased",
+      "devComment": "State: AI drops this player and cannot sense them (Scav Girl Blackout while active)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Exposed",
+      "devComment": "State: Mask Man Exposed while Scramble / Subvert is active: no move, jump, fire, throw, loot, no HUD",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.GhostSignal",
+      "devComment": "State: enemy AI near this player sense players by vision only (Mask Man Ghost Signal while active)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Hardpoint",
+      "devComment": "State: Gunhead Hardpoint is active: rooted in place, gun, head cannon and thrown grenade damage up",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.InvalidTarget",
+      "devComment": "State: this player sees NOT VALID TARGET FOR SKILL over the crosshair (aimed skills, 2 s)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Juked",
+      "devComment": "State: hunter-killers sense this player by vision only (Scav Girl Juke while active)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.LastWordAvailable",
+      "devComment": "State: Old Man has Last Word equipped and unused: no downed player is mercy killed while he is not dead",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Mark",
+      "devComment": "State: Shaman Mark is active: his pings last longer and their target takes bonus damage",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.NoConsumables",
+      "devComment": "State: consumables cannot be used (Scav Girl Burnout after Outrun)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.NoSprint",
+      "devComment": "State: sprint is barred (Gunhead Rooted, and any other debuff that grants it)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.NoStaminaDrain",
+      "devComment": "State: BPC_Stamina deducts nothing (Scav Girl Outrun while active)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.NoStaminaRecharge",
+      "devComment": "State: BPC_Stamina adds no stamina (Mask Man Blown fuse while his Ghost Signal runs)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Overclocked",
+      "devComment": "State: Mask Man Overclock is active: gun damage up, reload faster, recoil down, shots can jam the gun",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.RitualSight",
+      "devComment": "State: reserved for Shaman Ritual Sight (was State.ManifestScan, and State.Pathfinder before that; nothing grants it)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Scrambled",
+      "devComment": "State: on an AI, not a player: berserk from Mask Man Scramble; draws the SCRAMBLED label over it",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.SensorsJammed",
+      "devComment": "State: this player's own HUD sensors flicker (Mask Man Blown fuse: squad inside a Ghost Signal)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Silent",
+      "devComment": "State: this player's noises on DA_SkillV2Economy Silent Noises are not heard by AI (Outrun)",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Spent",
+      "devComment": "State: Bag Man fired Second Wind this raid: attachment points frozen, all rig equipment unusable, until the raid ends",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    },
+    {
+      "tag": "PlayerSkill.V2.State.Subverted",
+      "devComment": "State: on an AI, not a player: fights for the squad (Mask Man Subvert); draws the SUBVERTED label over it",
+      "kind": "effect-state/axis tag (granted by GEs, not purchasable)"
+    }
+  ],
+  "legacyTagsSeen": 514,
+  "confidence": {
+    "tags (Skill.SkillId.V2.*)": "extracted (DT_SkillV2Tags + SkillTag on each SD asset, 0 mismatches vs convention)",
+    "name/description/tier name/drawback text": "extracted (StringTable)",
+    "tier membership + mode": "extracted (DevComment) and cross-checked with SD SkillGroupTag / [ALWAYS ON]/[TRIGGERED] description prefix",
+    "cost": "extracted from raw DT_SkillV2Costs bytes; row layout (RowName, GameplayTag, int32) inferred but matches patch notes exactly (1/10/40/340; 5/10x4/20x5)",
+    "passive order": "extracted (Pnn in tag; chain via ChildSkills)",
+    "drawback numbers (e.g. +5%), ranges (15 m), cooldowns": "NOT extracted (live in GE/GA blueprint CDOs / DA_SkillV2Economy, struct unmapped)",
+    "Gunhead SMG05 cost 0": "inferred (free per user; absent in cost table)",
+    "save tag form": "verified (in-game purchase diff 2026-12-02)"
+  }
+}

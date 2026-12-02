@@ -24,7 +24,7 @@ public/                  Vanilla JS SPA (no bundler, no framework)
       dashboard.mjs      Overview page
       characters.mjs     Characters + character detail
       weapons.mjs        Weapon builds, presets, weapon XP
-      inventory/         Inventory + add items + rigs (index.mjs, catalog.mjs, list.mjs, add-items.mjs, rigs.mjs)
+      inventory/         Items page + rigs (index.mjs, catalog.mjs, items.mjs, item-policy.mjs, item-view.mjs, facets.mjs, rigs.mjs)
       vendors-repair.mjs Vendors + repair bench
       settings-planners.mjs Settings + workshop + munitions
       hub.mjs            Hub upgrades
@@ -135,7 +135,7 @@ utils/
 ### `saveService.js`
 A 67-line facade re-exporting the domain modules under `services/save/*.js`, kept as a single entry point so existing `require('./services/saveService')` call sites across `routes/`, other `services/`, `scripts/`, and `test/` don't need to change. The primary relational-table service. Contains:
 - **Input validators**: `toNumber`, `toInteger`, `sqlStr`, `requireChangedRows`. All server-side; no client coercion is trusted.
-- **Character operations**: `listCharacters`, `updateCharacterLevel`, `setPrestige` (imports exact 28-row grant set from the reference save), `listCharacterDetails`, `setCharacterXp`, `setCharacterSkills`.
+- **Character operations**: `listCharacters`, `updateCharacterLevel`, `setPrestige` (applies the rule in `services/save/prestige-rule.js`: `Health.02..Health.<Level>` State 1, rows above the level and all `SpeedBuff` rows deleted, exact row-set verified), `listCharacterDetails`, `setCharacterXp` (prestige-cap progress, `DataWindow.Limit`), `setCharacterSkills`, plus the SkillV2 tree (`getSkillTree`, `setSkillTree`, `grantSkillPoints` in `services/save/skills.js`; pure helpers `computePoints`, `buildSkillTree`, `planSkillTreeChange` are unit-tested without a save).
 - **Hub upgrades**: `listHubUpgrades`, `setHubUpgrades` (preserves unknown tags, replaces managed set).
 - **Weapon XP**: `listWeaponXp`, `setWeaponXp`, `batchSetWeaponXp`, `getReferenceWeaponXp` (reads the 100% reference save on demand).
 - **Vendors**: `listFactionScores`, `setFactionScore`, `listTraderUnlocks`, `setTraderUnlock`.
@@ -198,10 +198,11 @@ The frontend is a **hand-rolled vanilla JS SPA** with no framework, no bundler, 
 ### Navigation & Routing
 - **Top safety bar**: Five indicators (Game status, Compatibility, Writes, Session backup, Active save) polled every 10 seconds via `/api/status`.
 - **Primary nav**: Grouped buttons (Overview, Progression, Innards, Inventory, System) with mobile-responsive hamburger menu.
+- **Aliases**: `#inventory` and `#add-items` are not nav buttons. `ROUTE_ALIASES` in `system/router.mjs` resolves them to `{ page: 'items', ownership }` (Owned / Not owned), so direct loads and Back/Forward land on `#items` with that Ownership preset; the URL is left as typed. In-app links use `data-page-target="items"` with an optional `data-ownership`.
 - **Page routing**: `showPage(pageName)` hides all `.page` elements, shows the target, updates nav active state, focuses the heading for accessibility, and triggers page-specific loaders.
 
 ### State Management
-- **Module-scoped variables**: Each page's data is held in a top-level variable (e.g., `_inventory`, `_weaponXp`, `_rigData`, `presetData`, `weaponBuildData`).
+- **Module-scoped variables**: Each page's data is held in a top-level variable (e.g., `_rows` in `items.mjs`, `_weaponXp`, `_rigData`, `presetData`, `weaponBuildData`).
 - **Session storage**: Persists filter selections and dropdown choices (preset type, weapon build category/ID, rig filters).
 - **No centralized store**: Pages re-fetch from the API after mutations. The `api()` helper wraps `fetch` with CSRF token injection, mutation locking (`mutationRequestActive`), and aria-busy management.
 
@@ -219,22 +220,21 @@ Aggregated dashboard loading four endpoints in parallel:
 
 #### Characters (`page-characters`)
 - Loads `/api/characters` and `/api/dashboard` in parallel.
-- Renders a card grid with character metadata (icon, name, role, blurb, health, walk/sprint, skills).
-- Each card shows prestige level, XP with progress bar, and controls: Set Prestige (level only), Apply Prestige (level + skill reset), Set XP, Open Skill Editor.
+- Cards show the character’s role, estimated health, prestige level and progress, and available skill points. Skill editor opens the character detail. Edit prestige expands the level and progress controls. The level write updates the prestige health rows together with the level.
 - Active character is highlighted with an amber border and badge.
 
 #### Character Detail / Skill Editor (`page-character`)
-- Loads `/api/characters` and `/api/characters/:id/details`.
-- Shows prestige level, total health, speed bonus, XP with cap.
-- **Skill tracks**: Flat skill list grouped into tracks (e.g., "Sprinting Expert", "PST Expert"). Each track renders ordered nodes (tiers v1–v5 or numeric tiers). Gates (`AllowUse`) render as "Use" nodes. Nodes are clickable with ordering enforcement (higher tiers locked until previous tier is enabled).
-- **Prestige Bonuses**: Separate track showing all `PlayerSkill.Prestige.*` skills.
-- Apply Skills button batch-saves all toggled states.
+- Loads `/api/characters`, `/api/characters/:id/details` and `/api/characters/:id/skill-tree`.
+- The character name heads the page. Prestige and stats expands the XP readout, movement and health breakdown, and prestige editing. Point breakdown and grants expands the points calculation, full tree cost, and grant control.
+- **SkillV2 tree** (`/skill-tree`): available points and expandable Tiers I–IV with drawback text, mode badge (ALWAYS ON / TRIGGERED), cost and owned/active state; Gunhead's tier I shows the four heads with Buy / Equip / Refund (the equipped head is the one with State 1; Equip stages the swap, and the equipped head cannot be refunded); a "Grant points" editor (`grant-skill-points`, `POST /api/characters/:id/skill-points`) adds N x 10,000 Persistent XP, verified in-game to convert to points; the 10 ordered passives in a separate disclosure. Buy / Refund / Activate / Deactivate are **staged client-side**, which reveals the Apply and Discard controls (`skill-stage`, `discard-skill-changes`) with the same rules the server enforces — tier N needs a tier N−1 skill owned, passives in order, one active skill per tier, points budget, no cascading refunds — and `apply-skill-tree` POSTs only the changed entries. Unknown leftover rows appear read-only under "Other skill rows".
+- **Prestige bonuses**: read-only chips for the `PlayerSkill.Prestige.*` rows (derived from the level). If the rows differ from `Health.02..Health.<Level>` State 1, a warning and a `repair-prestige` button re-apply the current level through `POST /characters/prestige`. `POST /characters/:id/skills` remains server-side only.
 
 #### Hub Upgrades (`page-hub-upgrades`)
 - Loads `/api/hub-upgrades` and `/api/inventory` in parallel.
-- Renders upgrades grouped by category (Terminals, Welfare, Special) and subgroup (Crafting Stations, Water Tank, Defense Turrets, etc.).
-- Each card shows: icon, name, water cost, description, prerequisite with met/unmet state, credit cost, build time, required materials with on-hand counts and missing amounts.
-- **Material actions**: "Add verified missing materials" button per card if components have writable item IDs.
+- Renders flat section headings (Terminals, Welfare, Special) with `N / M built` counts and titled group rows (Crafting Stations, Water Tank, Defense Turrets, etc.) with their own `N / M built`. Only the section heading collapses.
+- Each card shows: icon, name, status badge, description, a meta row (water, credits, build time), prerequisite with met/unmet state, and a "Required materials (N)" disclosure with on-hand counts.
+- **Two explicit paths** per not-yet-built card: "Grant (free)" writes the `PlayerUpgrades` row directly (nothing spent); "Add materials to build in-game" (`add-upgrade-materials`) adds the missing writable materials so the player pays water/credits and builds in the game. Built cards offer Remove only.
+- Sticky filter bars (`.filter-bar--sticky`, shared by Items, Weapon XP, Presets, Crafting, Rigs, Weapon Builds, Innards) dock at `top: var(--shell-header-bottom)` under the app header with an opaque fill and z-index 30 (header is 40).
 - **Bulk actions**: "Unlock All Known" and "Clear All".
 - Unlock/Lock/Permanent buttons per card. Prerequisites gate the Unlock button's disabled state.
 
@@ -254,27 +254,19 @@ Aggregated dashboard loading four endpoints in parallel:
 - Rig preset cards: container and frame overrides, EXR preview badge.
 
 #### Weapon XP (`page-weapon-xp`)
-- Loads `/api/weapon-xp` and `/api/weapon-xp/reference` in parallel.
-- Category filter dropdown populated from weapon metadata.
-- Weapon cards grouped by category: current XP, reference XP target, progress bar, delta to target, "At or above reference" badge.
-- Actions: Set XP (manual input), Set to reference value, "Set visible to their reference XP" (batch).
-- Batch endpoint (`POST /api/weapon-xp/batch`) updates up to 250 weapons atomically.
+- Loads `/api/weapon-xp` and `/api/weapon-levels` in parallel. Search matches names, IDs, and categories.
+- Cards show current level, XP, and progress toward the next level. Edit XP opens the level picker, exact XP input, Level 50 shortcut, and handling details. The editor stays open after a save.
+- Raise results to Level 50 applies to matching weapons below 100,000 XP. The batch endpoint (`POST /api/weapon-xp/batch`) updates up to 250 weapons atomically.
 
-#### Inventory (`page-inventory`)
-- Loads `/api/inventory` and `catalog.json` in parallel.
-- Search by name, category, sub-type, technical ID, or source map.
-- Filters: category, sub-type (dynamic per category), source (Base Weapons, Damaged Weapons, Items), quantity state (any, owned, empty, ≥10, ≥100), "Needs review" (items with `validLayout: false`).
-- Results grouped by category with collapsible sections. Expand/collapse all.
-- Each item row: icon, friendly wiki name, technical ID, category pills, source map, current quantity, new quantity input, Set button, quick-set 0/Max buttons.
-- Inline operation status with verification receipt.
-
-#### Add Items (`page-add-items`)
-- Loads `/api/inventory/catalog` and `/api/inventory` in parallel.
-- Catalog of known items from the 100% reference save, enriched with current holdings.
-- Search, category, sub-type, source, and ownership state filters.
-- Each item card: icon, name, technical ID, category pills, ownership count, Add button with quantity input.
-- Already-owned items show "Have N · edit on Inventory page".
-- Add endpoint returns `added: false` if item already exists; UI falls back to quantity update.
+#### Items (`page-items`, route `#items`)
+Replaces the former Inventory and Add Items pages. Code: `features/inventory/items.mjs`, pure rules in `item-policy.mjs`.
+- Loads `/api/inventory` and `/api/inventory/catalog` in parallel (plus `catalog.json` for names/descriptions) and merges them into one row per item id: `hasRow` (an entry exists in TempInventory, quantity may be 0) or catalog-only. If the catalog endpoint fails the page still lists owned items and shows an alert banner plus a toast; if `catalog.json` fails the existing "Item catalog failed to load" banner shows.
+- Summary strip (`metricGrid`): owned types, owned units, catalog coverage (owned known items / known items), rows needing review.
+- One filter bar: search, Ownership (All, Owned, Not owned, Empty (0)), category, sub-type, source, Quantity (any, >=10, >=100), "Needs review", Clear filters (which also sets Ownership to All). The first visit defaults to Owned; the filter persists across visits until an alias or `data-ownership` link presets it. Owned = quantity > 0, Not owned = no row in the save, Empty = a row holding 0.
+- Categories are disclosure sections. Only expanded sections render cards, 60 at a time ("Show more"); search expands every matching section. Filtering is a plain array pass over ~925 rows.
+- Owned card: current quantity, "Quantity" editor + Set (`update-item`), "+10" / "+100" (`bump-item`, client-side current + N via `/inventory/update`) on stackable items only, and Remove (`remove-item`, `confirmAction`, writes quantity 0; the row stays in the save with 0). Setting 0 through Set uses the same Remove confirmation. There is no "Max" button anywhere.
+- Stackable = category Ammo, Consumables, Materials or Loot, plus Drone_FastTravel/Construction/Recovery and Codex ids (`isStackable` in `item-policy.mjs`). Base/damaged weapons, attachments, weapon parts, equipment/rig equipment, large items, quest items and uncategorised items get no quick-add buttons.
+- Unowned card: Quantity + Add (`add-item`, `POST /inventory/add`; an add is never followed by an update). A successful write swaps just that card in place and updates the summary strip.
 
 #### Rigs (`page-rigs`)
 - Loads `/api/rigs`.
@@ -292,18 +284,17 @@ Aggregated dashboard loading four endpoints in parallel:
 
 #### Repair Bench (`page-repair`)
 - Loads `/api/repair`.
-- **Active Repair Job**: Shows repair timer status (idle, in progress, ready to collect), completion time, and live countdown (updates every second).
-- **Collect/Complete button**: Advances `NextOccurrence` to now so the bench is free.
-- **Workbench status**: Whether the Repair Bench upgrade is built.
-- **Faction IFF Chips**: On-hand counts of all 9 IFF chips (3 factions × 3 levels) with "used by N weapon(s)" annotations.
-- **Repairable Weapons**: 40 recipe cards sorted by readiness. Each card shows destroyed weapon requirement, IFF chip requirement, and readiness status. Bench-busy state blocks all cards.
+- One status panel shows whether to build the bench, start a repair, wait for the timer, or collect in-game. Job details expands the timestamp and weapon information. The save's `TimedEvents` repair record contains a timer and no weapon reference.
+- Skip timer sets `NextOccurrence` to now while a repair is running. The server returns 409 for other states. Collection happens in-game.
+- The recipe list starts with damaged weapons on hand and sorts materials-ready recipes first. Search matches weapons and IFF chips. The other views show ready recipes, missing supplies, or the full catalog. Each card gives on-hand and required quantities. IFF chips on hand expands the full chip inventory.
 
 #### Workshop (`page-workshop`) & Munitions (`page-munitions`)
 - Shared recipe planner architecture (`recipe-planner.mjs`).
 - Loads `/api/inventory` to build local inventory map.
 - Product search, product selector, quantity input.
 - Component preview: lists each requirement with needed/have/missing/unsupported status.
-- Actions: "Add Missing Components" (adds only shortfalls) and "Add ALL Components" (adds full requirement regardless of ownership).
+- Each recipe card shows a meta row (units you own, output per craft, craft time, station). "Qty" is the number of product units wanted ("Crafts" when a craft yields one unit); crafts = ceil(units / output per craft), and component totals are for that many crafts, with owned intermediate products subtracted.
+- Actions: "Add missing parts" (`craft-add-missing`, adds only the shortfall; disabled when nothing is missing) and "Add full set" (`craft-add-all`, adds every component for the crafts regardless of holdings). Both confirm with exact item counts and POST `/api/inventory/add` per component. Components beyond four collapse behind "Show all N components" (shortfalls listed first). A Sort control offers Name A-Z / Ready first.
 - Uses `POST /api/inventory/add` with fallback to `POST /api/inventory/update` if item already exists.
 - Workshop covers 37 products; Munitions covers 23 products.
 
@@ -331,18 +322,18 @@ Aggregated dashboard loading four endpoints in parallel:
 
 #### Settings (`page-settings`)
 - Loads `/api/settings`.
-- Save directory input with native directory picker (`webkitdirectory`) and "Use default" clear button.
-- Database Key section: status line (bundled vs. custom key), a write-only password field to enter a custom key (with a show/hide toggle), and a "Use default key" button to clear the override. A candidate key is verified against the live save before being accepted.
+- The save directory field accepts the full path from File Explorer. "Use default" clears the field.
+- The Database Key section shows the active key source and has a write-only field with a show/hide toggle. "Use default key" stages removal of the custom key. Save settings applies both choices after verifying the proposed key against the selected save.
 - Save Settings persists `saveDir` and (if provided) the AES-256-GCM-encrypted `dbKeyOverride` to `config/settings.json` (mode `0o600`); the plaintext key itself is never written to disk.
 
 ### Centralized Event Handling
 All click actions are dispatched through a single `document.addEventListener('click', ...)` handler that reads `data-action` attributes. Supported actions include:
 - `set-resource`, `add-resource` — dashboard currencies/drones
-- `set-level`, `apply-prestige`, `set-character-xp`, `show-character` — characters
-- `set-detail-level`, `detail-prestige`, `set-detail-xp`, `toggle-skill`, `apply-skills` — character detail
+- `set-prestige`, `set-character-xp`, `show-character` — characters
+- `set-detail-prestige`, `repair-prestige`, `set-detail-xp`, `skill-stage`, `discard-skill-changes`, `apply-skill-tree`, `grant-skill-points` — character detail
 - `bulk-hub`, `toggle-section`, `toggle-upgrade`, `add-upgrade-materials` — hub upgrades
 - `weapon-build-add-part`, `weapon-build-add`, `set-weapon-xp` — weapon builds
-- `update-item`, `set-quantity`, `add-item` — inventory
+- `update-item`, `bump-item`, `remove-item`, `add-item` — Items page writes (all in `MUTATION_ACTIONS`); `toggle-items-section`, `toggle-all-items`, `show-more-items` — Items disclosure/paging
 - `add-rig`, `add-rig-kit` — rigs
 - `set-faction`, `toggle-trader` — vendors
 - `collect-repair` — repair bench
@@ -413,6 +404,7 @@ For GVAS/inventory writes, follow `gvasService.js`:
 - Recipe data lives in `data/recipes.canonical.json` and `public/modules/recipe-data.mjs`.
 - Weapon build data lives in `data/weapon-builds.canonical.json`.
 - Rig data lives in `data/rigs.json`.
+- SkillV2 tree data lives in `data/skills-v2.canonical.json` (see the data-files table below).
 - Generation scripts in `scripts/` fetch wiki snapshots and produce the canonical files.
 
 ### 6. Item Data Sources
@@ -443,6 +435,42 @@ and turret parts), so `inventoryMap` alone cannot build a resolvable RowHandle �
 `services/gvas/inventory-write.js`; `test/inventoryEntry.test.js` guards the handle that
 actually gets written.
 
+### Hub and Manufacturing Data Files
+
+| File | Produced by | Authority for |
+|---|---|---|
+| `data/game-hub-upgrades.snapshot.json` | `python -I .temp/iostore/scripts/snapshot_hubcraft.py --game-build 27071276` from the repository root | Hub costs, build times, required upgrades, quest tags and Terminal/Welfare categories |
+| `data/game-recipes.snapshot.json` | Same extraction from the raw CUE4Parse dumps in `.temp/iostore/out-hubcraft/` | All 107 manufacturing rows, including 41 repairs, with item quantities, station memberships and base/Booster times |
+| `data/wiki-recipes.snapshot.json` | `npm run recipes:fetch-wiki` from `webapp/` | Planner names, stable recipe IDs, attribution and hub tag mappings |
+| `data/recipes.canonical.json`, `data/hub-upgrades.json`, `data/repair-recipes.canonical.json`, `public/modules/recipe-data.mjs`, `data/recipe-audit.json` | `npm run recipes:generate` from `webapp/` | Browser and server data, transitive prerequisite chains, time changes and excluded rows |
+
+Refresh the game snapshots with the build-matched raw dumps and pass the new Steam build ID.
+The extraction and comparison scripts are local tooling under `.temp/iostore/scripts/*.py`.
+The generator keeps established wiki recipe IDs and labels while applying the game quantities
+and converting catalog identities to the exact save spelling. IED Equipment resolves to
+`RIG_EQUIPMENT_IED` on `DamagedWeapons` via `DanglyDetailsData`. The catalog has a separate
+`IEDxplosive` row on `Items`. Military Cables is admitted with writable catalog entries for
+both inputs and the output. Smoke Grenade is audited because its output has no catalog row.
+Innards grants validate the full required-upgrade chain. Quest tags are shown on cards for
+reference and apply to in-game progression.
+
+### 6b. Weapon Level and Prestige Data Files
+
+| File | Produced by | Authority for |
+|---|---|---|
+| `data/weapon-levels.canonical.json` | **No npm script - extracted out-of-repo** with retoc/CUE4Parse from `DT_<wpn>_WeaponPartUnlocks` (51 tables, identical curve); regenerate via `.temp/iostore/scripts/parse_weapon_levels.py` | The 50-level weapon curve (`cumulativeXp`, `handlingMultiplier` - meaning inferred), the 4 flat-handling weapons, game build |
+| `data/prestige-levels.canonical.json` | Extracted out-of-repo from `DT_PrestigeLevels` (build 27071276) | Prestige XP caps; `test/gameDataTables.test.js` asserts `PRESTIGE_XP_CAP` equals it |
+
+`services/weaponLevels.js` validates the weapon file at boot (50 strictly increasing levels, L1 = 0, L50 = 100,000) and exposes it via `GET /api/weapon-levels`; `public/modules/weapon-levels.mjs` mirrors `levelForXp()` for the browser. Part unlock thresholds in `weapon-builds.canonical.json` were compared with the game tables for build 27071276: 269/269 identical.
+
+### 7. SkillV2 Data File
+
+| File | Produced by | Authority for |
+|---|---|---|
+| `data/skills-v2.canonical.json` | **No npm script — extracted out-of-repo** with the CUE4Parse toolchain from `Content/FW/Player/Skills/_V2/` (`DT_SkillV2Tags`, `DT_SkillV2Costs`, `SD_SkillV2_*` assets, `ST_FW_UI_V2Skills`); regeneration scripts are kept out-of-repo under `.temp/iostore/skills-v2/` | Per-Scav tiers, skills, passives, costs, names/descriptions, Gunhead heads, and the game build it was read from |
+
+`services/save/skills.js` validates the file at load time (6 characters, 4 tiers, 10 passives, non-negative integer costs, unique well-formed tags) so a bad copy fails at boot. `activeTag`/`ownedTag` fields are runtime grant tags and are never written to the save. Refresh it only after a game update that changes the skill tables.
+
 ## Technical Debt & Architectural Observations
 
 ### Security
@@ -468,7 +496,7 @@ actually gets written.
 - **Shell spawning per query**: `runShell` spawns a new `sqlite3mc_shell_x64.exe` process for every batch of SQL. For high-frequency reads, this is acceptable, but batch operations (e.g., `batchSetWeaponXp`) pack many commands into a single shell session to amortize the cost.
 - **Temp directory cleanup**: `gvasService` creates temp dirs under `os.tmpdir()` for every `to-json`/`from-json` round-trip. Cleanup is in `finally` blocks, but failures during cleanup are silently swallowed (`catch {}`), which could leak temp files.
 - **No caching**: The compatibility check, schema lookup, and reference save reads are not cached. This is intentional for correctness but adds latency.
-- **Full inventory re-fetch after mutation**: The UI re-fetches the entire inventory list after every add/update. For saves with 360+ entries, this is acceptable but could be optimized with optimistic updates.
+- **Items page after mutation**: the Items page updates the affected row and card in place from the verified write (no list re-fetch); the data is re-read when the page is next opened.
 
 ### Known Experimental Features
 - `setQuestReady` — the game may re-validate quest counters on load and revert the status. Verify in-game before relying on it.
