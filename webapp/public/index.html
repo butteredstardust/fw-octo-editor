@@ -162,7 +162,7 @@
 
     <div class="page" id="page-weapon-xp">
       <div class="card weapon-xp-page-card">
-        <div class="page-head feature-page-head"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11h10l3-3h5v4h-4l-2 3h-4l-1 5H7l1-5H3z"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Weapon progression</span><h2>Weapon XP</h2><p>Track progress toward reference-save XP values, update individual weapons, or set the currently filtered selection to 100,000 XP. Reference examples: PST02 = 186; GRL02 ≈ 505k.</p></div></div>
+        <div class="page-head feature-page-head"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11h10l3-3h5v4h-4l-2 3h-4l-1 5H7l1-5H3z"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Weapon progression</span><h2>Weapon XP</h2><p>Weapons level from 1 to 50, and handling improves with each level (multiplier values are read from the game files; their meaning is inferred). Level 50 needs 100,000 XP. Set an individual weapon to any level, or raise the currently filtered selection to Level 50 (weapons already above 100,000 XP are left alone).</p></div></div>
         <div class="filter-bar filter-bar--sticky weapon-xp-controls" role="search" aria-label="Filter weapon experience">
           <label class="filter-search">Search weapons<input type="search" id="weaponXpSearch" placeholder="Weapon name or ID…" autocomplete="off"></label>
           <label>Category
@@ -170,7 +170,7 @@
               <option value="">All categories</option>
             </select>
           </label>
-          <div class="filter-checks"><button class="hub-btn unlock-btn" id="setWeaponReferenceButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.6M4 13a8 8 0 0 0 13.7 4.7L20 15.4M4 4v5h5M15 20h5v-5"/></svg></span>Set visible weapons to 100,000 XP</button><button type="button" class="mini" data-action="clear-weapon-xp-filters"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button></div>
+          <div class="filter-checks"><button class="hub-btn unlock-btn" id="setWeaponReferenceButton" type="button"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.6M4 13a8 8 0 0 0 13.7 4.7L20 15.4M4 4v5h5M15 20h5v-5"/></svg></span>Raise visible weapons to Level 50</button><button type="button" class="mini" data-action="clear-weapon-xp-filters"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button></div>
         </div>
         <div id="weaponXpFilterSummary" class="filter-summary" role="status" aria-live="polite"></div>
         <div id="weaponXpOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>

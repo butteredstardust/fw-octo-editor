@@ -361,14 +361,13 @@ test('loading placeholders use a consistent ellipsis character, not three dots',
   assert.doesNotMatch(html, /\.\.\./);
 });
 
-test('the weapon XP intro cites the real reference-save value, not a stale example', () => {
-  // Regression guard for the PST02 = 100k factual error: the app's actual
-  // fallback is only used when a weapon is absent from the reference save,
-  // and PST02 IS present (186 XP), so the intro must not claim 100k for it.
-  const weaponXpRef = require('../data/weapon-xp-reference.canonical.json').weaponXp;
-  assert.equal(weaponXpRef['Scope.Weapon.PST02'], 186);
-  assert.doesNotMatch(html, /PST02\s*=\s*100k/);
-  assert.match(html, /PST02\s*=\s*186/);
+test('the weapon XP intro describes the 50-level curve, not the old reference-save target', () => {
+  // The primary target is Level 50 = 100,000 XP (game data, build 27071276);
+  // the per-weapon reference-save XP is no longer a UI target.
+  const { levels } = require('../data/weapon-levels.canonical.json');
+  assert.equal(levels[49].cumulativeXp, 100000);
+  assert.match(html, /Level 50 needs 100,000 XP/);
+  assert.doesNotMatch(html, /PST02\s*=\s*186/);
 });
 
 test('overview leads with actionable inventory, then read-only vault and faction trust', () => {

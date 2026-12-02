@@ -135,7 +135,7 @@ utils/
 ### `saveService.js`
 A 67-line facade re-exporting the domain modules under `services/save/*.js`, kept as a single entry point so existing `require('./services/saveService')` call sites across `routes/`, other `services/`, `scripts/`, and `test/` don't need to change. The primary relational-table service. Contains:
 - **Input validators**: `toNumber`, `toInteger`, `sqlStr`, `requireChangedRows`. All server-side; no client coercion is trusted.
-- **Character operations**: `listCharacters`, `updateCharacterLevel`, `setPrestige` (applies the rule in `services/save/prestige-rule.js`: `Health.02..Health.<Level>` State 1, rows above the level and all `SpeedBuff` rows deleted, exact row-set verified), `listCharacterDetails`, `setCharacterXp`, `setCharacterSkills`, plus the SkillV2 tree (`getSkillTree`, `setSkillTree` in `services/save/skills.js`; pure helpers `computePoints`, `buildSkillTree`, `planSkillTreeChange` are unit-tested without a save).
+- **Character operations**: `listCharacters`, `updateCharacterLevel`, `setPrestige` (applies the rule in `services/save/prestige-rule.js`: `Health.02..Health.<Level>` State 1, rows above the level and all `SpeedBuff` rows deleted, exact row-set verified), `listCharacterDetails`, `setCharacterXp` (prestige-cap progress, `DataWindow.Limit`), `setCharacterSkills`, plus the SkillV2 tree (`getSkillTree`, `setSkillTree`, `grantSkillPoints` in `services/save/skills.js`; pure helpers `computePoints`, `buildSkillTree`, `planSkillTreeChange` are unit-tested without a save).
 - **Hub upgrades**: `listHubUpgrades`, `setHubUpgrades` (preserves unknown tags, replaces managed set).
 - **Weapon XP**: `listWeaponXp`, `setWeaponXp`, `batchSetWeaponXp`, `getReferenceWeaponXp` (reads the 100% reference save on demand).
 - **Vendors**: `listFactionScores`, `setFactionScore`, `listTraderUnlocks`, `setTraderUnlock`.
@@ -226,7 +226,7 @@ Aggregated dashboard loading four endpoints in parallel:
 #### Character Detail / Skill Editor (`page-character`)
 - Loads `/api/characters`, `/api/characters/:id/details` and `/api/characters/:id/skill-tree`.
 - Shows prestige level, approximate total health (`prestigeHealthBonus`), XP with cap.
-- **SkillV2 tree** (`/skill-tree`): points summary (available / full-tree cost, earned & spent), Tiers I–IV with drawback text, mode badge (ALWAYS ON / TRIGGERED), cost and owned/active state; Gunhead's tier I shows the four heads (equipped is display-only); the 10 ordered passives. Buy / Refund / Activate / Deactivate are **staged client-side** (`skill-stage`, `discard-skill-changes`) with the same rules the server enforces — tier N needs a tier N−1 skill owned, passives in order, one active skill per tier, points budget, no cascading refunds — and `apply-skill-tree` POSTs only the changed entries. Unknown leftover rows appear read-only under "Other skill rows".
+- **SkillV2 tree** (`/skill-tree`): points summary (available / full-tree cost, earned & spent), Tiers I–IV with drawback text, mode badge (ALWAYS ON / TRIGGERED), cost and owned/active state; Gunhead's tier I shows the four heads with Buy / Equip / Refund (the equipped head is the one with State 1; Equip stages the swap, and the equipped head cannot be refunded); a "Grant points" editor (`grant-skill-points`, `POST /api/characters/:id/skill-points`) adds N x 10,000 Persistent XP, verified in-game to convert to points; the 10 ordered passives. Buy / Refund / Activate / Deactivate are **staged client-side** (`skill-stage`, `discard-skill-changes`) with the same rules the server enforces — tier N needs a tier N−1 skill owned, passives in order, one active skill per tier, points budget, no cascading refunds — and `apply-skill-tree` POSTs only the changed entries. Unknown leftover rows appear read-only under "Other skill rows".
 - **Prestige Bonuses**: separate grid showing whichever `PlayerSkill.Prestige.*` rows exist (Health 02..level; no speed track); `toggle-skill` + `apply-skills` still batch-save those flags via `/characters/:id/skills`.
 
 #### Hub Upgrades (`page-hub-upgrades`)
@@ -338,7 +338,7 @@ Aggregated dashboard loading four endpoints in parallel:
 All click actions are dispatched through a single `document.addEventListener('click', ...)` handler that reads `data-action` attributes. Supported actions include:
 - `set-resource`, `add-resource` — dashboard currencies/drones
 - `set-level`, `apply-prestige`, `set-character-xp`, `show-character` — characters
-- `set-detail-level`, `detail-prestige`, `set-detail-xp`, `toggle-skill`, `apply-skills` (prestige flags), `skill-stage`, `discard-skill-changes`, `apply-skill-tree` — character detail
+- `set-detail-level`, `detail-prestige`, `set-detail-xp`, `toggle-skill`, `apply-skills` (prestige flags), `skill-stage`, `discard-skill-changes`, `apply-skill-tree`, `grant-skill-points` — character detail
 - `bulk-hub`, `toggle-section`, `toggle-upgrade`, `add-upgrade-materials` — hub upgrades
 - `weapon-build-add-part`, `weapon-build-add`, `set-weapon-xp` — weapon builds
 - `update-item`, `set-quantity`, `add-item` — inventory
@@ -442,6 +442,15 @@ and turret parts), so `inventoryMap` alone cannot build a resolvable RowHandle �
 `public/catalog.json` and read back by `dataTableFor()` in
 `services/gvas/inventory-write.js`; `test/inventoryEntry.test.js` guards the handle that
 actually gets written.
+
+### 6b. Weapon Level and Prestige Data Files
+
+| File | Produced by | Authority for |
+|---|---|---|
+| `data/weapon-levels.canonical.json` | **No npm script - extracted out-of-repo** with retoc/CUE4Parse from `DT_<wpn>_WeaponPartUnlocks` (51 tables, identical curve); regenerate via `.temp/iostore/scripts/parse_weapon_levels.py` | The 50-level weapon curve (`cumulativeXp`, `handlingMultiplier` - meaning inferred), the 4 flat-handling weapons, game build |
+| `data/prestige-levels.canonical.json` | Extracted out-of-repo from `DT_PrestigeLevels` (build 27071276) | Prestige XP caps; `test/gameDataTables.test.js` asserts `PRESTIGE_XP_CAP` equals it |
+
+`services/weaponLevels.js` validates the weapon file at boot (50 strictly increasing levels, L1 = 0, L50 = 100,000) and exposes it via `GET /api/weapon-levels`; `public/modules/weapon-levels.mjs` mirrors `levelForXp()` for the browser. Part unlock thresholds in `weapon-builds.canonical.json` were compared with the game tables for build 27071276: 269/269 identical.
 
 ### 7. SkillV2 Data File
 

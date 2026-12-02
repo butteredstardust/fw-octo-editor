@@ -41,6 +41,7 @@ async function mockApi(page, options = {}) {
     else if (pathname === '/api/inventory') body = [];
     else if (pathname === '/api/weapon-xp') body = [];
     else if (pathname === '/api/weapon-xp/reference') body = {};
+    else if (pathname === '/api/weapon-levels') body = require('../../services/weaponLevels').getWeaponLevels();
     else if (pathname === '/api/repair') body = { repairs: [], iff: [], destroyed: [] };
     else if (pathname === '/api/backups') body = [];
     else if (pathname === '/api/diagnostics') body = { checkedAt: new Date().toISOString(), gameRunning: [], compatibility: { compatible: true, tools: { sqlite3mc: true, uesave: true }, reasons: [], files: [{ exists: true }, { exists: true }, { exists: true }] }, gameVersion: { detected: false }, inventoryRoundTrip: { byteIdentical: true, bytes: 10, inventoryEntries: 1, maps: [] }, mutation: {}, activeSaveDir: 'C:\\fixture', writeReady: true, steamCloudWarning: 'Steam Cloud may overwrite edited saves.' };

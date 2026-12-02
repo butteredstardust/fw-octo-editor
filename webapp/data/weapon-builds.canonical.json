@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "verifiedAgainstGame": { "build": "27071276", "partsCompared": 269, "identical": 269, "note": "Part level/requiredXp thresholds match the game DT_<wpn>_WeaponPartUnlocks tables." },
   "generatedAt": "2026-07-18T23:09:06.503Z",
   "source": {
     "fetchedAt": "2026-07-18T23:08:12.039Z",

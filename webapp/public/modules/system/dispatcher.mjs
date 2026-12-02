@@ -17,6 +17,7 @@ const addMissingForOwnedWeapons = feature('addMissingForOwnedWeapons');
 const renderWeaponXp = feature('renderWeaponXp');
 const clearWeaponXpFilters = feature('clearWeaponXpFilters');
 const setAllToReference = feature('setAllToReference');
+const setWeaponLevel = feature('setWeaponLevel');
 const onInvCategoryChange = feature('onInvCategoryChange');
 const resetInvExpansion = feature('resetInvExpansion');
 const renderInventory = feature('renderInventory');
@@ -54,6 +55,7 @@ const applyDetailSkills = feature('applyDetailSkills');
 const stageSkill = feature('stageSkill');
 const discardSkillChanges = feature('discardSkillChanges');
 const applySkillTree = feature('applySkillTree');
+const grantSkillPoints = feature('grantSkillPoints');
 const confirmBulkHub = feature('confirmBulkHub');
 const toggleSection = feature('toggleSection');
 const toggleHubUpgrade = feature('toggleHubUpgrade');
@@ -136,6 +138,7 @@ const actionHandlers = new Map([
   ['skill-stage', control => stageSkill(control)],
   ['discard-skill-changes', () => discardSkillChanges()],
   ['apply-skill-tree', control => applySkillTree(control.dataset.id)],
+  ['grant-skill-points', control => grantSkillPoints(control.dataset.id)],
   ['bulk-hub', control => confirmBulkHub(control.dataset.enabled === 'true')],
   ['toggle-section', control => toggleSection(control.dataset.target, control)],
   ['toggle-upgrade', control => toggleHubUpgrade(control.dataset.tag, control.dataset.enabled === 'true')],
@@ -143,6 +146,7 @@ const actionHandlers = new Map([
   ['weapon-build-add-part', control => addWeaponBuildPart(control.dataset.weaponId, control.dataset.partId, control)],
   ['weapon-build-add-bundle', control => addMissingWeaponBuildBundle(control.dataset.id, control)],
   ['select-weapon-build', control => selectWeaponBuild(control.dataset.id)],
+  ['set-weapon-level', control => setWeaponLevel(control.dataset.weapon)],
   ['set-weapon-xp', control => setWeaponXp(control.dataset.weapon, control.dataset.value === undefined ? undefined : Number(control.dataset.value))],
   ['toggle-all-inventory', control => toggleAllInvSections(control.dataset.open === 'true', control)],
   ['toggle-inventory-section', control => toggleInvSection(control.dataset.category, control)],

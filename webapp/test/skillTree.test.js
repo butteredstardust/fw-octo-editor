@@ -15,7 +15,7 @@ paths.getSavePaths = () => ['fake.dat', 'fake.knowngood.dat', 'fake.knowngood.ol
 paths.getFileHashes = async () => ({});
 
 const skills = require('../services/save/skills');
-const { computePoints, buildSkillTree, planSkillTreeChange, loadModels, getSkillTree, setSkillTree } = skills;
+const { computePoints, buildSkillTree, planSkillTreeChange, loadModels, getSkillTree, setSkillTree, grantSkillPoints } = skills;
 const DATA = require('../data/skills-v2.canonical.json');
 const GIRL = DATA.characters.Girl;
 const GUN = DATA.characters.Gunhead;
@@ -118,6 +118,22 @@ test('buildSkillTree: Gunhead heads, equipped flag and tier II unlock', () => {
   assert.equal(tree.points.fullTreeCost, GUN.totalTreeCost + 11);
 });
 
+test('buildSkillTree: equipped head comes from State 1, never ActiveSkill', () => {
+  const SMG = 'PlayerSkill.Gunhead.Head.SMG05';
+  const AK = 'PlayerSkill.Gunhead.Head.RFL01';
+  // Verified in-game diff: AK bought + equipped, APC9 row flipped to State 0, ActiveSkill unchanged.
+  const tree = buildSkillTree('Gunhead', [row(AK, 1), row(SMG, 0)], { activeSkill: SMG });
+  const by = tag => tree.extras.find(e => e.tag === tag);
+  assert.deepEqual([by(AK).owned, by(AK).enabled, by(AK).equipped], [true, true, true]);
+  assert.deepEqual([by(SMG).owned, by(SMG).enabled, by(SMG).equipped], [true, false, false]);
+  assert.equal(tree.extras.filter(e => e.equipped).length, 1);
+  assert.equal(tree.activeSkill, SMG); // raw info only
+  // Owned, State 0 head with no State 1 anywhere: SMG05 is the default equipped head.
+  const dflt = buildSkillTree('Gunhead', [row(AK, 0), row(SMG, 0)], {});
+  assert.deepEqual(dflt.extras.filter(e => e.equipped).map(e => e.tag), [SMG]);
+  assert.deepEqual(buildSkillTree('Gunhead', [], {}).extras.filter(e => e.equipped).map(e => e.tag), [SMG]);
+});
+
 const earned = 49;
 const plan = (rows, req, extra = {}) => planSkillTreeChange('Girl', rows, req, { earned, ...extra });
 
@@ -179,17 +195,52 @@ test('plan: omitted enabled keeps the current state; passives are forced to Stat
   assert.deepEqual(passive.updates, [{ tag: P(1), state: 1, from: 0 }]);
   const fresh = plan([], [{ tag: P(1), owned: true, enabled: false }]);
   assert.equal(fresh.inserts[0].state, 1);
-  const head = planSkillTreeChange('Gunhead', [], [{ tag: 'PlayerSkill.Gunhead.Head.RFL01', owned: true, enabled: false }], { earned: 30 });
-  assert.deepEqual(head.inserts, [{ tag: 'PlayerSkill.Gunhead.Head.RFL01', state: 1 }]);
 });
 
-test('plan: SMG05 and the equipped head cannot be un-owned', () => {
-  const g = (rows, req, opts) => () => planSkillTreeChange('Gunhead', rows, req, { earned: 30, ...opts });
-  rejectsWith(g([row('PlayerSkill.Gunhead.Head.SMG05', 1)], [{ tag: 'PlayerSkill.Gunhead.Head.SMG05', owned: false }]), 422, /free default head/);
-  const rfl = 'PlayerSkill.Gunhead.Head.RFL01';
-  rejectsWith(g([row(rfl, 1)], [{ tag: rfl, owned: false }], { activeSkill: rfl }), 422, /equipped head/);
-  const ok = g([row(rfl, 1)], [{ tag: rfl, owned: false }], { activeSkill: 'PlayerSkill.Gunhead.Head.SMG05' })();
-  assert.deepEqual(ok.deletes, [{ tag: rfl }]);
+const SMG = 'PlayerSkill.Gunhead.Head.SMG05';
+const RFL = 'PlayerSkill.Gunhead.Head.RFL01';
+const byTag = rows => [...rows].sort((a, b) => a.tag.localeCompare(b.tag));
+const gplan = (rows, req, opts) => planSkillTreeChange('Gunhead', rows, req, { earned: 30, ...opts });
+
+test('plan: head purchase defaults to State 0; auto-equips SMG05 when nothing would be equipped', () => {
+  const p = gplan([], [{ tag: RFL, owned: true }]);
+  assert.deepEqual(byTag(p.inserts), byTag([{ tag: RFL, state: 0 }, { tag: SMG, state: 1 }]));
+  const withRow = gplan([row(SMG, 1)], [{ tag: RFL, owned: true }]);
+  assert.deepEqual(withRow.inserts, [{ tag: RFL, state: 0 }]);
+  assert.deepEqual(withRow.updates, []);
+});
+
+test('plan: equip swap flips the old and new head rows', () => {
+  const p = gplan([row(SMG, 1), row(RFL, 0)], [{ tag: RFL, owned: true, enabled: true }, { tag: SMG, owned: true, enabled: false }]);
+  assert.deepEqual(byTag(p.updates), byTag([{ tag: SMG, state: 0, from: 1 }, { tag: RFL, state: 1, from: 0 }]));
+  // buy and equip in one request, replacing an equipped free head with no row
+  const buy = gplan([], [{ tag: RFL, owned: true, enabled: true }, { tag: SMG, owned: true, enabled: false }]);
+  assert.deepEqual(buy.inserts.map(r => [r.tag, r.state]).sort(), [[RFL, 1], [SMG, 0]].sort());
+});
+
+test('plan: two equipped heads are rejected', () => {
+  rejectsWith(() => gplan([row(SMG, 1), row(RFL, 0)], [{ tag: RFL, owned: true, enabled: true }]), 422, /Only one head can be equipped/);
+  rejectsWith(() => gplan([row(SMG, 1), row(RFL, 1)], [{ tag: RFL, owned: true }]), 422, /Only one head/);
+});
+
+test('plan: unequipping the only equipped head auto-equips SMG05', () => {
+  const p = gplan([row(SMG, 0), row(RFL, 1)], [{ tag: RFL, owned: true, enabled: false }]);
+  assert.deepEqual(byTag(p.updates), byTag([{ tag: SMG, state: 1, from: 0 }, { tag: RFL, state: 0, from: 1 }]));
+  assert.equal(p.finalRows.get(SMG), 1);
+  const noSmgRow = gplan([row(RFL, 1)], [{ tag: RFL, owned: true, enabled: false }]);
+  assert.deepEqual(noSmgRow.inserts, [{ tag: SMG, state: 1 }]);
+});
+
+test('plan: SMG05 and the equipped head cannot be refunded', () => {
+  rejectsWith(() => gplan([row(SMG, 1)], [{ tag: SMG, owned: false }]), 422, /free default head/);
+  rejectsWith(() => gplan([row(SMG, 0), row(RFL, 1)], [{ tag: RFL, owned: false }]), 422, /equipped head.*equipping another head/);
+  // Active head is not derived from ActiveSkill: a State 0 head can be refunded.
+  const ok = gplan([row(SMG, 1), row(RFL, 0)], [{ tag: RFL, owned: false }], { activeSkill: RFL });
+  assert.deepEqual(ok.deletes, [{ tag: RFL }]);
+  // Equip another head and refund the old one in the same request.
+  const swap = gplan([row(SMG, 0), row(RFL, 1)], [{ tag: SMG, owned: true, enabled: true }, { tag: RFL, owned: false }]);
+  assert.deepEqual(swap.deletes, [{ tag: RFL }]);
+  assert.equal(swap.finalRows.get(SMG), 1);
 });
 
 test('plan: Gunhead tier II is unlocked by the free head', () => {
@@ -309,4 +360,92 @@ test('setSkillTree escapes SQL and treats a failed changes() check as an error',
   await assert.rejects(setSkillTree('k', 5, [{ tag: T1, owned: true }]), err => err.status === 422 && /changed 0 rows/.test(err.message));
   const tx = calls.find(c => c[0] === 'BEGIN IMMEDIATE');
   assert.match(tx[1], /^INSERT INTO CharacterSkills\(CharacterTypeID, SkillName, State\) VALUES\(5, 'Skill\.SkillId\.V2\.Girl\.Fade', 0\)$/);
+});
+
+// ---- grantSkillPoints --------------------------------------------------------
+
+function fakeXpSave({ persistent = 570402, tug = 570402, limit = 12345, tag = 'Pawn.Player.Girl', failPersistentChanges = false } = {}) {
+  const v = { Persistent: persistent, TugOfWar: tug, Limit: limit };
+  const log = [];
+  const window = sql => /DataWindow\.(\w+)'/.exec(sql)[1];
+  const h = async commands => {
+    const sql = commands.join(';\n');
+    log.push(commands);
+    if (/^SELECT CharacterGameplayTag/.test(sql)) return [`${tag}|`];
+    if (/^SELECT Key, Value FROM UserSettings/.test(sql)) return Object.entries(LIVE_SETTINGS).map(([k, val]) => `${k}|${val}`);
+    if (/^SELECT SkillName, State/.test(sql)) return [`${T1}|0`];
+    if (/FROM ScopedCounterValues/.test(sql)) {
+      const w = window(sql);
+      return v[w] == null ? [] : [`${v[w]}.0`];
+    }
+    if (/^BEGIN IMMEDIATE/.test(sql)) {
+      const out = [];
+      for (const c of commands) {
+        const m = /^UPDATE ScopedCounterValues SET Value = Value \+ (\d+) WHERE/.exec(c);
+        if (!m) continue;
+        const w = window(c);
+        if (v[w] == null || (failPersistentChanges && w === 'Persistent')) out.push('0');
+        else { v[w] += +m[1]; out.push('1'); }
+      }
+      return out;
+    }
+    return [];
+  };
+  return { v, h, log };
+}
+
+test('grantSkillPoints adds points x 10,000 to Persistent and TugOfWar only, in one transaction', async () => {
+  const f = fakeXpSave();
+  handler = f.h;
+  calls.length = 0;
+  const res = await grantSkillPoints('k', 5, 10);
+  assert.equal(res.success, true);
+  assert.equal(res.pointsGranted, 10);
+  assert.equal(res.xpAdded, 100000);
+  assert.deepEqual(res.warnings, []);
+  assert.equal(res.changedRows, 2);
+  assert.equal(f.v.Persistent, 670402);
+  assert.equal(f.v.TugOfWar, 670402);
+  assert.equal(f.v.Limit, 12345);
+  assert.deepEqual(res.targetVerification.persistent, { before: 570402, after: 670402 });
+  assert.equal(res.targetVerification.passed, true);
+  // Girl: legacy 49 + floor(100000/10000) = 59 earned, 1 spent.
+  assert.equal(res.points.newPoints, 10);
+  assert.equal(res.points.earned, 59);
+  const tx = calls.find(c => c[0] === 'BEGIN IMMEDIATE');
+  assert.equal(tx[tx.length - 1], 'COMMIT');
+  assert.equal(tx.filter(c => c === 'SELECT changes()').length, 2);
+  assert.equal(tx.filter(c => /^UPDATE/.test(c)).length, 2);
+  for (const c of tx.filter(c => /^UPDATE/.test(c))) {
+    assert.match(c, /SET Value = Value \+ 100000 WHERE ScopeID = \(SELECT NameID FROM Names WHERE Name = 'Scope\.Character\.Girl'\)/);
+    assert.doesNotMatch(c, /DataWindow\.Limit|Scope\.Player/);
+  }
+});
+
+test('grantSkillPoints warns and updates only Persistent when the TugOfWar row is missing', async () => {
+  const f = fakeXpSave({ tug: null });
+  handler = f.h;
+  calls.length = 0;
+  const res = await grantSkillPoints('k', 5, 1);
+  assert.equal(f.v.Persistent, 580402);
+  assert.equal(res.changedRows, 1);
+  assert.equal(res.warnings.length, 1);
+  assert.match(res.warnings[0], /TugOfWar.*missing/);
+  assert.equal(res.targetVerification.tugOfWar, null);
+  const tx = calls.find(c => c[0] === 'BEGIN IMMEDIATE');
+  assert.equal(tx.filter(c => /^UPDATE/.test(c)).length, 1);
+});
+
+test('grantSkillPoints validates input and refuses before any write', async () => {
+  for (const bad of [0, -1, 601, 1.5, 'abc', undefined, null]) {
+    handler = fakeXpSave().h;
+    await assert.rejects(grantSkillPoints('k', 5, bad), err => err.status === 400, String(bad));
+  }
+  calls.length = 0;
+  handler = fakeXpSave({ persistent: null }).h;
+  await assert.rejects(grantSkillPoints('k', 5, 1), err => err.status === 422 && /No Persistent XP row/.test(err.message));
+  handler = fakeXpSave({ failPersistentChanges: true }).h;
+  await assert.rejects(grantSkillPoints('k', 5, 1), err => err.status === 422 && /changed 0 rows/.test(err.message));
+  handler = fakeXpSave().h;
+  assert.equal((await grantSkillPoints('k', 5, 600)).xpAdded, 6000000);
 });

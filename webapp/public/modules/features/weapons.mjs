@@ -1,8 +1,9 @@
 import { FW, expose } from '../runtime.mjs';
 import { entityCard } from '../card-ui.mjs';
+import { levelForXp, weaponIdFromScope, MAX_WEAPON_LEVEL, MAX_WEAPON_LEVEL_XP } from '../weapon-levels.mjs';
 
 // validateInteger is used for the preset-supplied XP path (the per-weapon
-// "Set XP to 100,000" button passes data-value); it was missing here, so that
+// "100k" / "Set level" buttons passes data-value); it was missing here, so that
 // button threw "validateInteger is not defined" instead of setting XP.
 const { api, esc, appIcon, actionIcon, technicalDetails, itemTypeIcon, readIntegerInput, validateInteger, setOperationFeedback, confirmAction, showLoading, setRenderedHtml, filterAndRank, filterSummaryHtml, showToast, userMessage, loadErrorHtml, noMatchesHtml, resetFilterControls } = FW;
 
@@ -92,18 +93,14 @@ function weaponLabel(scope) {
 }
 
 let _weaponXp = [];
-let _weaponRef = {};
+// Weapon level curve from GET /api/weapon-levels ({levels, flatHandlingWeapons});
+// null when it could not be loaded (the page then omits level details).
+let _weaponLevels = null;
 
-// Fallback target used only when a weapon has no entry in the 100% reference
-// save (so the bar/progress still has something to scale against).
-const REFERENCE_XP_FALLBACK = 100000;
-
-// Resolve the per-weapon reference (target) XP. Prefer the real value from the
-// 100% reference save; fall back to a flat number otherwise.
-function weaponTargetXp(weapon) {
-  const ref = _weaponRef[weapon];
-  return (ref != null && !isNaN(ref)) ? ref : REFERENCE_XP_FALLBACK;
-}
+// Primary target: weapon Level 50 = 100,000 cumulative XP (game data, build
+// 27071276). The old per-weapon 100%-reference-save XP is no longer shown: it
+// was an arbitrary save snapshot (PST02 = 186, GRL02 ~ 505k), not a game goal.
+const TARGET_XP = MAX_WEAPON_LEVEL_XP;
 
 let presetData=null;
 async function loadPresets(){showLoading(document.getElementById('presetContent'),6,'Loading presets');try{presetData=await api('/presets');document.getElementById('presetType').value=sessionStorage.getItem('presetType')||'weapons';renderPresets();}catch(error){setRenderedHtml(document.getElementById('presetContent'),loadErrorHtml('presets',error));}}
@@ -315,12 +312,12 @@ async function loadWeaponXp() {
   const el = document.getElementById('weaponXpList');
   showLoading(el, 6, 'Loading weapon XP');
   try {
-    const [xp, ref] = await Promise.all([
+    const [xp, levels] = await Promise.all([
       api('/weapon-xp'),
-      api('/weapon-xp/reference').catch(() => ({}))
+      api('/weapon-levels').catch(() => null)
     ]);
     _weaponXp = xp;
-    _weaponRef = ref || {};
+    _weaponLevels = levels && Array.isArray(levels.levels) ? levels : null;
 
     // Populate category filter.
     const cats = [...new Set(xp.map(w => weaponLabel(w.weapon).cat))].sort();
@@ -358,49 +355,57 @@ function renderWeaponXp() {
   const groups = {};
   for (const w of rows) (groups[w.meta.cat] = groups[w.meta.cat] || []).push(w);
 
-  const rowProgress = w => {
-    const current = Number(w.xp) || 0;
-    const target = weaponTargetXp(w.weapon);
-    return target > 0 ? Math.min(100, Math.round(current / target * 100)) : (current > 0 ? 100 : 0);
-  };
-  const completed = rows.filter(w => (Number(w.xp) || 0) >= weaponTargetXp(w.weapon)).length;
+  const rowProgress = w => Math.min(100, Math.round((Number(w.xp) || 0) / TARGET_XP * 100));
+  const atMax = w => (Number(w.xp) || 0) >= TARGET_XP;
+  const completed = rows.filter(atMax).length;
   const totalXp = rows.reduce((sum, w) => sum + (Number(w.xp) || 0), 0);
   const averageProgress = rows.length ? Math.round(rows.reduce((sum, w) => sum + rowProgress(w), 0) / rows.length) : 0;
+  const levelOptions = (_weaponLevels ? _weaponLevels.levels : []);
   let html = `<div class="weapon-xp-summary" aria-label="Visible weapon XP summary">
     <div><span>Visible weapons</span><strong>${rows.length}</strong></div>
-    <div><span>Reference met</span><strong>${completed}<small> / ${rows.length}</small></strong></div>
+    <div><span>At Level ${MAX_WEAPON_LEVEL}</span><strong>${completed}<small> / ${rows.length}</small></strong></div>
     <div><span>Total XP</span><strong>${totalXp.toLocaleString()}</strong></div>
-    <div><span>Average progress</span><strong>${averageProgress}<small>%</small></strong></div>
+    <div><span>Average progress to Lvl ${MAX_WEAPON_LEVEL}</span><strong>${averageProgress}<small>%</small></strong></div>
   </div><div class="weapon-grid">`;
   for (const cat of Object.keys(groups).sort()) {
     const list = groups[cat];
-    const categoryDone = list.filter(w => (Number(w.xp) || 0) >= weaponTargetXp(w.weapon)).length;
-    html += `<div class="weapon-cat"><h3>${esc(cat)}</h3><span>${categoryDone} of ${list.length} at reference</span></div>`;
+    const categoryDone = list.filter(atMax).length;
+    html += `<div class="weapon-cat"><h3>${esc(cat)}</h3><span>${categoryDone} of ${list.length} at Level ${MAX_WEAPON_LEVEL}</span></div>`;
     for (const w of list) {
       const currentXp = Number(w.xp) || 0;
-      const target = weaponTargetXp(w.weapon);
-      const hasRealRef = _weaponRef[w.weapon] != null;
-      const pct = (target && target > 0) ? Math.min(100, Math.round((currentXp / target) * 100)) : (currentXp > 0 ? 100 : 0);
-      const atRef = currentXp >= target;
-      const delta = target - currentXp;
+      const pct = rowProgress(w);
+      const done = atMax(w);
+      const info = _weaponLevels ? levelForXp(currentXp, _weaponLevels.levels) : null;
+      const flat = _weaponLevels && _weaponLevels.flatHandlingWeapons.includes(weaponIdFromScope(w.weapon));
+      const toMax = Math.max(0, TARGET_XP - currentXp);
+      const badge = info ? `Lvl ${info.level} / ${MAX_WEAPON_LEVEL}` : `${pct}%`;
+      const nextLine = done
+        ? `<div class="weapon-done">Level ${MAX_WEAPON_LEVEL} reached${currentXp > TARGET_XP ? ' (XP above 100,000 is kept)' : ''}</div>`
+        : `<div class="weapon-delta">${info && info.nextLevelXp != null ? `${(info.nextLevelXp - currentXp).toLocaleString()} XP to Lvl ${info.level + 1} &middot; ` : ''}${toMax.toLocaleString()} XP to Level ${MAX_WEAPON_LEVEL}</div>`;
+      const handling = !info ? '' : flat
+        ? '<div class="weapon-handling" title="This weapon\'s curve is flat in the game data">No handling bonus</div>'
+        : `<div class="weapon-handling" title="Read from the game files; the label is inferred (lower is better, 1.0 at Lvl 1 to 0.75 at Lvl 50)">Handling multiplier (inferred): <b>&times;${info.handlingMultiplier}</b></div>`;
+      const levelControl = _weaponLevels ? `<div class="weapon-level-set">
+          <label class="sr-only" for="lvl-${encodeURIComponent(w.weapon)}">Level for ${esc(w.meta.name)}</label>
+          <select id="lvl-${encodeURIComponent(w.weapon)}">${levelOptions.map(l => `<option value="${l.level}"${l.level === info.level ? ' selected' : ''}>Level ${l.level} (${l.cumulativeXp.toLocaleString()} XP)</option>`).join('')}</select>
+          <button type="button" class="mini" data-action="set-weapon-level" data-weapon="${encodeURIComponent(w.weapon)}" title="Set XP to the selected level's XP">${actionIcon('check')}Set level</button>
+        </div>` : '';
       html += entityCard({
-        cardClass: `weapon-card ${atRef ? 'done' : ''}`,
+        cardClass: `weapon-card ${done ? 'done' : ''}`,
         data: { 'weapon-scope': w.weapon },
         iconHtml: `<span class="weapon-icon">${appIcon('weapon')}</span>`,
         eyebrow: w.meta.cat,
         title: w.meta.name,
         titleHtml: ` ${technicalDetails(w.weapon, 'Show weapon scope ID')}`,
         headingLevel: 4,
-        statusHtml: `<span class="weapon-progress-badge ${atRef ? 'complete' : ''}">${atRef ? 'Reference met' : `${pct}%`}</span>`,
-        bodyHtml: `<div class="weapon-xp-current"><span>Current XP</span><strong>${currentXp.toLocaleString()}</strong><small>of ${target.toLocaleString()} ${hasRealRef ? 'reference' : 'fallback target'}</small></div>
-        <div class="weapon-bar"><span style="width:${pct}%" class="${atRef ? 'full' : ''}"></span></div>
-        ${atRef
-          ? '<div class="weapon-done">At or above the reference value</div>'
-          : `<div class="weapon-delta">${delta.toLocaleString()} XP to reference</div>`}`,
-        footerHtml: `<div class="weapon-actions value-editor-pair">
+        statusHtml: `<span class="weapon-progress-badge ${done ? 'complete' : ''}">${badge}</span>`,
+        bodyHtml: `<div class="weapon-xp-current"><span>Current XP</span><strong>${currentXp.toLocaleString()}</strong><small>of ${TARGET_XP.toLocaleString()} for Level ${MAX_WEAPON_LEVEL}</small></div>
+        <div class="weapon-bar"><span style="width:${pct}%" class="${done ? 'full' : ''}"></span></div>
+        ${nextLine}${handling}`,
+        footerHtml: `${levelControl}<div class="weapon-actions value-editor-pair">
           <input type="number" class="value-editor" id="xp-${encodeURIComponent(w.weapon)}" value="${currentXp}" min="0" step="1" aria-label="XP for ${esc(w.meta.name)}">
           <button type="button" class="set" data-value-submit data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" title="Set XP to the value above">${actionIcon('check')}Set</button>
-          <button type="button" class="ref mini" data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" data-value="100000" title="Set XP to 100,000">${actionIcon('refresh')}100k</button>
+          <button type="button" class="ref mini" data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" data-value="${TARGET_XP}" title="Set XP to 100,000 (Level 50)">${actionIcon('refresh')}100k</button>
         </div>`
       });
     }
@@ -425,6 +430,16 @@ async function setWeaponXp(encWeapon, xpValue) {
   loadWeaponXp();
 }
 
+async function setWeaponLevel(encWeapon) {
+  if (!_weaponLevels) return;
+  const select = document.getElementById(`lvl-${encWeapon}`);
+  const level = _weaponLevels.levels.find(l => l.level === Number(select && select.value));
+  if (!level) { setOperationFeedback('weaponXpOperationStatus', 'Choose a level from 1 to 50.', null, 'error'); return; }
+  await setWeaponXp(encWeapon, level.cumulativeXp);
+}
+
+// Batch preset: raise every weapon in the current filter to Level 50
+// (100,000 XP). Weapons already at or above 100,000 are skipped, never lowered.
 async function setAllToReference() {
   const filter = document.getElementById('weaponFilter').value;
   const q = document.getElementById('weaponXpSearch').value.trim();
@@ -432,10 +447,10 @@ async function setAllToReference() {
   if (q) targets = filterAndRank(targets, q, w => [w.meta.name, w.weapon, w.meta.cat]);
   if (!targets.length) { setOperationFeedback('weaponXpOperationStatus', 'No weapons are in the current filter.', null, 'info'); return; }
   const items = targets
-    .map(w => ({ scope: w.weapon, xp: 100000 }))
-    .filter(it => { const cur = _weaponXp.find(x => x.weapon === it.scope); return cur && cur.xp !== it.xp; });
-  if (!items.length) { setOperationFeedback('weaponXpOperationStatus', 'All matching weapons are already at 100,000 XP.', null, 'info'); return; }
-  if (!await confirmAction(`Sets ${items.length} weapon${items.length === 1 ? '' : 's'} to 100,000 XP in one batch.`, { title: 'Set weapon XP?', acceptLabel: 'Set weapon XP', icon: 'check' })) return;
+    .map(w => ({ scope: w.weapon, xp: TARGET_XP }))
+    .filter(it => { const cur = _weaponXp.find(x => x.weapon === it.scope); return cur && !(Number(cur.xp) >= it.xp); });
+  if (!items.length) { setOperationFeedback('weaponXpOperationStatus', 'All matching weapons are already at Level 50 or above.', null, 'info'); return; }
+  if (!await confirmAction(`Raises ${items.length} weapon${items.length === 1 ? '' : 's'} to Level 50 (100,000 XP) in one batch. Weapons already above 100,000 XP are left unchanged.`, { title: 'Raise weapons to level 50?', acceptLabel: 'Raise to level 50', icon: 'check' })) return;
   setOperationFeedback('weaponXpOperationStatus', `Updating ${items.length} weapon XP values…`, null, 'info');
   try {
     const r = await api('/weapon-xp/batch', {
@@ -450,5 +465,5 @@ async function setAllToReference() {
   }
 }
 
-expose({ WEAPON_META, loadPresets, renderPresets, clearPresetFilters, loadWeaponBuilds, renderWeaponBuildSelector, renderWeaponBuild, renderWeaponBuildRanking, selectWeaponBuild, addWeaponBuildPart, addMissingWeaponBuildBundle, addMissingForOwnedWeapons, loadWeaponXp, renderWeaponXp, clearWeaponXpFilters, setWeaponXp, setAllToReference });
+expose({ WEAPON_META, loadPresets, renderPresets, clearPresetFilters, loadWeaponBuilds, renderWeaponBuildSelector, renderWeaponBuild, renderWeaponBuildRanking, selectWeaponBuild, addWeaponBuildPart, addMissingWeaponBuildBundle, addMissingForOwnedWeapons, loadWeaponXp, renderWeaponXp, clearWeaponXpFilters, setWeaponXp, setWeaponLevel, setAllToReference });
 

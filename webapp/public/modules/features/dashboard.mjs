@@ -1,5 +1,6 @@
 import { FW, expose } from '../runtime.mjs';
 import { lifetimeSummaryHtml } from './lifetime-summary.mjs';
+import { characterSpeedLabel } from '../game-data.mjs';
 
 const { api, esc, technicalDetails, appIcon, actionIcon, readIntegerInput, setLocalBusy, setOperationFeedback, showLoading, setRenderedHtml, showToast, receiptHtml, CHARACTER_META, prestigeBonus, PRESTIGE_XP_CAP, WEAPON_META, userMessage, errorDetailHtml, loadErrorHtml, emptyStateHtml } = FW;
 function describeItem(...args) { return FW.describeItem(...args); }
@@ -62,7 +63,7 @@ function renderDashCharacter(character, loadout) {
     </div>
     <div class="dash-stats">
       <div><span class="k">Prestige Level</span><span class="v">${lvl}</span></div>
-      <div><span class="k">Walk / Sprint</span><span class="v">${meta.walk} / ${meta.sprint} m/s</span></div>
+      <div><span class="k">Speed</span><span class="v" title="Walk is measured (wiki); max sprint is the game's cap from the game files">${characterSpeedLabel(meta)}</span></div>
       <div class="char-xp-row" style="grid-column: 1 / -1">
         <span class="k">Character XP</span>
         <span class="v">${character.xp != null ? character.xp.toLocaleString() : 0}${xpCap != null ? ` <small>/ ${xpCap.toLocaleString()} cap</small>` : ''}</span>

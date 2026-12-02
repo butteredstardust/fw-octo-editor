@@ -52,6 +52,7 @@ async function mockApi(page, options = {}) {
     else if (pathname === '/api/inventory/catalog') body = options.inventoryCatalog || [];
     else if (pathname === '/api/weapon-xp') body = options.weaponXp || [];
     else if (pathname === '/api/weapon-xp/reference') body = options.weaponReference || {};
+    else if (pathname === '/api/weapon-levels') body = require('../../services/weaponLevels').getWeaponLevels();
     else if (pathname === '/api/repair') body = options.repair || { repair: null, iffs: [], destroyed: {} };
     else body = { success: true, added: true, afterIntegrity: { passed: true }, afterFk: { passed: true }, operationId: 'fixture-op', backupId: 'fixture-backup', ...(options.mutationResponse || {}) };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
@@ -1032,4 +1033,40 @@ test('batch weapon XP updates only the searched selection', async ({ page }) => 
     method: 'POST',
     body: { items: [{ scope: 'Scope.Weapon.RFL12', xp: 100000 }] }
   });
+});
+
+test('weapon XP cards show level, next-level XP and handling; Set level writes the level XP', async ({ page }) => {
+  const mutations = await mockApi(page, { weaponXp: [
+    { weapon: 'Scope.Weapon.RFL12', xp: 600 },
+    { weapon: 'Scope.Weapon.GRL01', xp: 100000 },
+    { weapon: 'Scope.Weapon.PST02', xp: 505000 }
+  ] });
+  await page.goto(`${baseURL}/#weapon-xp`);
+  const m4 = page.locator('.weapon-card', { hasText: 'M4A1' });
+  await expect(m4.locator('.weapon-progress-badge')).toHaveText('Lvl 2 / 50');
+  await expect(m4).toContainText('500 XP to Lvl 3');
+  await expect(m4).toContainText('99,400 XP to Level 50');
+  await expect(m4).toContainText('0.9978');
+  await expect(m4).not.toHaveClass(/done/);
+  const flat = page.locator('.weapon-card[data-weapon-scope="Scope.Weapon.GRL01"]');
+  await expect(flat).toContainText('No handling bonus');
+  await expect(flat).toHaveClass(/done/);
+  await expect(flat.locator('.weapon-progress-badge')).toHaveText('Lvl 50 / 50');
+  await m4.locator('.weapon-level-set select').selectOption('10');
+  await m4.locator('[data-action="set-weapon-level"]').click();
+  await expect.poll(() => mutations.length).toBe(1);
+  expect(mutations[0]).toMatchObject({ pathname: '/api/weapon-xp/Scope.Weapon.RFL12', method: 'PUT', body: { xp: 5790 } });
+});
+
+test('Raise to Level 50 skips weapons already at or above 100,000 XP', async ({ page }) => {
+  const mutations = await mockApi(page, { weaponXp: [
+    { weapon: 'Scope.Weapon.RFL12', xp: 600 },
+    { weapon: 'Scope.Weapon.PST02', xp: 505000 },
+    { weapon: 'Scope.Weapon.PST01', xp: 100000 }
+  ], mutationResponse: { updated: 1, failed: 0 } });
+  await page.goto(`${baseURL}/#weapon-xp`);
+  await page.locator('#setWeaponReferenceButton').click();
+  await page.locator('#appDialogAccept').click();
+  await expect.poll(() => mutations.length).toBe(1);
+  expect(mutations[0].body).toEqual({ items: [{ scope: 'Scope.Weapon.RFL12', xp: 100000 }] });
 });

@@ -20,6 +20,8 @@ visualizations to the Stats page and an internal modularization pass.
   order, one enabled skill per tier, and the point budget, and refunds delete
   the row. The canonical file is validated at load and was extracted
   out-of-repo (CUE4Parse); `express` remains the only runtime dependency.
+- `POST /api/characters/:id/skill-points` and a "Grant points" editor on the skill tree: adds N x 10,000 XP to the Scav's `DataWindow.Persistent` and `DataWindow.TugOfWar` XP (kept mirrored, one `BEGIN IMMEDIATE` transaction, exact-delta verification, a missing TugOfWar row is reported as a warning). Verified in-game (2026-12-02 probe: +100,000 Persistent XP raised points 43 -> 53). The existing Set XP control only sets prestige-cap progress (`DataWindow.Limit`) and is now labelled as such.
+- Gunhead heads can now be equipped from the skill tree. Verified in-game (2026-12-02): the equipped head is the head row with State 1 (exactly one at a time, SMG05 by default); `Characters.ActiveSkill` is no longer used for heads.
 - Stats page (`webapp/public/modules/features/stats.mjs`) now renders
   Chart.js visualizations — a faction combat-profile radar, a modded/unmodded
   weapons split, a territory-control stacked bar, and small-multiples panels
@@ -30,6 +32,27 @@ visualizations to the Stats page and an internal modularization pass.
   vendored into `webapp/public/vendor/` via the new `npm run vendor:chart`
   script and the vendored output is committed, so the shipped app still has
   a single runtime dependency (`express`) and no bundler.
+
+- Weapon levels 1-50 (Nov 2026 update). New `webapp/data/weapon-levels.canonical.json`
+  (extracted from the game's `DT_<wpn>_WeaponPartUnlocks` tables, build 27071276),
+  validated at boot by `webapp/services/weaponLevels.js` (`levelForXp()`), and a
+  read-only `GET /api/weapon-levels`. The Weapon XP page now shows each weapon's
+  "Lvl N / 50", XP to the next level and the handling multiplier (value
+  extracted, meaning inferred; "No handling bonus" for GRL00/GRL01/GRL02/PST07),
+  plus a per-weapon "Set level" control. The primary target is Level 50 (100,000
+  XP) and the batch button raises weapons to Level 50 without lowering any above
+  100,000. The per-weapon 100%-reference-save XP is no longer shown.
+- `webapp/data/prestige-levels.canonical.json` (extracted `DT_PrestigeLevels`) and
+  `webapp/test/gameDataTables.test.js` asserting `PRESTIGE_XP_CAP` against it.
+
+### Fixed
+- Base character stats were shuffled for three Scavs. Health is now the extracted
+  game value (Gunhead 2250, Bag Man 1500, Old Man 1000, Mask Man 1150, Shaman 900,
+  Scav Girl 800); walk speed is the wiki-measured value for the correct character;
+  sprint shows the game's max sprint cap, labelled "Max sprint". Character blurbs
+  were corrected and Gunhead's no-downed-state is noted.
+- Prestige XP caps at levels 20, 22 and 24 were wrong (now 151,100 / 204,000 /
+  275,300, matching the game's `DT_PrestigeLevels`).
 
 ### Changed
 - Apply prestige follows the game's post-update row set. `setPrestige`

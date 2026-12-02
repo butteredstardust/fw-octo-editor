@@ -1,0 +1,208 @@
+{
+ "schemaVersion": 1,
+ "gameBuild": "27071276",
+ "source": "/Game/FW/Player/Skills/DT_PrestigeLevels (RowStruct FWPrestigeLevel)",
+ "provenance": "extracted",
+ "levels": [
+  {
+   "level": 1,
+   "xpLimit": 8000
+  },
+  {
+   "level": 2,
+   "xpLimit": 9400
+  },
+  {
+   "level": 3,
+   "xpLimit": 11100
+  },
+  {
+   "level": 4,
+   "xpLimit": 13000
+  },
+  {
+   "level": 5,
+   "xpLimit": 15300
+  },
+  {
+   "level": 6,
+   "xpLimit": 17900
+  },
+  {
+   "level": 7,
+   "xpLimit": 20900
+  },
+  {
+   "level": 8,
+   "xpLimit": 24400
+  },
+  {
+   "level": 9,
+   "xpLimit": 28500
+  },
+  {
+   "level": 10,
+   "xpLimit": 33200
+  },
+  {
+   "level": 11,
+   "xpLimit": 38700
+  },
+  {
+   "level": 12,
+   "xpLimit": 45100
+  },
+  {
+   "level": 13,
+   "xpLimit": 52500
+  },
+  {
+   "level": 14,
+   "xpLimit": 61100
+  },
+  {
+   "level": 15,
+   "xpLimit": 71100
+  },
+  {
+   "level": 16,
+   "xpLimit": 82700
+  },
+  {
+   "level": 17,
+   "xpLimit": 96200
+  },
+  {
+   "level": 18,
+   "xpLimit": 111800
+  },
+  {
+   "level": 19,
+   "xpLimit": 130000
+  },
+  {
+   "level": 20,
+   "xpLimit": 151100
+  },
+  {
+   "level": 21,
+   "xpLimit": 175600
+  },
+  {
+   "level": 22,
+   "xpLimit": 204000
+  },
+  {
+   "level": 23,
+   "xpLimit": 237000
+  },
+  {
+   "level": 24,
+   "xpLimit": 275300
+  },
+  {
+   "level": 25,
+   "xpLimit": 318000
+  },
+  {
+   "level": 26,
+   "xpLimit": 356200
+  },
+  {
+   "level": 27,
+   "xpLimit": 398900
+  },
+  {
+   "level": 28,
+   "xpLimit": 446800
+  },
+  {
+   "level": 29,
+   "xpLimit": 500400
+  },
+  {
+   "level": 30,
+   "xpLimit": 560400
+  },
+  {
+   "level": 31,
+   "xpLimit": 627600
+  },
+  {
+   "level": 32,
+   "xpLimit": 702900
+  },
+  {
+   "level": 33,
+   "xpLimit": 787200
+  },
+  {
+   "level": 34,
+   "xpLimit": 881700
+  },
+  {
+   "level": 35,
+   "xpLimit": 987500
+  },
+  {
+   "level": 36,
+   "xpLimit": 1106000
+  },
+  {
+   "level": 37,
+   "xpLimit": 1238700
+  },
+  {
+   "level": 38,
+   "xpLimit": 1387300
+  },
+  {
+   "level": 39,
+   "xpLimit": 1553800
+  },
+  {
+   "level": 40,
+   "xpLimit": 1740300
+  },
+  {
+   "level": 41,
+   "xpLimit": 1949100
+  },
+  {
+   "level": 42,
+   "xpLimit": 2183000
+  },
+  {
+   "level": 43,
+   "xpLimit": 2445000
+  },
+  {
+   "level": 44,
+   "xpLimit": 2738400
+  },
+  {
+   "level": 45,
+   "xpLimit": 3067000
+  },
+  {
+   "level": 46,
+   "xpLimit": 3435000
+  },
+  {
+   "level": 47,
+   "xpLimit": 3847200
+  },
+  {
+   "level": 48,
+   "xpLimit": 4308900
+  },
+  {
+   "level": 49,
+   "xpLimit": 4826000
+  },
+  {
+   "level": 50,
+   "xpLimit": 5405100
+  }
+ ]
+}

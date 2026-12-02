@@ -40,9 +40,11 @@ function gunheadTree() {
   tree.characterKey = 'Gunhead';
   tree.tiers[0] = { tier: 1, name: 'Head Variant', drawback: 'None.', unlocked: true, skills: [] };
   tree.extras = [
-    { kind: 'head', tag: G + 'SMG05', name: 'APC9 Pro Head', description: 'default', cost: 0, free: true, owned: true, enabled: true, equipped: true },
-    { kind: 'head', tag: G + 'AK', name: 'AK Head', description: 'ak', cost: 1, free: false, owned: false, enabled: false, equipped: false },
-    { kind: 'head', tag: G + 'RPD', name: 'RPD Head', description: 'rpd', cost: 5, free: false, owned: true, enabled: true, equipped: false }
+    // In-game verified shape: AK bought + equipped (State 1), default APC9 row State 0.
+    { kind: 'head', tag: G + 'SMG05', name: 'APC9 Pro Head', description: 'default', cost: 0, free: true, owned: true, enabled: false, equipped: false },
+    { kind: 'head', tag: G + 'AK', name: 'AK Head', description: 'ak', cost: 1, free: false, owned: true, enabled: true, equipped: true },
+    { kind: 'head', tag: G + 'RPD', name: 'RPD Head', description: 'rpd', cost: 5, free: false, owned: true, enabled: false, equipped: false },
+    { kind: 'head', tag: G + 'AA12', name: 'AA12 Head', description: 'aa12', cost: 5, free: false, owned: false, enabled: false, equipped: false }
   ];
   return tree;
 }
@@ -161,17 +163,73 @@ test('Gunhead tier I shows the heads with owned and equipped state', async ({ pa
   await page.goto(`${baseURL}/#characters`);
   await page.locator('[data-action="show-character"]').click();
   const G = 'PlayerSkill.Gunhead.Head.';
-  await expect(page.locator('.sk-tier').first().locator('.sk-tile')).toHaveCount(3);
-  await expect(tile(page, G + 'SMG05')).toContainText('Equipped');
+  const headBtn = (name, op) => btn(page, G + name, op);
+  await expect(page.locator('.sk-tier').first().locator('.sk-tile')).toHaveCount(4);
+  await expect(tile(page, G + 'AK')).toContainText('Equipped');
+  await expect(tile(page, G + 'SMG05')).not.toContainText('Equipped');
   await expect(tile(page, G + 'SMG05')).toContainText('Free');
-  await expect(page.locator(`[data-action="skill-stage"][data-tag="${G}SMG05"]`)).toHaveCount(0);
+  await expect(page.locator(`[data-action="skill-stage"][data-tag="${G}SMG05"][data-op="refund"]`)).toHaveCount(0);
   await expect(tile(page, G + 'RPD')).toContainText('Owned');
-  await btn(page, G + 'AK', 'buy').click();
+  // The equipped head cannot be refunded; the explanation is on the control.
+  await expect(headBtn('AK', 'refund')).toHaveAttribute('aria-disabled', 'true');
+  await expect(headBtn('AK', 'refund')).toHaveAttribute('title', /Equip another head first/);
   await expect(page.locator('.sk-points-value')).toHaveText('38');
-  await btn(page, G + 'RPD', 'refund').click();
+
+  // Equip RPD: stages RPD on and the equipped AK off; only one tile shows Equipped.
+  await headBtn('RPD', 'equip').click();
+  await expect(tile(page, G + 'RPD')).toContainText('Equipped');
+  await expect(tile(page, G + 'AK')).not.toContainText('Equipped');
+  await expect(page.locator('.sk-pending')).toContainText('2 staged changes');
+  // AK is no longer equipped, so it can now be refunded, and buy AA12.
+  await expect(headBtn('AK', 'refund')).toHaveAttribute('aria-disabled', 'false');
+  await headBtn('AK', 'refund').click();
+  await headBtn('AA12', 'buy').click();
+  await expect(page.locator('.sk-points-value')).toHaveText('34');
   await page.locator('[data-action="apply-skill-tree"]').click();
   await expect.poll(() => mutations.length).toBe(1);
-  expect(mutations[0].body.skills).toEqual([{ tag: G + 'AK', owned: true, enabled: true }, { tag: G + 'RPD', owned: false, enabled: false }]);
+  const posted = mutations[0].body.skills;
+  const bySkillTag = Object.fromEntries(posted.map(x => [x.tag.slice(G.length), x]));
+  expect(Object.keys(bySkillTag).sort()).toEqual(['AA12', 'AK', 'RPD']);
+  expect(bySkillTag.RPD).toEqual({ tag: G + 'RPD', owned: true, enabled: true });
+  expect(bySkillTag.AK).toEqual({ tag: G + 'AK', owned: false, enabled: false });
+  expect(bySkillTag.AA12).toEqual({ tag: G + 'AA12', owned: true, enabled: false });
+});
+
+test('equipping the default head stages the swap and posts enabled flags', async ({ page }) => {
+  const mutations = await mockApi(page, gunheadTree(), [{ name: 'Pawn.Player.Gunhead', characterId: 'gun-1', level: 0, xp: 1 }]);
+  await page.goto(`${baseURL}/#characters`);
+  await page.locator('[data-action="show-character"]').click();
+  const G = 'PlayerSkill.Gunhead.Head.';
+  await btn(page, G + 'SMG05', 'equip').click();
+  await expect(tile(page, G + 'SMG05')).toContainText('Equipped');
+  await page.locator('[data-action="apply-skill-tree"]').click();
+  await expect.poll(() => mutations.length).toBe(1);
+  expect(mutations[0].body.skills).toEqual(expect.arrayContaining([
+    { tag: G + 'SMG05', owned: true, enabled: true },
+    { tag: G + 'AK', owned: true, enabled: false }
+  ]));
+  expect(mutations[0].body.skills).toHaveLength(2);
+});
+
+test('Grant points posts the points body and reports success', async ({ page }) => {
+  const mutations = await mockApi(page, girlTree(), girl);
+  await page.goto(`${baseURL}/#characters`);
+  await page.locator('[data-action="show-character"]').click();
+  await expect(page.locator('.sk-grant-help')).toContainText('10,000 XP');
+  await expect(page.locator('.sk-grant-help')).toContainText('Persistent');
+  await page.locator('#grant-points-input').fill('7');
+  await page.locator('[data-action="grant-skill-points"]').click();
+  await expect.poll(() => mutations.length).toBe(1);
+  expect(mutations[0]).toMatchObject({ pathname: '/api/characters/girl-1/skill-points', method: 'POST', body: { points: 7 } });
+  await expect(page.locator('#characterOperationStatus')).toContainText('Granted 7 skill points');
+});
+
+test('the Set XP control is labelled as prestige-cap progress, not skill points', async ({ page }) => {
+  await mockApi(page, girlTree(), girl);
+  await page.goto(`${baseURL}/#characters`);
+  await page.locator('[data-action="show-character"]').click();
+  await expect(page.locator('[data-action="set-detail-xp"]')).toHaveAttribute('title', /does not grant skill points/i);
+  await expect(page.locator('.char-detail-actions')).toContainText('Prestige XP progress');
 });
 
 test('skill tree stays contained and keyboard operable on a phone', async ({ page }) => {

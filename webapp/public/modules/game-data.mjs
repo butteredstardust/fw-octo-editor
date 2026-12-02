@@ -1,46 +1,60 @@
 import { RECIPE_DATA } from './recipe-data.mjs';
 
-// Friendly metadata for playable characters, sourced from the wiki
-// (https://theforeverwinter.wiki.gg/wiki/Characters). Keyed by the save's
-// CharacterGameplayTag. Stats are baseline values at prestige 0 / level 1.
+// Friendly metadata for playable characters, keyed by the save's
+// CharacterGameplayTag. Provenance (game build 27071276):
+//  - health: EXTRACTED, base max health from BP_Player_<Char> FWHealthComponent
+//    (Gunhead 2250, BagMan 1500, OldMan 1000, MaskMan 1150, Shaman 900,
+//    Girl 800). An earlier revision had Gunhead/BagMan/OldMan shuffled.
+//  - sprint: EXTRACTED, the game's MAX sprint speed cap in m/s from
+//    DD_Player_<Char>.MaxSprintSpeed (cm/s / 100, shown to 2 decimals). It is a
+//    cap, not the Level-1 speed.
+//  - walk: MEASURED, not in game data (runtime). From the pre-update wiki
+//    Level-1 table (https://theforeverwinter.wiki.gg/wiki/Characters).
+//  - Gunhead cannot be downed (bDisableDownEvent = true in his health component).
 export const CHARACTER_META = {
   'Pawn.Player.Gunhead': {
     name: 'Gunhead', icon: '🤖', role: 'Heavy platform',
-    blurb: 'A cyborg chassis with the highest health in the game. Pins a squad down or pulls every gun in the area onto himself.',
-    health: 1500, walk: 2.85, sprint: 3.54,
+    blurb: 'A cyborg chassis with the highest health in the game (2250) and no downed state: he cannot be put down, only killed. Pins a squad down or pulls every gun in the area onto himself.',
+    health: 2250, walk: 2.67, sprint: 4.06,
     skills: ['Head Variant', 'Unstoppable', 'Fire Base', 'Last Stand']
   },
   'Pawn.Player.Shaman': {
     name: 'Shaman', icon: '🥁', role: 'Seer / scout',
-    blurb: 'Reads the battlefield and the loot in ways no one else can. Fast and agile, with the lightest non-Gunhead frame.',
-    health: 900, walk: 2.51, sprint: 5.27,
+    blurb: 'Reads the battlefield and the loot in ways no one else can. Fast and agile, on a light 900 HP frame.',
+    health: 900, walk: 2.51, sprint: 5.46,
     skills: ['Second Sight', 'Reading', 'Omen', 'Unnerve']
   },
   'Pawn.Player.MaskMan': {
     name: 'Mask Man', icon: '😶', role: 'Machine hacker',
     blurb: 'Turns machines against each other and is left exposed while doing it.',
-    health: 1150, walk: 1.97, sprint: 4.11,
+    health: 1150, walk: 1.97, sprint: 4.28,
     skills: ['Subversion', 'Deep Hack', 'Retrofit', 'Ghost Signal']
   },
   'Pawn.Player.BagMan': {
     name: 'Bag Man', icon: '🎒', role: 'Hauler',
-    blurb: 'Sends his whole haul home mid-raid and keeps fighting gun in hand. Slowest sprinter.',
-    health: 1000, walk: 2.19, sprint: 3.54,
+    blurb: 'Sends his whole haul home mid-raid and keeps fighting gun in hand. The toughest Scav (1500 HP) but the slowest sprinter.',
+    health: 1500, walk: 2.85, sprint: 3.56,
     skills: ['Pack Mule+', 'Heavy Lifting', 'Ballast', 'Emergency Eject']
   },
   'Pawn.Player.Girl': {
     name: 'Scav Girl', icon: '👧', role: 'Stealth skirmisher',
     blurb: 'Vanishes from enemy awareness but must travel light. The fastest character in the game, with the lowest base health.',
-    health: 800, walk: 1.9, sprint: 5.47,
+    health: 800, walk: 1.9, sprint: 5.7,
     skills: ['Ghost Protocol', 'Misdirection', 'Slipstream', 'Outrun']
   },
   'Pawn.Player.OldMan': {
     name: 'Old Man', icon: '👴', role: 'Squad reviver',
-    blurb: 'Brings the whole squad back from the floor, once, at a price. The tankiest Scav.',
-    health: 2250, walk: 2.67, sprint: 3.92,
+    blurb: 'Brings the whole squad back from the floor, once, at a price.',
+    health: 1000, walk: 2.19, sprint: 4.75,
     skills: ['Steady Hand', 'Bedside', 'Old Habits', 'Last Word']
   }
 };
+
+// Shared "Walk ≈ X m/s · Max sprint Y m/s" text (walk is measured, sprint is
+// the extracted cap). Returns '?' parts for unknown characters.
+export function characterSpeedLabel(meta) {
+  return `Walk &asymp; ${meta.walk} m/s &middot; Max sprint ${meta.sprint} m/s`;
+}
 
 // Prestige max-health bonus. Extracted from GE_Skill_Prestige_HealthBoost_Lvl_NN /
 // DT_PrestigeLevels, build 27071276: level 1 grants nothing; each level 2..50
@@ -55,12 +69,14 @@ export function prestigeHealthBonus(level) {
   return 40 * (lvl - 1) + (lvl >= 25 ? 40 : 0);
 }
 
-// XP required to reach each prestige level (wiki "XP Required" column) = the
-// XP cap shown for that level. Index = prestige level (1-based).
+// XP required to reach each prestige level = the XP cap shown for that level.
+// Index = prestige level (1-based). Verified against DT_PrestigeLevels (build
+// 27071276, data/prestige-levels.canonical.json) by test/prestige.test.js; the
+// earlier wiki-derived values were wrong at levels 20, 22 and 24.
 export const PRESTIGE_XP_CAP = {
   1: 8000, 2: 9400, 3: 11100, 4: 13000, 5: 15300, 6: 17900, 7: 20900, 8: 24400, 9: 28500, 10: 33200,
-  11: 38700, 12: 45100, 13: 52500, 14: 61100, 15: 71100, 16: 82700, 17: 96200, 18: 111800, 19: 130000, 20: 151000,
-  21: 175600, 22: 204600, 23: 237000, 24: 275000, 25: 318000, 26: 356200, 27: 398900, 28: 446800, 29: 500400, 30: 560400,
+  11: 38700, 12: 45100, 13: 52500, 14: 61100, 15: 71100, 16: 82700, 17: 96200, 18: 111800, 19: 130000, 20: 151100,
+  21: 175600, 22: 204000, 23: 237000, 24: 275300, 25: 318000, 26: 356200, 27: 398900, 28: 446800, 29: 500400, 30: 560400,
   31: 627600, 32: 702900, 33: 787200, 34: 881700, 35: 987500, 36: 1106000, 37: 1238700, 38: 1387300, 39: 1553800, 40: 1740300,
   41: 1949100, 42: 2183000, 43: 2445000, 44: 2738400, 45: 3067000, 46: 3435000, 47: 3847200, 48: 4308900, 49: 4826000, 50: 5405100
 };

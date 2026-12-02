@@ -7,7 +7,9 @@ const SKILLS_V2_DATA = require('../../data/skills-v2.canonical.json');
 // SkillV2 (Nov 2026 update): each Scav has 4 tiers + 10 passives (+ Gunhead
 // heads). Ownership is a CharacterSkills row (State 0 = owned/inactive,
 // 1 = enabled); there is no stored points counter -- points are derived from
-// UserSettings + Counter.XP (see computePoints). The canonical file is
+// UserSettings + Counter.XP (see computePoints). Gunhead heads follow the same
+// State rule but exactly ONE head is equipped (State 1) at a time (verified
+// in-game 2026-12-02); Characters.ActiveSkill is NOT used for heads. The canonical file is
 // extracted out-of-repo from the game's SkillV2 assets and validated at load
 // time so a corrupted/hand-edited copy fails fast at boot.
 
@@ -20,6 +22,7 @@ const HEAD_TAG_RE = /^PlayerSkill\.Gunhead\.Head\.[A-Z]+\d+$/;
 const FREE_HEAD_TAG = 'PlayerSkill.Gunhead.Head.SMG05';
 const PRESTIGE_PREFIX = 'PlayerSkill.Prestige.';
 const MAX_REQUEST_ENTRIES = 60;
+const MAX_GRANT_POINTS = 600;
 
 function fail(message, status = 422) {
   return Object.assign(new Error(message), { status });
@@ -126,6 +129,10 @@ function spentFor(model, ownedTags) {
 }
 
 // earned = legacy points (migration) + 1 per 10,000 XP gained since migration.
+// The newPoints rule is VERIFIED in-game (2026-12-02 probe): adding 100,000 to a
+// Scav's DataWindow.Persistent Counter.XP (and 200,000 to TugOfWar, which is
+// ignored) raised the displayed points 43 -> 53, i.e. +1 per 10,000 Persistent XP.
+// DataWindow.Limit (prestige-cap progress) does not grant points.
 // `minPoints` is the migration floor (Gunhead = 30). Unmigrated saves
 // (no LegacyXP/LegacyRate) earn only from raw XP.
 function computePoints({ legacyXp = null, legacyRate = null, minPoints = null, persistentXp = 0, spent = 0, fullTreeCost = 0 } = {}) {
@@ -199,6 +206,9 @@ function buildSkillTree(characterKey, rows, { characterId = null, gameplayTag = 
     enabled: rowMap.get(passive.tag) === 1,
     unlocked: index === 0 || owned.has(model.passives[index - 1].tag)
   }));
+  // Equipped head = the head row with State 1; with none, the free default.
+  const equippedHeads = new Set(model.extras.filter(extra => rowMap.get(extra.tag) === 1).map(extra => extra.tag));
+  if (model.extras.length && !equippedHeads.size) equippedHeads.add(FREE_HEAD_TAG);
   const extras = model.extras.map(extra => ({
     kind: extra.kind,
     tag: extra.tag,
@@ -207,8 +217,8 @@ function buildSkillTree(characterKey, rows, { characterId = null, gameplayTag = 
     cost: extra.cost,
     free: extra.free,
     owned: owned.has(extra.tag),
-    enabled: extra.free || rowMap.get(extra.tag) === 1,
-    equipped: !!activeSkill && extra.tag === activeSkill
+    enabled: equippedHeads.has(extra.tag),
+    equipped: equippedHeads.has(extra.tag)
   }));
   const prestigeRows = [];
   const otherRows = [];
@@ -224,7 +234,7 @@ function buildSkillTree(characterKey, rows, { characterId = null, gameplayTag = 
     tiers,
     passives,
     extras,
-    activeSkill: activeSkill || null,
+    activeSkill: activeSkill || null, // raw Characters.ActiveSkill, informational only
     prestigeRows,
     otherRows
   };
@@ -253,8 +263,8 @@ function normalizeRequest(model, requested) {
 // Decide the rows to insert/update/delete so the character ends in the
 // requested state, or throw {status:400|422}. Pure: no I/O.
 // `currentRows` = [{name,state}], `requested` = [{tag,owned,enabled?}],
-// `{ earned, activeSkill }` from the points calculation / Characters row.
-function planSkillTreeChange(characterKey, currentRows, requested, { earned = 0, activeSkill = null } = {}) {
+// `{ earned }` from the points calculation.
+function planSkillTreeChange(characterKey, currentRows, requested, { earned = 0 } = {}) {
   const model = getModel(characterKey);
   const entries = normalizeRequest(model, requested);
   const current = toRowMap(currentRows);
@@ -263,19 +273,30 @@ function planSkillTreeChange(characterKey, currentRows, requested, { earned = 0,
   const finalRows = new Map();
   for (const entry of model.tagMap.values()) if (current.has(entry.tag)) finalRows.set(entry.tag, current.get(entry.tag));
 
+  const refundedEquipped = [];
   for (const item of entries) {
     const meta = model.tagMap.get(item.tag);
     if (!item.owned) {
       if (meta.kind === 'head' && meta.free) throw fail(`${meta.name} is the free default head and cannot be removed`, 422);
-      if (meta.kind === 'head' && item.tag === activeSkill) throw fail(`${meta.name} is the currently equipped head and cannot be removed`, 422);
+      if (meta.kind === 'head' && current.get(item.tag) === 1) refundedEquipped.push(meta);
       finalRows.delete(item.tag);
-    } else if (meta.kind === 'skill') {
+    } else if (meta.kind === 'skill' || meta.kind === 'head') {
+      if (meta.kind === 'head' && meta.free && !current.has(item.tag) && item.enabled === undefined) continue; // implicit default, nothing to write
       const state = item.enabled === undefined ? (current.get(item.tag) || 0) : (item.enabled ? 1 : 0);
       finalRows.set(item.tag, state);
     } else {
-      finalRows.set(item.tag, 1); // passives and heads are always State 1
+      finalRows.set(item.tag, 1); // passives are always State 1
     }
   }
+
+  // Heads: exactly one equipped (State 1) in the final state.
+  const headTags = model.extras.map(extra => extra.tag);
+  const equippedHeads = headTags.filter(t => finalRows.get(t) === 1);
+  if (equippedHeads.length > 1) throw fail(`Only one head can be equipped at a time (${equippedHeads.map(t => model.tagMap.get(t).name).join(', ')})`, 422);
+  if (refundedEquipped.length && !equippedHeads.length) {
+    throw fail(`${refundedEquipped[0].name} is the currently equipped head and cannot be removed; unequip it first by equipping another head`, 422);
+  }
+  if (headTags.some(t => finalRows.has(t)) && !equippedHeads.length) finalRows.set(FREE_HEAD_TAG, 1); // fall back to the default head
 
   const ownedFinal = new Set(finalRows.keys());
   for (const extra of model.extras) if (extra.free) ownedFinal.add(extra.tag);
@@ -376,7 +397,7 @@ async function setSkillTree(key, characterId, skills) {
   const model = getModel(state.characterKey);
   const requestedEntries = normalizeRequest(model, skills);
   const before = buildSkillTree(state.characterKey, state.rows, { xp: state.xp, activeSkill: state.activeSkill });
-  const plan = planSkillTreeChange(state.characterKey, state.rows, requestedEntries, { earned: before.points.earned, activeSkill: state.activeSkill });
+  const plan = planSkillTreeChange(state.characterKey, state.rows, requestedEntries, { earned: before.points.earned });
   const total = plan.inserts.length + plan.updates.length + plan.deletes.length;
   if (!total) throw fail('No skill changes to apply', 400);
 
@@ -394,7 +415,10 @@ async function setSkillTree(key, characterId, skills) {
 
     const after = await runShell(dbPath, key, [`SELECT SkillName, State FROM CharacterSkills WHERE CharacterTypeID = ${cid} ORDER BY SkillName`]);
     const actual = new Map(after.map(row => { const [name, st] = row.trim().split('|'); return [name, Number.parseInt(st, 10)]; }));
-    const verified = requestedEntries.map(item => {
+    // Also verify rows the plan added on its own (e.g. the auto-equipped default head).
+    const verifyTags = [...requestedEntries.map(item => item.tag), ...[...plan.inserts, ...plan.updates].map(row => row.tag).filter(t => !requestedEntries.some(item => item.tag === t))];
+    const verified = verifyTags.map(tagName => {
+      const item = { tag: tagName };
       const expectState = plan.finalRows.get(item.tag);
       const have = actual.get(item.tag);
       const meta = model.tagMap.get(item.tag);
@@ -415,6 +439,64 @@ async function setSkillTree(key, characterId, skills) {
   });
 }
 
+const XP_COUNTER_SQL = (scopeSql, windowName) => `ScopeID = (SELECT NameID FROM Names WHERE Name = '${scopeSql}') AND WindowID = (SELECT NameID FROM Names WHERE Name = '${windowName}') AND CounterID = (SELECT NameID FROM Names WHERE Name = 'Counter.XP')`;
+
+// Adds `points` x 10,000 XP to the Scav's lifetime XP: DataWindow.Persistent
+// (the verified points counter) and DataWindow.TugOfWar (kept mirrored, as in
+// real saves). Never touches DataWindow.Limit or Scope.Player.
+async function grantSkillPoints(key, characterId, points) {
+  const dbPath = getSavePaths()[0];
+  const n = toInteger(points, 'points', { min: 1, max: MAX_GRANT_POINTS });
+  const delta = n * XP_PER_POINT;
+  const state = await loadCharacterState(dbPath, key, characterId);
+  const scope = sqlStr(`Scope.Character.${state.characterKey}`, 'scope');
+  const where = windowName => XP_COUNTER_SQL(scope, windowName);
+  const readValue = async windowName => {
+    const rows = await runShell(dbPath, key, [`SELECT Value FROM ScopedCounterValues WHERE ${where(windowName)}`]);
+    if (rows.length > 1) throw fail(`${windowName} has more than one XP row for ${state.characterKey}`, 422);
+    return rows.length ? parseNumber(rows[0]) : null;
+  };
+  const persistentBefore = await readValue('DataWindow.Persistent');
+  if (persistentBefore == null) throw fail(`No Persistent XP row exists for ${state.characterKey}; cannot grant skill points`, 422);
+  const tugBefore = await readValue('DataWindow.TugOfWar');
+  const warnings = [];
+  if (tugBefore == null) warnings.push('DataWindow.TugOfWar XP row is missing; only Persistent XP was updated.');
+
+  return withWriteReceipt(dbPath, key, async () => {
+    const statements = ['BEGIN IMMEDIATE',
+      `UPDATE ScopedCounterValues SET Value = Value + ${delta} WHERE ${where('DataWindow.Persistent')}`, 'SELECT changes()'];
+    if (tugBefore != null) statements.push(`UPDATE ScopedCounterValues SET Value = Value + ${delta} WHERE ${where('DataWindow.TugOfWar')}`, 'SELECT changes()');
+    statements.push('COMMIT');
+    const mutation = await runShell(dbPath, key, statements);
+    const changedRows = requireChangedRows(mutation[0], 1, 'Persistent XP update') + (tugBefore != null ? requireChangedRows(mutation[1], 1, 'TugOfWar XP update') : 0);
+
+    const persistentAfter = await readValue('DataWindow.Persistent');
+    if (persistentAfter !== persistentBefore + delta) throw fail('Persistent XP verification failed', 422);
+    let tugAfter = null;
+    if (tugBefore != null) {
+      tugAfter = await readValue('DataWindow.TugOfWar');
+      if (tugAfter !== tugBefore + delta) throw fail('TugOfWar XP verification failed', 422);
+    }
+    const after = await loadCharacterState(dbPath, key, characterId);
+    const summary = buildSkillTree(after.characterKey, after.rows, { xp: after.xp }).points;
+    return {
+      characterId: state.cid,
+      pointsGranted: n,
+      xpAdded: delta,
+      changedRows,
+      warnings,
+      points: summary,
+      targetVerification: {
+        characterId: state.cid,
+        counter: 'Counter.XP',
+        persistent: { before: persistentBefore, after: persistentAfter },
+        tugOfWar: tugBefore == null ? null : { before: tugBefore, after: tugAfter },
+        passed: true
+      }
+    };
+  });
+}
+
 function getCanonicalTagSet(characterKey) {
   return new Set(getModel(characterKey).tagMap.keys());
 }
@@ -428,5 +510,7 @@ module.exports = {
   planSkillTreeChange,
   getCanonicalTagSet,
   getSkillTree,
-  setSkillTree
+  setSkillTree,
+  grantSkillPoints,
+  MAX_GRANT_POINTS
 };

@@ -67,6 +67,11 @@
     .weapon-bar > span { display: block; height: 100%; background: linear-gradient(90deg,var(--teal),var(--teal-soft)); }
     .weapon-bar > span.full { background: linear-gradient(90deg,var(--green-border),var(--green)); }
     .weapon-done { color: var(--green); font-size: 0.78rem; }
+    .weapon-handling { color:var(--text-2); font-size:.74rem; }
+    .weapon-handling b { color:var(--text); font-variant-numeric:tabular-nums; }
+    .weapon-level-set { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem; align-items:center; margin-bottom:.4rem; }
+    .weapon-level-set select { width:100%; min-width:0; background:var(--surface-2); color:var(--text); border:1px solid var(--gunmetal); border-radius:5px; padding:.3rem .5rem; }
+    .weapon-level-set button { white-space:nowrap; }
     .weapon-delta { color: var(--amber-warn); font-size: 0.78rem; }
     .weapon-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:.4rem; align-items:center; }
     .weapon-actions input[type=number] { width:100%; min-width:0; background:var(--surface-2); color:var(--text); border:1px solid var(--gunmetal); border-radius:5px; padding:.3rem .5rem; }
@@ -85,6 +90,10 @@
     .sk-bar { height:.55rem; margin:.5rem 0; border-radius:999px; background:var(--progress-bg); border:1px solid var(--gunmetal-dark); overflow:hidden; }
     .sk-bar-fill { display:block; height:100%; background:var(--teal-soft); }
     .sk-points-break { color:var(--text-2); font-size:.78rem; }
+    .sk-grant { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.6rem; }
+    .sk-grant-label { display:flex; align-items:center; gap:.4rem; color:var(--text-2); font-size:.78rem; }
+    .sk-grant-input { width:5.5rem; }
+    .sk-grant-help { flex-basis:100%; color:var(--text-2); font-size:.72rem; }
     .sk-points-break b { color:var(--text); }
     .sk-after { color:var(--amber-warn); }
     .sk-note { margin-top:.5rem; padding:.4rem .6rem; border:1px solid var(--warn-border); border-radius:6px; background:var(--warn-bg); color:var(--amber-warn); font-size:.76rem; }

@@ -48,7 +48,8 @@ Read this before editing the webapp or save files. The **webapp** is the only su
 ### Key technical facts
 - Save is an encrypted SQLite3MC database (`cipher_compatibility = 3`).
 - Character prestige = `Characters.Level` + `CharacterSkills` rows `PlayerSkill.Prestige.Health.02`..`Health.<Level>` (all State 1, nothing above the level, no `SpeedBuff` rows — the game's Nov 2026 migration deleted them; `setPrestige` deletes any it finds). Rule + provenance in `services/save/prestige-rule.js`. The prestige HP shown in the UI (`prestigeHealthBonus` in `game-data.mjs`: +40 per level 2..50, +80 at level 25, extracted from the game files) is approximate because an extra per-level `HealthModifier` is not modelled.
-- SkillV2 (Nov 2026 update): the legacy skill tree was deleted by the game's migration; each Scav has 4 tiers + 10 passives (+ Gunhead heads), defined in `data/skills-v2.canonical.json`. Ownership = a `CharacterSkills` row named by the canonical tag (`Skill.SkillId.V2.<Key>.<Name>`, Gunhead heads `PlayerSkill.Gunhead.Head.*`); State 0 = owned/inactive, 1 = enabled (passives and heads are always 1); no row = not owned. Refund = delete the row. Rules: tier N needs any tier N-1 skill owned, passive Pn needs P(n-1), one enabled skill per tier, the free head SMG05 and the equipped head cannot be removed. There is no points counter: `earned = max(floor(LegacyXP/LegacyRate), MinPoints) + floor(max(0, PersistentXP - LegacyXP)/10000)` from `UserSettings` `SkillV2.*` rows + `Counter.XP` (`DataWindow.Persistent`); `available = earned - sum(cost of owned tags)`. Prestige no longer resets skills. Logic lives in `services/save/skills.js`.
+- SkillV2 (Nov 2026 update): the legacy skill tree was deleted by the game's migration; each Scav has 4 tiers + 10 passives (+ Gunhead heads), defined in `data/skills-v2.canonical.json`. Ownership = a `CharacterSkills` row named by the canonical tag (`Skill.SkillId.V2.<Key>.<Name>`, Gunhead heads `PlayerSkill.Gunhead.Head.*`); State 0 = owned/inactive, 1 = enabled (passives are always 1); Gunhead heads use the same State rule but exactly ONE head is equipped (State 1) at a time, with `PlayerSkill.Gunhead.Head.SMG05` as the default when no head row is State 1 (verified in-game 2026-12-02: equipping AK inserted AK State 1 and flipped SMG05 to 0; `Characters.ActiveSkill` is not used for heads); no row = not owned. Refund = delete the row. Rules: tier N needs any tier N-1 skill owned, passive Pn needs P(n-1), one enabled skill per tier, the free head SMG05 and the equipped head cannot be removed, two equipped heads are rejected, and the plan auto-equips SMG05 if a change would leave none equipped. There is no points counter: `earned = max(floor(LegacyXP/LegacyRate), MinPoints) + floor(max(0, PersistentXP - LegacyXP)/10000)` from `UserSettings` `SkillV2.*` rows + `Counter.XP` (`DataWindow.Persistent`; verified in-game 2026-12-02: +100,000 Persistent XP raised a Scav's points 43 -> 53, TugOfWar is not used, and `DataWindow.Limit` - what `/xp` writes - grants no points); `available = earned - sum(cost of owned tags)`. Prestige no longer resets skills. Logic lives in `services/save/skills.js`.
+- Weapon levels (Nov 2026 update): all 51 weapons share one 50-level curve - cumulative weapon XP per level (L1 = 0, L2 = 550, ... L50 = 100,000) plus a per-level handling multiplier (1.0 at L1 to 0.75 at L50; meaning inferred from the exe's `HandlingMultiplier`/`ScatterMultiplier`, GRL00/GRL01/GRL02/PST07 are flat 1.0). Extracted from each `DT_<wpn>_WeaponPartUnlocks` table into `data/weapon-levels.canonical.json`; loaded + validated at boot by `services/weaponLevels.js` (`levelForXp()`), served by `GET /api/weapon-levels`. Part unlock thresholds in `weapon-builds.canonical.json` were verified identical (269/269) for build 27071276. Weapon XP page target = Level 50 = 100,000 XP (the old 100%-reference-save XP is no longer a UI target; `/api/weapon-xp/reference` remains). Base character stats (health/max sprint) are extracted per character in `game-data.mjs` `CHARACTER_META` (walk is wiki-measured); prestige XP caps are verified against `data/prestige-levels.canonical.json`.
 - Character XP = `ScopedCounterValues` resolved through `Names`. Never reuse numeric IDs across saves.
 - **Water** = `Currencies.RowName='WaterBarrels'`; **Credits** = `Currencies.RowName='TestCurrency'`.
 - Hub unlocks = `PlayerUpgrades.UpgradeTag` rows (`Permanent=0`). Include full prerequisite chains.
@@ -100,7 +101,7 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | Character | `#character/:id` | Details, XP, skills |
 | Weapon Builds | `#weapon-builds` | BIS recommendations, add missing parts for owned weapons |
 | Presets | `#presets` | Saved weapon/rig configurations with EXR preview correlation |
-| Weapon XP | `#weapon-xp` | Per-weapon XP, reference baselines, batch set |
+| Weapon XP | `#weapon-xp` | Per-weapon level (1-50), XP, handling multiplier, set XP / set level, batch raise to Level 50 |
 | Vendors | `#vendors` | Faction scores + trader unlocks |
 | Stats | `#stats` | Read-only lifetime combat/progression stats: kills/deaths/damage by faction, per-character combat, per-map entry/extract/death, Tug-of-War territory control |
 | Hub Upgrades | `#hub-upgrades` | Innards terminals/welfare with prerequisite chains |
@@ -135,9 +136,10 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | PUT | `/api/characters/:id/level` | Set prestige level |
 | POST | `/api/characters/prestige` | Set Level + prestige Health rows (02..Level; deletes rows above and any SpeedBuff rows) |
 | GET | `/api/characters/:id/details` | XP + skills |
-| PUT | `/api/characters/:id/xp` | Set character XP |
+| PUT | `/api/characters/:id/xp` | Set character prestige-cap XP progress (`DataWindow.Limit`); does NOT grant skill points |
 | POST | `/api/characters/:id/skills` | Set skill states (existing rows only; used for prestige rows) |
 | GET | `/api/characters/:id/skill-tree` | SkillV2 tree merged with owned rows, derived points, Gunhead heads (read-only) |
+| POST | `/api/characters/:id/skill-points` | Grant skill points; body `{points}` (integer 1-600) adds `points x 10,000` XP to the Scav's `DataWindow.Persistent` and `DataWindow.TugOfWar` `Counter.XP` (mirrored; a missing TugOfWar row is a receipt warning); never touches `DataWindow.Limit` |
 | POST | `/api/characters/:id/skill-tree` | Buy/refund/enable SkillV2 skills; body `{skills:[{tag,owned,enabled}]}` (1-60 entries), validated against gating/order/budget rules |
 
 ### Progression
@@ -145,7 +147,8 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 |---|---|---|
 | GET/POST | `/api/hub-upgrades` | List / set hub upgrades |
 | GET | `/api/weapon-xp` | Weapon XP list |
-| GET | `/api/weapon-xp/reference` | 100% reference XP baselines |
+| GET | `/api/weapon-xp/reference` | 100% reference XP baselines (no longer used by the UI) |
+| GET | `/api/weapon-levels` | Read-only 50-level weapon curve: `{maxLevel, maxLevelXp, levels:[{level,cumulativeXp,handlingMultiplier}], flatHandlingWeapons}` (game data, no save access) |
 | POST | `/api/weapon-xp/batch` | Batch-set weapon XP |
 | PUT | `/api/weapon-xp/:weapon` | Set single weapon XP |
 | GET | `/api/presets` | Saved presets |

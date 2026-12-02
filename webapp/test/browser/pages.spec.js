@@ -32,6 +32,7 @@ async function mockApi(page) {
     else if (pathname === '/api/presets') body = { weapons: [], rigs: [], summary: { weaponPresets: 0, rigPresets: 0, activeWeaponPreset: null } };
     else if (pathname === '/api/weapon-builds') body = { categories: [], weapons: [] };
     else if (pathname === '/api/weapon-xp/reference') body = {};
+    else if (pathname === '/api/weapon-levels') body = require('../../services/weaponLevels').getWeaponLevels();
     else if (pathname === '/api/stats') body = { player: { kills: 12, deaths: 3, extractions: 9, downed: 1, attacks: 20, xp: 500 }, damage: { Europa: { damage: 1000, kills: 5 }, UnknownFaction: { damage: 250, kills: 2 } }, factions: { Europa: { attacks: 10, kills: 5 }, UnknownFaction: { attacks: 4, kills: 2 } }, characters: { Gunhead: { kills: 8, extractions: 6, deaths: 2 }, UnknownCharacter: { kills: 1, extractions: 1, deaths: 0 } }, maps: [{ map: 'L_AshenMesa_WP', entry: 10, extract: 7, death: 4 }], territory: [{ location: 'AshenMesa', factions: { Europa: .6, UnknownFaction: .4 } }] };
     else if (pathname === '/api/backups') body = [];
     else if (pathname === '/api/settings') body = { activeSaveDir: 'fixture', defaultSaveDir: 'fixture', keySource: 'resource' };

@@ -1,0 +1,269 @@
+{
+ "schemaVersion": 1,
+ "gameBuild": "27071276",
+ "source": "/Game/FW/Weapons/Weapon_V2/<Class>/<Wpn>/DT_<Wpn>_WeaponPartUnlocks (51 tables, RowStruct /Script/ForeverWinter.FWWeaponLevel)",
+ "provenance": {
+  "cumulativeXp": "extracted - identical in all 51 DT_<wpn>_WeaponPartUnlocks tables; cumulative weapon XP needed to reach the level (L1 = 0, L50 = 100000).",
+  "handlingMultiplier": "extracted value, INFERRED meaning - two trailing floats per row (always equal) not named in the usmap; the exe exposes HandlingMultiplier/ScatterMultiplier outputs. 1.0 at L1 falling to 0.75 at L50; lower = better.",
+  "partUnlocks": "webapp/data/weapon-builds.canonical.json part thresholds were compared against the game tables for build 27071276: 269/269 identical.",
+  "regenerate": ".temp/iostore/scripts/parse_weapon_levels.py (out-of-repo; retoc + CUE4Parse)"
+ },
+ "levels": [
+  {
+   "level": 1,
+   "cumulativeXp": 0,
+   "handlingMultiplier": 1
+  },
+  {
+   "level": 2,
+   "cumulativeXp": 550,
+   "handlingMultiplier": 0.9978
+  },
+  {
+   "level": 3,
+   "cumulativeXp": 1100,
+   "handlingMultiplier": 0.9956
+  },
+  {
+   "level": 4,
+   "cumulativeXp": 1680,
+   "handlingMultiplier": 0.9933
+  },
+  {
+   "level": 5,
+   "cumulativeXp": 2285,
+   "handlingMultiplier": 0.9911
+  },
+  {
+   "level": 6,
+   "cumulativeXp": 2920,
+   "handlingMultiplier": 0.9889
+  },
+  {
+   "level": 7,
+   "cumulativeXp": 3585,
+   "handlingMultiplier": 0.9867
+  },
+  {
+   "level": 8,
+   "cumulativeXp": 4285,
+   "handlingMultiplier": 0.9844
+  },
+  {
+   "level": 9,
+   "cumulativeXp": 5020,
+   "handlingMultiplier": 0.9822
+  },
+  {
+   "level": 10,
+   "cumulativeXp": 5790,
+   "handlingMultiplier": 0.98
+  },
+  {
+   "level": 11,
+   "cumulativeXp": 6595,
+   "handlingMultiplier": 0.977
+  },
+  {
+   "level": 12,
+   "cumulativeXp": 7440,
+   "handlingMultiplier": 0.974
+  },
+  {
+   "level": 13,
+   "cumulativeXp": 8325,
+   "handlingMultiplier": 0.971
+  },
+  {
+   "level": 14,
+   "cumulativeXp": 9255,
+   "handlingMultiplier": 0.968
+  },
+  {
+   "level": 15,
+   "cumulativeXp": 10230,
+   "handlingMultiplier": 0.965
+  },
+  {
+   "level": 16,
+   "cumulativeXp": 11250,
+   "handlingMultiplier": 0.962
+  },
+  {
+   "level": 17,
+   "cumulativeXp": 12320,
+   "handlingMultiplier": 0.959
+  },
+  {
+   "level": 18,
+   "cumulativeXp": 13445,
+   "handlingMultiplier": 0.956
+  },
+  {
+   "level": 19,
+   "cumulativeXp": 14625,
+   "handlingMultiplier": 0.953
+  },
+  {
+   "level": 20,
+   "cumulativeXp": 15860,
+   "handlingMultiplier": 0.95
+  },
+  {
+   "level": 21,
+   "cumulativeXp": 17155,
+   "handlingMultiplier": 0.945
+  },
+  {
+   "level": 22,
+   "cumulativeXp": 18515,
+   "handlingMultiplier": 0.94
+  },
+  {
+   "level": 23,
+   "cumulativeXp": 19940,
+   "handlingMultiplier": 0.935
+  },
+  {
+   "level": 24,
+   "cumulativeXp": 21435,
+   "handlingMultiplier": 0.93
+  },
+  {
+   "level": 25,
+   "cumulativeXp": 23000,
+   "handlingMultiplier": 0.925
+  },
+  {
+   "level": 26,
+   "cumulativeXp": 24645,
+   "handlingMultiplier": 0.92
+  },
+  {
+   "level": 27,
+   "cumulativeXp": 26370,
+   "handlingMultiplier": 0.915
+  },
+  {
+   "level": 28,
+   "cumulativeXp": 28175,
+   "handlingMultiplier": 0.91
+  },
+  {
+   "level": 29,
+   "cumulativeXp": 30070,
+   "handlingMultiplier": 0.905
+  },
+  {
+   "level": 30,
+   "cumulativeXp": 32060,
+   "handlingMultiplier": 0.9
+  },
+  {
+   "level": 31,
+   "cumulativeXp": 34145,
+   "handlingMultiplier": 0.895
+  },
+  {
+   "level": 32,
+   "cumulativeXp": 36330,
+   "handlingMultiplier": 0.89
+  },
+  {
+   "level": 33,
+   "cumulativeXp": 38620,
+   "handlingMultiplier": 0.885
+  },
+  {
+   "level": 34,
+   "cumulativeXp": 41025,
+   "handlingMultiplier": 0.88
+  },
+  {
+   "level": 35,
+   "cumulativeXp": 43545,
+   "handlingMultiplier": 0.875
+  },
+  {
+   "level": 36,
+   "cumulativeXp": 46190,
+   "handlingMultiplier": 0.87
+  },
+  {
+   "level": 37,
+   "cumulativeXp": 48960,
+   "handlingMultiplier": 0.865
+  },
+  {
+   "level": 38,
+   "cumulativeXp": 51865,
+   "handlingMultiplier": 0.86
+  },
+  {
+   "level": 39,
+   "cumulativeXp": 54915,
+   "handlingMultiplier": 0.855
+  },
+  {
+   "level": 40,
+   "cumulativeXp": 58110,
+   "handlingMultiplier": 0.85
+  },
+  {
+   "level": 41,
+   "cumulativeXp": 61460,
+   "handlingMultiplier": 0.84
+  },
+  {
+   "level": 42,
+   "cumulativeXp": 64975,
+   "handlingMultiplier": 0.83
+  },
+  {
+   "level": 43,
+   "cumulativeXp": 68660,
+   "handlingMultiplier": 0.82
+  },
+  {
+   "level": 44,
+   "cumulativeXp": 72525,
+   "handlingMultiplier": 0.81
+  },
+  {
+   "level": 45,
+   "cumulativeXp": 76580,
+   "handlingMultiplier": 0.8
+  },
+  {
+   "level": 46,
+   "cumulativeXp": 80830,
+   "handlingMultiplier": 0.79
+  },
+  {
+   "level": 47,
+   "cumulativeXp": 85285,
+   "handlingMultiplier": 0.78
+  },
+  {
+   "level": 48,
+   "cumulativeXp": 89960,
+   "handlingMultiplier": 0.77
+  },
+  {
+   "level": 49,
+   "cumulativeXp": 94860,
+   "handlingMultiplier": 0.76
+  },
+  {
+   "level": 50,
+   "cumulativeXp": 100000,
+   "handlingMultiplier": 0.75
+  }
+ ],
+ "flatHandlingWeapons": [
+  "GRL00",
+  "GRL01",
+  "GRL02",
+  "PST07"
+ ]
+}
