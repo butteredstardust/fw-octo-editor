@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-08-03T08:22:19.584Z",
+  "generatedAt": "2026-12-02T12:28:33.937316+00:00",
+  "gameBuild": "27071276",
   "counts": {
-    "workshop": 37,
+    "workshop": 38,
     "munitions": 23,
     "upgrades": 36,
-    "components": 332,
+    "components": 335,
     "unsupportedComponents": 0,
     "unsupportedProducts": 0
   },
@@ -18,6 +19,436 @@
         "5.45x39mm Cryo Ammo1",
         "5.45x39mm Cryo Ammo2"
       ]
+    }
+  ],
+  "admittedRecipes": [
+    {
+      "id": "DroneComponent_Inventory.Item.RareLoot_28_MilitaryCables",
+      "name": "Military Cables"
+    }
+  ],
+  "skippedRecipes": [
+    {
+      "id": "Recipe.CRW01.Ammo.01",
+      "name": "Fixed Machinegun Ammo Housing",
+      "reason": "Unreleased crew-weapon content"
+    },
+    {
+      "id": "Recipe.CRW01.Barrel.01",
+      "name": "Fixed Machinegun Main Weapon System",
+      "reason": "Unreleased crew-weapon content"
+    },
+    {
+      "id": "Recipe.CRW02.Ammo.01",
+      "name": "Fixed Grenade Launcher Ammo Housing",
+      "reason": "Unreleased crew-weapon content"
+    },
+    {
+      "id": "Recipe.CRW02.Barrel.01",
+      "name": "Fixed Grenade Launcher Main Weapon System",
+      "reason": "Unreleased crew-weapon content"
+    },
+    {
+      "id": "Grenade_Smoke",
+      "name": "Smoke Grenade",
+      "reason": "Missing writable catalog entries",
+      "itemIds": [
+        "Item.Ammo.SmokeGrenade"
+      ]
+    }
+  ],
+  "durationChanges": [
+    {
+      "id": "20mm Turret1",
+      "gameRow": "Rig_Turret",
+      "previousSeconds": 900,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Adrenaline Stim1",
+      "gameRow": "Adrenaline",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Advanced First Aid Kit1",
+      "gameRow": "LargeMeds",
+      "previousSeconds": 1,
+      "craftSeconds": 5,
+      "boosterSeconds": 1.6666666
+    },
+    {
+      "id": "Advanced Navigation Device1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_20_MilitaryComputer",
+      "previousSeconds": 600,
+      "craftSeconds": 120,
+      "boosterSeconds": 50
+    },
+    {
+      "id": "AT-43 MASS1",
+      "gameRow": "HRF05",
+      "previousSeconds": 3600,
+      "craftSeconds": 1800,
+      "boosterSeconds": 600
+    },
+    {
+      "id": "Construction Drone1",
+      "gameRow": "Drone_Construction",
+      "previousSeconds": 1800,
+      "craftSeconds": 900,
+      "boosterSeconds": 300
+    },
+    {
+      "id": "CPU1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_9_CPU",
+      "previousSeconds": 600,
+      "craftSeconds": 60,
+      "boosterSeconds": 20
+    },
+    {
+      "id": "Electric Motor1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_31_ElectricMotor",
+      "previousSeconds": 600,
+      "craftSeconds": 120,
+      "boosterSeconds": 40
+    },
+    {
+      "id": "Eurasian IFF Chip LVL31",
+      "gameRow": "EurasiaIFF_LVL3",
+      "previousSeconds": 900,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Europan IFF Chip LVL31",
+      "gameRow": "EuropaIFF_LVL3",
+      "previousSeconds": 900,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Euruskan IFF Chip LVL31",
+      "gameRow": "EuruskaIFF_LVL3",
+      "previousSeconds": 900,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Exo Stamina Equipment1",
+      "gameRow": "ExoLegs",
+      "previousSeconds": 1800,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Fertilizer1",
+      "gameRow": "Refinery_Fertilizer",
+      "previousSeconds": 900,
+      "craftSeconds": 30,
+      "boosterSeconds": 10
+    },
+    {
+      "id": "Food Tin1",
+      "gameRow": "Food_FoodTin",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Gunpowder1",
+      "gameRow": "Refinery_Gunpowder",
+      "previousSeconds": 900,
+      "craftSeconds": 30,
+      "boosterSeconds": 10
+    },
+    {
+      "id": "Heavy-Duty Trauma Kit1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_85_AdvancedMedicalTools",
+      "previousSeconds": 600,
+      "craftSeconds": 150,
+      "boosterSeconds": 50
+    },
+    {
+      "id": "IED1",
+      "gameRow": "Rig_IED",
+      "previousSeconds": 300,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Military Codebreaker1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_98_Militarycodebreaker",
+      "previousSeconds": 900,
+      "craftSeconds": 150,
+      "boosterSeconds": 50
+    },
+    {
+      "id": "MRE1",
+      "gameRow": "Food_MRE",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Organoid Networking Board1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_97_AdvancedNetworkboard",
+      "previousSeconds": 600,
+      "craftSeconds": 150,
+      "boosterSeconds": 50
+    },
+    {
+      "id": "Pneumatic Jump1",
+      "gameRow": "Rig_Jumpkit",
+      "previousSeconds": 900,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Power Cell1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_133_PowerCell",
+      "previousSeconds": 300,
+      "craftSeconds": 90,
+      "boosterSeconds": 30
+    },
+    {
+      "id": "Processor Board1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_18_Processorboard",
+      "previousSeconds": 300,
+      "craftSeconds": 60,
+      "boosterSeconds": 20
+    },
+    {
+      "id": "Recovery Drone1",
+      "gameRow": "Drone_Recovery",
+      "previousSeconds": 3600,
+      "craftSeconds": 900,
+      "boosterSeconds": 300
+    },
+    {
+      "id": "Rig Light1",
+      "gameRow": "Rig_Light",
+      "previousSeconds": 60,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Sentient Drill1",
+      "gameRow": "DroneComponent_Inventory.Item.RareLoot_47_SentientDrill",
+      "previousSeconds": 600,
+      "craftSeconds": 90,
+      "boosterSeconds": 30
+    },
+    {
+      "id": "Small First Aid Kit1",
+      "gameRow": "SmallMeds",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Tactical Camera1",
+      "gameRow": "Rig_TacticalCamera",
+      "previousSeconds": 900,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Water Canteen1",
+      "gameRow": "Food_WaterCanteen",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": ".308 Ammo1",
+      "gameRow": "Ammo_308win",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": ".357 Magnum Ammo1",
+      "gameRow": "Ammo_357",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": ".45 ACP Ammo1",
+      "gameRow": "Ammo_45acp",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": ".50 BMG1",
+      "gameRow": "Ammo_50cal",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": ".50 PST Ammo1",
+      "gameRow": "50PST_Ammo",
+      "previousSeconds": 1,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "12-Gauge Buckshot1",
+      "gameRow": "Ammo_12G",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "12.7x55mm Subsonic Ammo1",
+      "gameRow": "Ammo_12Subsonic",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "20x105mm Anti-Tank1",
+      "gameRow": "Ammo_20mm",
+      "previousSeconds": 900,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "40mm Grenade1",
+      "gameRow": "Ammo_40HE",
+      "previousSeconds": 900,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "5.45x39mm Ammo1",
+      "gameRow": "Ammo_545",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "5.45x39mm Cryo Ammo1",
+      "gameRow": "DA_CigarettesForCryo545",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "5.45x39mm Cryo Ammo2",
+      "gameRow": "DA_WhiskeyForCryo545",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "5.56x45mm Ammo1",
+      "gameRow": "Ammo_556",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "5.7x28mm Ammo1",
+      "gameRow": "Ammo_57",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "7.62x39mm Ammo1",
+      "gameRow": "Ammo_762",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "7.62x54mmR Ammo1",
+      "gameRow": "Ammo_54mmR",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "9x19mm Ammo1",
+      "gameRow": "Ammo_9mm",
+      "previousSeconds": 1,
+      "craftSeconds": 0,
+      "boosterSeconds": null
+    },
+    {
+      "id": "Cluster Grenade1",
+      "gameRow": "Grenade_Cluster",
+      "previousSeconds": 1,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Decoy Grenade1",
+      "gameRow": "Grenade.Noise",
+      "previousSeconds": 1,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Frag Grenade1",
+      "gameRow": "Grenade_Frag",
+      "previousSeconds": 1,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Item Extraction Beacon1",
+      "gameRow": "AntiBossDroneSummon",
+      "previousSeconds": 1,
+      "craftSeconds": 3600,
+      "boosterSeconds": 1200
+    },
+    {
+      "id": "Signal Scrambler Grenade1",
+      "gameRow": "Grenade_Faction",
+      "previousSeconds": 1,
+      "craftSeconds": 600,
+      "boosterSeconds": 200
+    },
+    {
+      "id": "Special Units DetPack1",
+      "gameRow": "AntiBossC4",
+      "previousSeconds": 1,
+      "craftSeconds": 3600,
+      "boosterSeconds": 1200
+    }
+  ],
+  "skippedUpgrades": [
+    {
+      "tag": "Hub.Upgrade.Category.TransRoom.01",
+      "water": 2,
+      "credits": 2,
+      "reason": "Placeholder with no item requirements"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.TransRoom.02",
+      "water": 2,
+      "credits": 2,
+      "reason": "Placeholder with no item requirements"
+    },
+    {
+      "tag": "Hub.Upgrade.Category.TransRoom.03",
+      "water": 2,
+      "credits": 2,
+      "reason": "Placeholder with no item requirements"
+    }
+  ],
+  "productIdChanges": [
+    {
+      "recipeId": "IED1",
+      "previousItemId": "IEDxplosive",
+      "itemId": "RIG_EQUIPMENT_IED",
+      "reason": "The recipe produces IED Equipment, which the catalog resolves on DamagedWeapons using DanglyDetailsData. IEDxplosive is a separate Items row."
     }
   ]
 }

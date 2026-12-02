@@ -2,7 +2,7 @@ import { FW, expose } from '../runtime.mjs';
 import { entityCard } from '../card-ui.mjs';
 import { statusBadgeHtml } from '../status-ui.mjs';
 
-const { api, esc, appIcon, actionIcon, technicalDetails, HUB_UPGRADE_META, HUB_UPGRADE_RECIPES, HUB_UPGRADE_TAGS, HUB_CATEGORY_LABELS, setOperationFeedback, showLoading, setRenderedHtml, confirmAction, filterAndRank, filterSummaryHtml, loadErrorHtml, noMatchesHtml, resetFilterControls } = FW;
+const { api, esc, appIcon, actionIcon, HUB_UPGRADE_META, HUB_UPGRADE_RECIPES, HUB_UPGRADE_TAGS, HUB_CATEGORY_LABELS, setOperationFeedback, showLoading, setRenderedHtml, confirmAction, filterAndRank, filterSummaryHtml, loadErrorHtml, noMatchesHtml, resetFilterControls } = FW;
 function addCanonicalComponents(...args) { return FW.addCanonicalComponents(...args); }
 
 let _hubInventory = {};
@@ -31,18 +31,17 @@ async function loadHubUpgrades() {
 function hubUpgradeStatus(tag, unlockedTags) {
   const meta = HUB_UPGRADE_META[tag];
   const unlocked = unlockedTags.has(tag);
-  const prereqMet = !meta.prereq || unlockedTags.has(meta.prereq);
+  const prereqMet = meta.prerequisiteChain.every(required => unlockedTags.has(required));
   return unlocked ? 'unlocked' : (prereqMet ? 'available' : 'locked');
 }
 
 function renderHubUpgrades(unlockedTags) {
   _hubUnlockedTags = unlockedTags;
   const el = document.getElementById('hubUpgradesList');
-  const byCat = { terminals: [], welfare: [], special: [] };
+  const byCat = { terminals: [], welfare: [] };
   for (const tag of HUB_UPGRADE_TAGS) {
     const meta = HUB_UPGRADE_META[tag];
-    const cat = meta.category || 'terminals';
-    byCat[cat].push(tag);
+    byCat[meta.category].push(tag);
   }
 
   const query = (document.getElementById('hubSearch')?.value || '').trim();
@@ -68,7 +67,7 @@ function renderHubUpgrades(unlockedTags) {
     '</div>';
 
   let anyCategoryVisible = false;
-  for (const cat of ['terminals', 'welfare', 'special']) {
+  for (const cat of Object.keys(byCat)) {
     if (!byCat[cat].length) continue;
     const catId = `hubcat-${cat}`;
     const groups = {};
@@ -84,19 +83,23 @@ function renderHubUpgrades(unlockedTags) {
         const visibleTags = tags.filter(t => matchingTags.has(t));
         if (!visibleTags.length) continue;
         catHasVisible = true;
-        const groupId = 'hubgrp-' + cat + '-' + group.replace(/[^a-z0-9]/gi, '');
         const groupBuilt = tags.filter(t => unlockedTags.has(t)).length;
         const groupTotal = tags.length;
-        const progress = groupTotal > 1 ? `<span class="hub-group-progress ${groupBuilt === groupTotal ? 'complete' : ''}">${groupBuilt} / ${groupTotal} built</span>` : '';
-        catBodyHtml += `<div class="hub-group">
-          <h4 class="hub-group-heading"><button type="button" class="hub-group-title collapsible" data-action="toggle-section" data-target="${groupId}" aria-expanded="true"><span class="hub-chevron">▾</span>${esc(group)} ${progress}</button></h4>
-          <div class="hub-cards" id="${groupId}">`;
+        const progress = `<span class="hub-group-progress ${groupBuilt === groupTotal ? 'complete' : ''}">${groupBuilt} / ${groupTotal} built</span>`;
+        catBodyHtml += `<section class="hub-group" aria-label="${esc(group)}">
+          <h4 class="hub-group-heading"><span class="hub-group-title">${esc(group)}</span>${progress}</h4>
+          <div class="hub-cards">`;
         for (const tag of visibleTags) {
-          const meta = HUB_UPGRADE_META[tag] || { name: tag.split('.').pop(), icon: '🔹', desc: '', group: 'Other' };
+          const meta = HUB_UPGRADE_META[tag];
           const unlocked = unlockedTags.has(tag);
           const permanent = !!meta.permanent;
-          const prereqMet = !meta.prereq || unlockedTags.has(meta.prereq);
-          const prereqName = meta.prereq ? (HUB_UPGRADE_META[meta.prereq] ? HUB_UPGRADE_META[meta.prereq].name : meta.prereq) : '';
+          const prereqMet = meta.prerequisiteChain.every(required => unlockedTags.has(required));
+          const prerequisites = meta.prerequisiteChain.map(required =>
+            `<div class="hub-prereq ${unlockedTags.has(required) ? '' : 'unmet'}">Requires: ${esc(HUB_UPGRADE_META[required].name)}${unlockedTags.has(required) ? ' ✓' : ' ✗'}</div>`
+          ).join('');
+          const questGate = meta.questUpgradeTags.length
+            ? `<div class="hub-prereq hub-quest-gate">Quest-gated: ${esc(meta.questUpgradeTags.join(', '))}</div>`
+            : '';
           const water = meta.water;
           const credits = meta.credits;
           const time = meta.time;
@@ -108,10 +111,14 @@ function renderHubUpgrades(unlockedTags) {
             return `<li><span>${r.qty}× ${esc(r.item)}</span><span>${owned == null ? 'holding unknown' : 'have ' + owned} · ${status}</span></li>`;
           }).join('');
           const addableMissing = reqs.filter(r => r.writable && r.itemId && Math.max(0, r.qty - (_hubInventory[r.itemId] || 0)) > 0).length;
-          const creditsLine = (credits && credits > 0) ? `<div class="hub-req-line">${appIcon('credits')} ${credits.toLocaleString()} CR</div>` : '';
-          const timeLine = time ? `<div class="hub-req-line">${appIcon('time')} Build time: ${esc(time)}</div>` : '';
+          const metaChips = [
+            water ? `<span class="hub-meta-chip hub-meta-water" title="Water cost">${appIcon('water')}${esc(water)} days water</span>` : '',
+            (credits && credits > 0) ? `<span class="hub-meta-chip" title="Credit cost">${appIcon('credits')}${credits.toLocaleString()} CR</span>` : '',
+            time ? `<span class="hub-meta-chip" title="Build time">${appIcon('time')}${esc(time)}</span>` : ''
+          ].filter(Boolean).join('');
+          const metaRow = metaChips ? `<div class="hub-meta-row">${metaChips}</div>` : '';
           const reqBlock = reqs.length
-            ? `<details class="hub-reqs"><summary>Required materials (${reqs.length})</summary><ul>${reqRows}</ul>${addableMissing ? `<button type="button" class="btn-ghost" data-action="add-upgrade-materials" data-tag="${esc(tag)}">${actionIcon('add')}Add verified missing materials</button>` : ''}</details>`
+            ? `<details class="hub-reqs"><summary>Required materials (${reqs.length})</summary><ul>${reqRows}</ul></details>`
             : '';
           const canUnlock = !unlocked && prereqMet && !permanent;
           const blockingDependentTag = unlocked ? findDependentTags(tag).find(t => unlockedTags.has(t)) : null;
@@ -119,11 +126,21 @@ function renderHubUpgrades(unlockedTags) {
           const canRemove = unlocked && !blockingDependentTag && !permanent;
           const status = unlocked ? 'unlocked' : (prereqMet ? 'available' : 'locked');
           const statusLabel = unlocked ? 'Unlocked' : (prereqMet ? 'Available to unlock' : 'Locked — needs prerequisite');
-          const btn = permanent
-            ? `<button disabled class="hub-btn perm-btn" title="Permanent unlock — cannot be changed or removed">Permanent</button>`
-            : unlocked
-              ? `<button class="hub-btn lock-btn" ${canRemove ? '' : 'disabled'} data-action="toggle-upgrade" data-tag="${esc(tag)}" data-enabled="false"${blockingDependentTag ? ` title="Remove ${esc(blockingDependentName)} first"` : ''}>${actionIcon('lock')}Remove</button>`
-              : `<button class="hub-btn unlock-btn" ${canUnlock ? '' : 'disabled'} data-action="toggle-upgrade" data-tag="${esc(tag)}" data-enabled="true">${actionIcon('unlock')}Unlock</button>`;
+          const canAddMaterials = !unlocked && prereqMet && !permanent && addableMissing > 0;
+          let actions;
+          if (permanent) {
+            actions = `<button disabled class="hub-btn perm-btn" title="Permanent unlock — cannot be changed or removed">Permanent</button>
+              <p class="hub-action-help">DLC gift. Fixed in the save.</p>`;
+          } else if (unlocked) {
+            actions = `<button class="hub-btn lock-btn" ${canRemove ? '' : 'disabled'} data-action="toggle-upgrade" data-tag="${esc(tag)}" data-enabled="false"${blockingDependentTag ? ` title="Remove ${esc(blockingDependentName)} first"` : ''}>${actionIcon('lock')}Remove</button>
+              <p class="hub-action-help">Deletes the upgrade row from the save.</p>`;
+          } else {
+            const materialsHelp = !prereqMet ? 'Build the required upgrades first.' : (reqs.length ? (addableMissing ? 'Adds the missing materials to your inventory. You still pay water and credits in-game.' : 'Required materials are already on hand.') : 'No materials listed for this upgrade.');
+            actions = `<button class="hub-btn unlock-btn" ${canUnlock ? '' : 'disabled'} data-action="toggle-upgrade" data-tag="${esc(tag)}" data-enabled="true">${actionIcon('unlock')}Grant (free)</button>
+              <p class="hub-action-help">Writes the upgrade straight into the save. No water, credits or materials are spent.</p>
+              <button type="button" class="hub-btn btn-ghost materials-btn" ${canAddMaterials ? '' : 'disabled'} data-action="add-upgrade-materials" data-tag="${esc(tag)}">${actionIcon('add')}Add materials to build in-game</button>
+              <p class="hub-action-help">${materialsHelp}</p>`;
+          }
           catBodyHtml += entityCard({
             cardClass: `hub-card ${status} ${permanent ? 'perm' : ''}`,
             data: { 'upgrade-tag': tag },
@@ -134,21 +151,22 @@ function renderHubUpgrades(unlockedTags) {
               tone: status === 'unlocked' ? 'success' : status === 'available' ? 'info' : 'danger',
               className: `hub-pill ${status}`
             }),
-            bodyHtml: `${water ? `<div class="hub-cost">${appIcon('water')} ${water} days water to unlock</div>` : ''}
-            <div class="hub-desc">${esc(meta.desc || '')}</div>
-            ${meta.prereq ? `<div class="hub-prereq ${prereqMet ? '' : 'unmet'}">Requires: ${esc(prereqName)}${prereqMet ? ' ✓' : ' ✗'}</div>` : ''}
+            bodyHtml: `<div class="hub-desc">${esc(meta.desc || '')}</div>
+            ${metaRow}
+            ${prerequisites}
+            ${questGate}
             ${blockingDependentTag ? `<div class="hub-prereq unmet">Blocks removal: ${esc(blockingDependentName)} is still unlocked</div>` : ''}
-            ${creditsLine}${timeLine}${reqBlock}`,
-            footerHtml: btn
+            ${reqBlock}`,
+            footerHtml: actions
           });
         }
-        catBodyHtml += '</div></div>';
+        catBodyHtml += '</div></section>';
       }
     if (!catHasVisible) continue;
     anyCategoryVisible = true;
-    html += `<div class="hub-section">
-      <h3 class="hub-category-heading"><button type="button" class="hub-cat collapsible" data-action="toggle-section" data-target="${catId}" aria-expanded="true"><span class="hub-chevron">▾</span>${HUB_CATEGORY_LABELS[cat]} <span class="hub-cat-count">${catBuilt} / ${catTotal}</span></button></h3>
-      <div class="hub-section-body" id="${catId}">${catBodyHtml}</div></div>`;
+    html += `<section class="hub-section" aria-label="${esc(HUB_CATEGORY_LABELS[cat])}">
+      <h3 class="hub-category-heading"><button type="button" class="hub-cat collapsible" data-action="toggle-section" data-target="${catId}" aria-expanded="true" aria-controls="${catId}"><span class="hub-cat-title">${esc(HUB_CATEGORY_LABELS[cat])}</span><span class="hub-cat-count">${catBuilt} / ${catTotal} built</span><span class="hub-chevron" aria-hidden="true">▾</span></button></h3>
+      <div class="hub-section-body" id="${catId}">${catBodyHtml}</div></section>`;
    }
 
   if (!anyCategoryVisible) {
@@ -168,12 +186,9 @@ function clearHubFilters() {
   filterHubUpgrades();
 }
 
-// Upgrades whose prereq is this tag -- i.e. what currently sits "on top of"
-// it in the chain. Mirrors canUnlock's forward-direction prereq check so
-// removal enforces the same linear ordering (can't remove v2 while v3, which
-// requires v2, is still unlocked).
+// A downstream upgrade blocks removal even if intermediate rows are missing.
 function findDependentTags(tag) {
-  return HUB_UPGRADE_TAGS.filter(t => HUB_UPGRADE_META[t] && HUB_UPGRADE_META[t].prereq === tag);
+  return HUB_UPGRADE_TAGS.filter(candidate => HUB_UPGRADE_META[candidate].prerequisiteChain.includes(tag));
 }
 
 function toggleSection(id, control) {

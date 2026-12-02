@@ -373,7 +373,7 @@ test('shared status badges preserve card anatomy, domain hooks, and narrow conta
   await expect(page.locator('.hub-card .hub-pill.unlocked')).toHaveClass(/status-badge--success/);
   await expect(page.locator('.hub-card .hub-pill.available').first()).toHaveClass(/status-badge--info/);
   await expect(page.locator('.hub-card .hub-pill.locked').first()).toHaveClass(/status-badge--danger/);
-  await expect(hub.locator('[data-action="add-upgrade-materials"]')).toHaveCount(1);
+  await expect(page.locator('.hub-card.available [data-action="add-upgrade-materials"]').first()).toBeVisible();
   await expect(hub.locator('.card-ui__footer [data-action="toggle-upgrade"]')).toHaveCount(1);
   const [hubIdentityBox, hubStatusBox] = await Promise.all([
     hub.locator('.card-ui__identity').boundingBox(),
@@ -410,9 +410,9 @@ test('shared status badges preserve card anatomy, domain hooks, and narrow conta
   await expect(readyRepair.locator('.repair-availability.ok')).toHaveClass(/status-badge--success/);
   await expect(readyRepair.locator('.repair-card-status')).toContainText('Ready to repair');
   const unavailableRepair = page.locator('.repair-card.card-ui.no').first();
-  await expect(unavailableRepair.locator('.repair-availability')).toHaveText('Unavailable');
-  await expect(unavailableRepair.locator('.repair-availability.no')).toHaveClass(/status-badge--danger/);
-  await expect(unavailableRepair.locator('.repair-card-status')).toContainText(/no destroyed counterpart|not enough IFF|bench occupied/);
+  await expect(unavailableRepair.locator('.repair-availability')).toHaveText('Missing');
+  await expect(unavailableRepair.locator('.repair-availability.no')).toHaveClass(/status-badge--warning/);
+  await expect(unavailableRepair.locator('.repair-card-status')).toContainText(/Missing destroyed weapon|Need \d+ more/);
   await expect(page.locator('.repair-card-dot')).toHaveCount(0);
   expect(await readyRepair.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 });
@@ -1005,4 +1005,83 @@ test('Raise to Level 50 skips weapons already at or above 100,000 XP', async ({ 
   await page.locator('#appDialogAccept').click();
   await expect.poll(() => mutations.length).toBe(1);
   expect(mutations[0].body).toEqual({ items: [{ scope: 'Scope.Weapon.RFL12', xp: 100000 }] });
+});
+
+test('crafting cards use plain quantity labels, recompute on Qty, and both add actions post exact counts', async ({ page }) => {
+  // Food Tin: 1 Smuggled Organs (Plans08) -> 8 Food Tin per craft. Trauma Kit has 5 parts.
+  const inventory = [
+    { name: 'FoodTin', quantity: 3 },
+    { name: 'Plans08', quantity: 1 },
+    { name: 'RareLoot_88_MiscMedication', quantity: 4 },
+    { name: 'RareLoot_89_Bandages', quantity: 4 }
+  ];
+  const mutations = await mockApi(page, { inventory });
+  await page.goto(`${baseURL}/#crafting`);
+  const foodTin = page.locator('.recipe-card', { has: page.locator('h3', { hasText: 'Food Tin' }) }).first();
+  await expect(foodTin).toBeVisible();
+  // Product meta row: owned count, output per craft, time, station.
+  await expect(foodTin.locator('.recipe-meta')).toContainText('You own3');
+  await expect(foodTin.locator('.recipe-meta')).toContainText('8 per craft');
+  await expect(foodTin.locator('.recipe-meta')).toContainText('Workshop');
+  await expect(foodTin.locator('.recipe-time [title]')).toHaveAttribute('title', 'No craft time in game data');
+  await expect(foodTin.locator('.recipe-time dd')).toHaveText('—');
+  const cables = page.locator('.recipe-card', { has: page.getByRole('heading', { name: /^Military Cables/ }) });
+  await expect(cables.locator('.recipe-time dd')).toHaveText('30 s · 10 s with Booster');
+  // Title and info button share one line.
+  const [titleBox, infoBox] = await Promise.all([foodTin.locator('.card-ui__title').boundingBox(), foodTin.locator('.card-ui__title .technical-details').boundingBox()]);
+  expect(infoBox.y).toBeGreaterThanOrEqual(titleBox.y - 1);
+  expect(infoBox.y + infoBox.height).toBeLessThanOrEqual(titleBox.y + titleBox.height + 1);
+  // Qty is product units; 8 per craft => 1 craft for 1..8, 2 crafts for 9.
+  await expect(foodTin.locator('label', { hasText: 'Units wanted' })).toBeVisible();
+  await expect(foodTin.locator('.recipe-crafts-note')).toHaveText('1 wanted = 1 craft (makes 8)');
+  await expect(foodTin.locator('.recipe-comp-status')).toHaveText('needs 1 · have 1 ✓');
+  await expect(foodTin.locator('[data-action="craft-add-missing"]')).toBeDisabled();
+  await expect(foodTin.locator('[data-action="craft-add-missing"]')).toHaveAttribute('title', 'Nothing missing for 1 craft');
+  await foodTin.locator('.recipe-qty-input').fill('9');
+  await expect(foodTin.locator('.recipe-crafts-note')).toHaveText('9 wanted = 2 crafts (makes 16)');
+  await expect(foodTin.locator('.recipe-comp-status')).toHaveText('needs 2 · have 1 · missing 1');
+  await expect(foodTin.locator('[data-action="craft-add-missing"]')).toBeEnabled();
+  await expect(foodTin.locator('[data-action="craft-add-missing"]')).toHaveAttribute('title', /1 item across 1 component type/);
+
+  await foodTin.locator('[data-action="craft-add-missing"]').click();
+  await expect(page.locator('dialog[open]')).toContainText('1 component type(s) (1 item in total)');
+  await expect(page.locator('dialog[open]')).toContainText('shortfall for 2 crafts');
+  await page.locator('dialog[open] button', { hasText: 'Add components' }).click();
+  await expect.poll(() => mutations.filter(m => m.pathname === '/api/inventory/add').length).toBe(1);
+  expect(mutations.find(m => m.pathname === '/api/inventory/add').body).toMatchObject({ itemId: 'Plans08', quantity: 1 });
+
+  const foodTin2 = page.locator('.recipe-card', { has: page.locator('h3', { hasText: 'Food Tin' }) }).first();
+  await foodTin2.locator('[data-action="craft-add-all"]').click();
+  await expect(page.locator('dialog[open]')).toContainText('full set for 2 crafts');
+  await expect(page.locator('dialog[open]')).toContainText('2× Smuggled Organs');
+  await page.locator('dialog[open] button', { hasText: 'Add components' }).click();
+  await expect.poll(() => mutations.filter(m => m.pathname === '/api/inventory/add').length).toBe(2);
+  expect(mutations.filter(m => m.pathname === '/api/inventory/add')[1].body).toMatchObject({ itemId: 'Plans08', quantity: 2 });
+
+  // Long component lists collapse, shortfalls first.
+  const kit = page.locator('.recipe-card', { has: page.locator('h3', { hasText: 'Heavy-Duty Trauma Kit' }) }).first();
+  await expect(kit.locator('.recipe-more')).toHaveCount(1);
+  await expect(kit.locator('.recipe-components > .recipe-comp-row')).toHaveCount(4);
+  await expect(kit.locator('.recipe-components > .recipe-comp-row').first()).toContainText('missing 1');
+  await kit.locator('.recipe-more > summary').click();
+  await expect(kit.locator('.recipe-comp-row')).toHaveCount(5);
+
+  // Sort: ready first puts Food Tin (ready for 1 craft) ahead of Trauma Kit.
+  await page.locator('#craftingSort').selectOption('ready');
+  const titles = await page.locator('.recipe-card h3').allInnerTexts();
+  expect(titles.findIndex(t => t.startsWith('Food Tin'))).toBeLessThan(titles.findIndex(t => t.startsWith('Heavy-Duty Trauma Kit')));
+});
+
+
+test('crafting toolbar keeps all four controls on one row at 1440px', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockApi(page);
+  await page.goto(`${baseURL}/#crafting`);
+  const toolbar = page.locator('.recipe-filter-bar');
+  await expect(toolbar).toBeVisible();
+  const bottoms = await toolbar.locator('input, select, button').evaluateAll(controls =>
+    controls.map(control => control.getBoundingClientRect().bottom)
+  );
+  expect(bottoms).toHaveLength(4);
+  expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(2);
 });

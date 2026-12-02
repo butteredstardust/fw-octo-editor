@@ -82,7 +82,7 @@ test('interpolated hub and inventory category/name text is escaped', () => {
   // route through entityCard, whose title field is escaped centrally.
   assert.match(frontendJs, /title: meta\.name/);
   assert.match(frontendJs, /<\$\{Heading\} class="card-ui__title"\$\{titleAttributes\}>\$\{esc\(title\)\}\$\{titleHtml\}/);
-  assert.match(frontendJs, /<span class="hub-chevron">▾<\/span>\$\{esc\(group\)\}/);
+  assert.match(frontendJs, /<span class="hub-group-title">\$\{esc\(group\)\}<\/span>/);
   assert.match(frontendJs, /disclosureSectionHtml\(\{/);
   assert.match(frontendJs, /data: \{ category: cat \}/);
   assert.match(frontendCss, /\.disclosure-panel\[hidden\] \{ display:none; \}/);
@@ -214,6 +214,11 @@ test('crafting recipes render as a searchable, filterable card grid with per-car
   assert.match(frontendJs, /cardClass: `recipe-card \$\{ready \? 'is-ready' : ''\}`/);
   assert.match(frontendJs, /data-action="craft-add-missing"/);
   assert.match(frontendJs, /data-action="craft-add-all"/);
+  assert.match(html, /id="craftingSort"/);
+  assert.match(frontendJs, /Add missing parts/);
+  assert.match(frontendJs, /Add full set/);
+  assert.match(frontendJs, /perCraft === 1 \? 'Crafts' : 'Units wanted'/);
+  assert.match(frontendJs, /titleHtml: technicalDetails\(recipe\.product\.itemId/);
 });
 
 test('dense app-wide controls retain mobile and reduced-motion fallbacks', () => {

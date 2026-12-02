@@ -90,6 +90,7 @@ bind('rigClass', 'change', renderRigs);
 bind('clearRigFiltersButton', 'click', clearRigFilters);
 bind('craftingSearch', 'input', debounce(renderCraftingGrid, 120));
 bind('craftingStateFilter', 'change', renderCraftingGrid);
+bind('craftingSort', 'change', renderCraftingGrid);
 for (const tab of document.querySelectorAll('.crafting-tab')) tab.addEventListener('click', () => setCraftingKind(tab.dataset.kind));
 // Per-card craft-quantity fields are rendered dynamically, so they're bound
 // via delegation on the grid container rather than a static id.

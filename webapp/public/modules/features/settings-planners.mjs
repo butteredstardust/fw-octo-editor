@@ -1,5 +1,5 @@
 import { FW, expose } from '../runtime.mjs';
-import { entityCard } from '../card-ui.mjs';
+import { entityCard, recipeTimeHtml } from '../card-ui.mjs';
 import { statusBadgeHtml } from '../status-ui.mjs';
 import { RECIPE_DATA } from '../recipe-data.mjs';
 import { recipePlannerTotals } from '../recipe-planner.mjs';
@@ -156,39 +156,87 @@ function recipeReady(totals) {
   return totals.components.every(component => component.missing == null || component.missing <= 0);
 }
 
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+// Components beyond this many collapse behind a "Show all" disclosure (missing
+// ones are always sorted first so the shortfall stays visible).
+const RECIPE_ROWS_VISIBLE = 4;
+
+// Sums for the two add actions, so labels and the confirmation can state exact
+// counts: "missing" = the shortfall only, "all" = the whole requirement.
+function recipeAddCounts(components) {
+  const writable = components.filter(component => component.writable && component.itemId);
+  const sum = key => writable.reduce((total, component) => total + Math.max(0, component[key] || 0), 0);
+  return {
+    missingTypes: writable.filter(component => component.missing > 0).length,
+    missingUnits: sum('missing'),
+    allTypes: writable.length,
+    allUnits: sum('total')
+  };
+}
+
+function recipeComponentRow(component) {
+  const unsupported = !component.writable || !component.itemId;
+  const enough = !unsupported && component.owned >= component.total;
+  const status = unsupported
+    ? `needs ${component.total} · <span class="recipe-unverified">holding unknown</span>`
+    : enough
+      ? `needs ${component.total} · have ${component.owned} <span class="ok" aria-label="enough">✓</span>`
+      : `needs ${component.total} · have ${component.owned} · <span class="add">missing ${component.missing}</span>`;
+  return `<div class="recipe-comp-row ${enough ? 'have-enough' : ''} ${unsupported ? 'recipe-unsupported' : ''}">
+      <span class="recipe-comp-name-wrap"><span class="recipe-comp-name" title="${esc(component.name)}">${esc(component.name)}</span>${technicalDetails(component.itemId || 'Unresolved against reference save', 'Show component mapping')}</span>
+      <span class="recipe-comp-status">${status}</span>
+    </div>`;
+}
+
 function renderRecipeCard({ recipe, requested, crafts, components }) {
   const encId = encodeURIComponent(recipe.id);
   const ready = recipeReady({ components });
   const missingCount = components.filter(component => component.missing > 0).length;
+  const counts = recipeAddCounts(components);
+  const perCraft = Math.max(1, recipe.product.quantity || 1);
+  const owned = recipe.product.itemId ? Math.max(0, _craftingInventory[recipe.product.itemId] || 0) : null;
   const badge = ready
     ? statusBadgeHtml('Ready', { tone: 'success', className: 'recipe-badge ready' })
     : statusBadgeHtml(`Missing ${missingCount}`, { tone: 'warning', className: 'recipe-badge missing' });
-  const compRows = components.map(component => {
-    const unsupported = !component.writable || !component.itemId;
-    const enough = !unsupported && component.owned >= component.total;
-    const status = unsupported
-      ? '<span class="recipe-unverified">holding unknown</span>'
-      : enough ? '<span class="ok">enough</span>' : `<span class="add">+${component.missing} to add</span>`;
-    return `<div class="recipe-comp-row ${enough ? 'have-enough' : ''} ${unsupported ? 'recipe-unsupported' : ''}">
-      <span class="recipe-comp-name-wrap"><span class="recipe-comp-name" title="${esc(component.name)}">${esc(component.name)}</span>${technicalDetails(component.itemId || 'Unresolved against reference save', 'Show component mapping')}</span>
-      <span class="recipe-comp-status">need ${component.total}${unsupported ? '' : ' · have ' + component.owned} · ${status}</span>
-    </div>`;
-  }).join('');
+  // Shortfalls first, then everything else in recipe order.
+  const ordered = components.map((component, index) => ({ component, index, short: component.missing > 0 ? 0 : 1 })).sort((a, b) => a.short - b.short || a.index - b.index).map(entry => entry.component);
+  const visible = ordered.slice(0, RECIPE_ROWS_VISIBLE).map(recipeComponentRow).join('');
+  const hidden = ordered.slice(RECIPE_ROWS_VISIBLE);
+  const more = hidden.length
+    ? `<details class="recipe-more" data-state-key="recipe-more-${encId}"><summary>Show all ${ordered.length} components</summary>${hidden.map(recipeComponentRow).join('')}</details>`
+    : '';
+  const meta = `<dl class="recipe-meta">
+      <div><dt>You own</dt><dd class="recipe-owned">${owned == null ? 'unknown' : owned}</dd></div>
+      <div><dt>Makes</dt><dd>${perCraft} per craft</dd></div>
+      <div class="recipe-time"><dt>Craft time</dt><dd>${recipeTimeHtml(recipe.duration)}</dd></div>
+      <div><dt>Station</dt><dd>${esc(recipe.prerequisiteName)}</dd></div>
+    </dl>`;
+  // Qty is the number of PRODUCT UNITS wanted; crafts = ceil(units / output per
+  // craft). With one unit per craft the two are the same, so say "Crafts".
+  const qtyLabel = perCraft === 1 ? 'Crafts' : 'Units wanted';
+  const qtyNote = perCraft === 1
+    ? ''
+    : `<p class="recipe-crafts-note">${requested} wanted = ${plural(crafts, 'craft')} (makes ${crafts * perCraft})</p>`;
+  const missingTitle = missingCount
+    ? `Adds only the shortfall for ${plural(crafts, 'craft')}: ${plural(counts.missingUnits, 'item')} across ${plural(counts.missingTypes, 'component type')}`
+    : `Nothing missing for ${plural(crafts, 'craft')}`;
+  const allTitle = `Adds every component for ${plural(crafts, 'craft')} regardless of what you hold: ${plural(counts.allUnits, 'item')} across ${plural(counts.allTypes, 'component type')}`;
   return entityCard({
     cardClass: `recipe-card ${ready ? 'is-ready' : ''}`,
     data: { 'recipe-card': encId },
     iconHtml: `<span class="recipe-icon">${appIcon(STATION_ICON[recipe.station])}</span>`,
     title: recipe.product.name,
-    subtitle: `${recipe.duration.label} · ${recipe.prerequisiteName} `,
-    subtitleHtml: technicalDetails(recipe.product.itemId || 'Wiki identity only', 'Show product technical ID'),
+    titleHtml: technicalDetails(recipe.product.itemId || 'Wiki identity only', 'Show product technical ID'),
     statusHtml: badge,
-    bodyHtml: `<div class="recipe-components">${compRows}</div>
-      <span class="settings-msg" id="craftop-${encId}" aria-live="polite"></span>
-      <p class="recipe-crafts-note">${requested} needed · ${crafts} craft${crafts === 1 ? '' : 's'} · ${recipe.product.quantity} per craft</p>`,
+    bodyHtml: `${meta}
+      <h4 class="recipe-section-title">Components for ${plural(crafts, 'craft')}</h4>
+      <div class="recipe-components">${visible}${more}</div>
+      <span class="settings-msg" id="craftop-${encId}" aria-live="polite"></span>`,
     footerHtml: `<div class="recipe-card-actions">
-      <label>Qty <input type="number" class="recipe-qty-input" data-recipe="${encId}" id="craftqty-${encId}" value="${requested}" min="1" max="2147483647" step="1"></label>
-      <button class="mini" data-action="craft-add-missing" data-recipe="${encId}" ${missingCount ? '' : 'disabled'}>${actionIcon('add')}Add Missing</button>
-      <button class="btn-ghost" data-action="craft-add-all" data-recipe="${encId}">${actionIcon('add')}Add all</button>
+      <label>${qtyLabel} <input type="number" class="recipe-qty-input" data-recipe="${encId}" id="craftqty-${encId}" value="${requested}" min="1" max="2147483647" step="1"></label>
+      ${qtyNote}
+      <button class="mini" data-action="craft-add-missing" data-recipe="${encId}" title="${esc(missingTitle)}" ${missingCount ? '' : 'disabled'}>${actionIcon('add')}Add missing parts</button>
+      <button class="btn-ghost" data-action="craft-add-all" data-recipe="${encId}" title="${esc(allTitle)}">${actionIcon('add')}Add full set</button>
     </div>`
   });
 }
@@ -197,6 +245,7 @@ function renderCraftingGrid() {
   const grid = document.getElementById('craftingGrid');
   const q = document.getElementById('craftingSearch').value.trim();
   const stateFilter = document.getElementById('craftingStateFilter').value;
+  const sort = document.getElementById('craftingSort')?.value || 'name';
   const recipes = craftingCfg().recipes;
 
   let rows = q
@@ -205,10 +254,13 @@ function renderCraftingGrid() {
 
   let computed = rows.map(recipe => recipePlannerTotals(recipes, _craftingInventory, recipe.id, craftQtyFor(recipe.id)));
   if (stateFilter !== 'any') computed = computed.filter(result => (stateFilter === 'ready') === recipeReady(result));
+  // Array#sort is stable, so ready-first keeps the name/relevance order within each group.
+  if (sort === 'ready') computed = computed.slice().sort((a, b) => Number(recipeReady(b)) - Number(recipeReady(a)));
 
   const parts = [];
   if (q) parts.push('“' + q + '”');
   if (stateFilter !== 'any') parts.push(stateFilter === 'ready' ? 'ready to craft' : 'missing components');
+  if (sort === 'ready') parts.push('ready first');
   document.getElementById('craftingFilterSummary').innerHTML = filterSummaryHtml(computed.length, parts);
 
   if (!computed.length) { setRenderedHtml(grid, noMatchesHtml('No matching recipes', 'Try another product or component name.')); return; }
@@ -216,7 +268,7 @@ function renderCraftingGrid() {
 }
 
 function clearCraftingFilters() {
-  resetFilterControls({ craftingSearch: '', craftingStateFilter: 'any' }, { focusId: 'craftingSearch' });
+  resetFilterControls({ craftingSearch: '', craftingStateFilter: 'any', craftingSort: 'name' }, { focusId: 'craftingSearch' });
   renderCraftingGrid();
 }
 
@@ -239,11 +291,13 @@ function setCraftingKind(kind) {
   renderCraftingGrid();
 }
 
-async function addCanonicalComponents(components, inventory, mode, messageEl, buttons) {
+async function addCanonicalComponents(components, inventory, mode, messageEl, buttons, scope = '') {
   const unsupported = components.filter(component => !component.writable || !component.itemId);
   const list = components.filter(component => component.writable && component.itemId).map(component => ({ ...component, addQuantity: mode === 'all' ? component.total : component.missing })).filter(component => component.addQuantity > 0);
   if (!list.length) { messageEl.className = unsupported.length ? 'settings-msg warn' : 'settings-msg ok'; messageEl.textContent = unsupported.length ? `Nothing safely writable to add; ${unsupported.length} requirement(s) remain informational.` : 'Nothing to add — verified requirements are already covered.'; return; }
-  if (!await confirmAction(`Adds ${list.length} component type(s) to your inventory.${unsupported.length ? ` ${unsupported.length} unsupported requirement(s) will be skipped.` : ''}`, { title: 'Add components?', acceptLabel: 'Add components', icon: 'add' })) return;
+  const totalUnits = list.reduce((total, component) => total + component.addQuantity, 0);
+  const breakdown = list.slice(0, 8).map(component => `${component.addQuantity}× ${component.name}`).join(', ') + (list.length > 8 ? `, +${list.length - 8} more` : '');
+  if (!await confirmAction(`Adds ${list.length} component type(s) (${totalUnits} item${totalUnits === 1 ? '' : 's'} in total)${scope ? ` ${scope}` : ''} to your inventory: ${breakdown}.${unsupported.length ? ` ${unsupported.length} unsupported requirement(s) will be skipped.` : ''}`, { title: 'Add components?', acceptLabel: 'Add components', icon: 'add' })) return;
   buttons.forEach(button => { button.disabled = true; }); messageEl.className = 'settings-msg'; messageEl.setAttribute('aria-busy', 'true');
   let updated = 0, failed = 0;
   // Per-item failures (both the initial add and its update fallback) are
@@ -285,7 +339,10 @@ async function craftingAdd(encRecipeId, mode) {
   const qty = craftQtyFor(recipeId);
   const result = recipePlannerTotals(craftingCfg().recipes, _craftingInventory, recipeId, qty);
   const buttons = card ? [...card.querySelectorAll('.recipe-card-actions button')] : [];
-  await addCanonicalComponents(result.components, _craftingInventory, mode, messageEl, buttons);
+  const scope = mode === 'all'
+    ? `as the full set for ${plural(result.crafts, 'craft')} of ${result.recipe.product.name}, regardless of what you hold`
+    : `to cover the shortfall for ${plural(result.crafts, 'craft')} of ${result.recipe.product.name}`;
+  await addCanonicalComponents(result.components, _craftingInventory, mode, messageEl, buttons, scope);
   renderCraftingGrid();
 }
 async function craftingAddMissing(encRecipeId) { await craftingAdd(encRecipeId, 'missing'); }

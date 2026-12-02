@@ -11,6 +11,7 @@ SkillV2 skill trees and the post-update prestige rows. Also adds Chart.js
 visualizations to the Stats page and an internal modularization pass.
 
 ### Added
+- Innards and Repair Bench polish. Innards: Terminals / Welfare are flat section headings with `N / M built` counts (the section collapse button is the only disclosure, 44px target), groups are titled rows with `N / M built`, and each card has a water / credits / build-time meta row plus two explicit paths: "Grant (free)" (writes the upgrade row, nothing spent) and "Add materials to build in-game" (`add-upgrade-materials`), with helper text. Repair Bench: one bench state model (`Empty` / `Repairing` / `Finished`) shared by the summary, job panel and recipe banner; `GET /api/repair` now returns `state` and `repair.state`/`weapon`/`weaponKnown` (the save's `TimedEvents` row stores no weapon, so `weapon` is always null and the UI says "Not recorded in the save"); "Finish now (skip timer)" is shown only while repairing, and `POST /api/repair/collect` now answers 409 unless a repair is still running; recipe cards show material readiness independent of the bench (single bench banner, ready-first sort, All / Materials ready / Missing filter, muted zero-count IFF chips). Pure logic lives in `public/modules/features/repair-model.mjs`.
 - SkillV2 skill tree support for the Nov 2026 game update (Steam build
   27071276). New `GET`/`POST /api/characters/:id/skill-tree` endpoints
   (`webapp/services/save/skills.js`) read and edit each Scav's new 4-tier +
@@ -44,6 +45,17 @@ visualizations to the Stats page and an internal modularization pass.
   100,000. The per-weapon 100%-reference-save XP is no longer shown.
 - `webapp/data/prestige-levels.canonical.json` (extracted `DT_PrestigeLevels`) and
   `webapp/test/gameDataTables.test.js` asserting `PRESTIGE_XP_CAP` against it.
+
+### Changed (Crafting page)
+- Crafting cards read plainly: a meta row shows units you own, output per
+  craft, craft time and station; "Qty" is relabelled "Crafts" (or "Units
+  wanted" with a "N wanted = K crafts" note when a craft makes several);
+  component rows read "needs 2 · have 25 ✓" / "· missing 1". "Add Missing" and
+  "Add all" are now "Add missing parts" (shortfall only) and "Add full set"
+  (everything for the crafts), with titles and a confirmation that states exact
+  item counts. The info button sits inline with the title, long component lists
+  collapse behind "Show all N components" (shortfalls first), and a Sort
+  control (Name A-Z / Ready first) joins the State filter.
 
 ### Fixed
 - Characters: the XP inputs were pre-filled with lifetime XP (`DataWindow.Persistent`) but Set wrote prestige progress (`DataWindow.Limit`), so clicking Set unchanged silently rewrote progress (and could exceed the level cap). `GET /api/characters` and `/details` now return `lifetimeXp`, `prestigeXp` and `prestigeCap` (`xp` stays as a deprecated alias of `lifetimeXp`); inputs pre-fill with prestige progress, and `PUT /characters/:id/xp` returns 422 above the current level's cap (client validates too).
@@ -111,6 +123,9 @@ visualizations to the Stats page and an internal modularization pass.
   modules/directories, kept behind the same import surface.
 - HTTP routes, method/path pairs, and all public export surfaces are
   unchanged; this is a file-layout refactor only.
+
+- Applied build 27071276 Hub and Manufacturing DataTables. Innards uses the verified costs, materials, prerequisite chains, quest notes and Terminal/Welfare categories. Crafting adds Military Cables, resolves the IED output to IED Equipment, and corrects Item Extraction Beacon and Special Units DetPack. Crafting and Repair Bench show game base and Booster durations, and M16 repair needs one destroyed M16. The recipe audit records excluded placeholders, unreleased crew-weapon recipes and Smoke Grenade's missing catalog output.
+- Fit Crafting search, state, sort and Clear filters on one toolbar row at 1440px.
 
 ## [0.10.0] — 2026-07-21
 

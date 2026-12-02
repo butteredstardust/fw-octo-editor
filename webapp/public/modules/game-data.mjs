@@ -85,150 +85,109 @@ export function prestigeBonus(level) {
   return { health: prestigeHealthBonus(level) };
 }
 
-// Friendly metadata for Innards (Hub) upgrades. Sourced from the wiki
-// (https://theforeverwinter.wiki.gg/wiki/Innards). category: 'terminals'
-// (functional) or 'welfare' (comfort). reqs = required materials [{qty, item}],
-// credits = CR cost, time = build time, water = min water days (prereq chain
-// unchanged). The 100% reference save confirms the UpgradeTag values.
+// Display names, groups, icons and descriptions for Innards cards.
 export const HUB_UPGRADE_META = {
-  // --- Terminals ---
-  'Hub.Upgrade.Category.Crafting.Ammo': { category: 'terminals', group: 'Crafting Stations', name: 'Munitions Printer', icon: '🔫', water: 12,
-    desc: 'Craft general and special ammo and grenades.',
-    reqs: [{ qty: 1, item: 'Basic Pliers' }, { qty: 1, item: 'Leather Hole Punch' }, { qty: 1, item: 'Intermediate Tool Set' }, { qty: 6, item: 'Fuse' }, { qty: 6, item: 'Gunpowder' }], credits: 150000, time: '2 hours' },
-  'Hub.Upgrade.Category.Crafting.WeaponParts': { category: 'terminals', group: 'Crafting Stations', name: 'Workshop', icon: '🛠️', water: 8,
-    desc: 'Manufacture Railgun parts, Rig Equipment, Utility Drones, Drone Components.',
-    reqs: [{ qty: 1, item: 'Sewing Kit' }, { qty: 1, item: "Scavenger's Tool Kit" }, { qty: 1, item: 'Old Tool Set' }, { qty: 6, item: 'Printing Resin' }, { qty: 6, item: 'Metal Fragments' }], credits: 75000, time: '2 hours' },
-  'Hub.Upgrade.Category.Crafting.WeaponRepairs': { category: 'terminals', group: 'Crafting Stations', name: 'Repair Bench', icon: '🔧', water: 16,
-    desc: 'Repair destroyed firearms (needs faction IFFs).',
-    reqs: [{ qty: 1, item: 'Clamp' }, { qty: 1, item: 'Field Repair Kit' }, { qty: 3, item: 'Eurasian IFF Chip LVL1' }, { qty: 3, item: 'Europan IFF Chip LVL1' }, { qty: 3, item: 'Euruskan IFF Chip LVL1' }], credits: 150000, time: '1 hour' },
-  'Hub.Upgrade.Category.Crafting.Booster': { category: 'terminals', group: 'Crafting Stations', name: 'Manufacture Booster', icon: '⚡', water: 50,
-    desc: 'Reduces manufacture times for all crafting.',
-    reqs: [{ qty: 1, item: 'Basic Pliers' }, { qty: 1, item: 'Leather Hole Punch' }, { qty: 1, item: 'Intermediate Tool Set' }, { qty: 6, item: 'Fuse' }, { qty: 6, item: 'Gunpowder' }], credits: 332800, time: '2 hours' },
+  'Hub.Upgrade.Category.Crafting.Ammo': { group: 'Crafting Stations', name: 'Munitions Printer', icon: '🔫',
+    desc: 'Craft general and special ammo and grenades.' },
+  'Hub.Upgrade.Category.Crafting.WeaponParts': { group: 'Crafting Stations', name: 'Workshop', icon: '🛠️',
+    desc: 'Manufacture Railgun parts, Rig Equipment, Utility Drones, Drone Components.' },
+  'Hub.Upgrade.Category.Crafting.WeaponRepairs': { group: 'Crafting Stations', name: 'Repair Bench', icon: '🔧',
+    desc: 'Repair destroyed firearms (needs faction IFFs).' },
+  'Hub.Upgrade.Category.Crafting.Booster': { group: 'Crafting Stations', name: 'Manufacture Booster', icon: '⚡',
+    desc: 'Reduces manufacture times for all crafting.' },
 
-  'Hub.Upgrade.Category.Water.V1': { category: 'terminals', group: 'Water Tank', name: 'Water Tank +16 Days', icon: '💧', water: 10,
-    desc: 'Increase capacity to 71 days of water.',
-    reqs: [{ qty: 1, item: 'Valve Adjustment Tool' }, { qty: 1, item: 'Intermediate Tool Set' }, { qty: 2, item: 'Pressure Gauge' }, { qty: 12, item: 'Metal Pipe' }, { qty: 15, item: 'Bolts' }], credits: 175000, time: '60 minutes' },
-  'Hub.Upgrade.Category.Water.V2': { category: 'terminals', group: 'Water Tank', name: 'Water Tank +28 Days', icon: '💧', water: 20,
-    desc: 'Increase capacity to 99 days of water.', prereq: 'Hub.Upgrade.Category.Water.V1',
-    reqs: [{ qty: 1, item: 'Sledgehammer' }, { qty: 1, item: 'Mother Courage Codex' }, { qty: 3, item: 'Industrial Sealant' }, { qty: 3, item: 'Construction Drone' }, { qty: 8, item: 'Carbon Fiber' }], credits: 750000, time: '6 hours' },
+  'Hub.Upgrade.Category.Water.V1': { group: 'Water Tank', name: 'Water Tank +16 Days', icon: '💧',
+    desc: 'Increase capacity to 71 days of water.' },
+  'Hub.Upgrade.Category.Water.V2': { group: 'Water Tank', name: 'Water Tank +28 Days', icon: '💧',
+    desc: 'Increase capacity to 99 days of water.' },
 
-  'Hub.Upgrade.Category.Water.WaterBot.Delivery.v1': { category: 'terminals', group: 'Water Bots', name: 'Water Bots V1', icon: '🤖', water: 25,
-    desc: 'Delivers 1 day of water every 2 days. May attract Water Thieves!',
-    reqs: [{ qty: 1, item: 'Screwdriver' }, { qty: 3, item: 'Machine Parts' }, { qty: 3, item: 'Liquid Cooling Unit' }, { qty: 5, item: 'Eurasian Drone Cortex' }, { qty: 5, item: 'Europan Drone Flight Controller' }], credits: 50000, time: '1 hour' },
-  'Hub.Upgrade.Category.Water.WaterBot.Delivery.v2': { category: 'terminals', group: 'Water Bots', name: 'Water Bots V2', icon: '🤖', water: 50,
-    desc: 'Delivers 1–3 extra days of water. Higher Thief risk.', prereq: 'Hub.Upgrade.Category.Water.WaterBot.Delivery.v1',
-    reqs: [{ qty: 1, item: 'Organoid Memory Board' }, { qty: 1, item: 'Organoid Plug' }, { qty: 1, item: 'Organoid Outlet' }, { qty: 5, item: 'Processor Board' }, { qty: 6, item: 'Brawler Spinal Joint' }], credits: 250000, time: '6 hours' },
-  'Hub.Upgrade.Category.Water.WaterBot.Delivery.v3': { category: 'terminals', group: 'Water Bots', name: 'Water Bots V3', icon: '🤖', water: 75,
-    desc: 'Delivers 1–4 extra days of water. Highest Thief risk.', prereq: 'Hub.Upgrade.Category.Water.WaterBot.Delivery.v2',
-    reqs: [{ qty: 1, item: 'Precision Tool Set' }, { qty: 1, item: 'Organoid Networking Board' }, { qty: 1, item: 'Orga Codex' }, { qty: 3, item: 'Multi-frequency Broadcaster' }, { qty: 6, item: 'EOD Armor Plate' }], credits: 750000, time: '12 hours' },
+  'Hub.Upgrade.Category.Water.WaterBot.Delivery.v1': { group: 'Water Bots', name: 'Water Bots V1', icon: '🤖',
+    desc: 'Delivers 1 day of water every 2 days. May attract Water Thieves!' },
+  'Hub.Upgrade.Category.Water.WaterBot.Delivery.v2': { group: 'Water Bots', name: 'Water Bots V2', icon: '🤖',
+    desc: 'Delivers 1–3 extra days of water. Higher Thief risk.' },
+  'Hub.Upgrade.Category.Water.WaterBot.Delivery.v3': { group: 'Water Bots', name: 'Water Bots V3', icon: '🤖',
+    desc: 'Delivers 1–4 extra days of water. Highest Thief risk.' },
 
-  'Hub.Upgrade.Category.Defense.Turrets.01': { category: 'terminals', group: 'Defense Turrets', name: 'Innards Defense Turrets V1', icon: '🎯', water: 25,
-    desc: 'Install defense turrets vs invading forces.',
-    reqs: [{ qty: 2, item: 'Motherboard' }, { qty: 3, item: 'Gunpowder' }, { qty: 5, item: 'Weapon Parts' }, { qty: 8, item: 'Ball Bearings' }, { qty: 10, item: 'Turret Component' }], credits: 75000, time: '1 hour' },
-  'Hub.Upgrade.Category.Defense.Turrets.02': { category: 'terminals', group: 'Defense Turrets', name: 'Innards Defense Turrets V2', icon: '🎯', water: 50,
-    desc: 'Additional turrets.', prereq: 'Hub.Upgrade.Category.Defense.Turrets.01',
-    reqs: [{ qty: 2, item: 'Military Grade Lubricant' }, { qty: 3, item: 'Heavy-Duty Battery' }, { qty: 3, item: 'Electric Motor' }, { qty: 5, item: 'WD40' }, { qty: 5, item: 'Camera Lens' }], credits: 150000, time: '6 hours' },
-  'Hub.Upgrade.Category.Defense.Turrets.03': { category: 'terminals', group: 'Defense Turrets', name: 'Innards Defense Turrets V3', icon: '🎯', water: 75,
-    desc: 'Additional turrets.', prereq: 'Hub.Upgrade.Category.Defense.Turrets.02',
-    reqs: [{ qty: 2, item: 'Wetware Processor' }, { qty: 2, item: 'Gyroscopic Stabilizer' }, { qty: 3, item: 'Telemetry Unit' }, { qty: 5, item: 'Military Battery' }, { qty: 6, item: 'Military Circuitry' }], credits: 500000, time: '12 hours' },
+  'Hub.Upgrade.Category.Defense.Turrets.01': { group: 'Defense Turrets', name: 'Innards Defense Turrets V1', icon: '🎯',
+    desc: 'Install defense turrets vs invading forces.' },
+  'Hub.Upgrade.Category.Defense.Turrets.02': { group: 'Defense Turrets', name: 'Innards Defense Turrets V2', icon: '🎯',
+    desc: 'Additional turrets.' },
+  'Hub.Upgrade.Category.Defense.Turrets.03': { group: 'Defense Turrets', name: 'Innards Defense Turrets V3', icon: '🎯',
+    desc: 'Additional turrets.' },
 
-  'Hub.Upgrade.Category.ShootingRange.00': { category: 'terminals', group: 'Shooting Range', name: 'Shooting Range', icon: '🎯', water: 6,
-    desc: 'Unlocks the shooting range (unlimited ammo, invulnerable).',
-    reqs: [{ qty: 6, item: 'Masking Tape' }, { qty: 8, item: 'Metal Pipe' }, { qty: 10, item: 'Wooden Plank' }, { qty: 12, item: 'Bolts' }, { qty: 12, item: 'Nuts' }], credits: 50000, time: '6 hours' },
-  'Hub.Upgrade.Category.ShootingRange.01': { category: 'terminals', group: 'Shooting Range', name: 'Shooting Range Upgrade V1', icon: '🎯', water: 12,
-    desc: 'Unlock damage test area.', prereq: 'Hub.Upgrade.Category.ShootingRange.00',
-    reqs: [{ qty: 2, item: 'WD40' }, { qty: 8, item: 'Sheet Metal' }, { qty: 8, item: 'Drywall' }, { qty: 8, item: 'ES Lamp' }, { qty: 10, item: 'Nails' }], credits: 125000, time: '12 hours' },
-  'Hub.Upgrade.Category.ShootingRange.02': { category: 'terminals', group: 'Shooting Range', name: 'Shooting Range Upgrade V2', icon: '🎯', water: 24,
-    desc: 'Unlock target practice area.', prereq: 'Hub.Upgrade.Category.ShootingRange.01',
-    reqs: [{ qty: 1, item: 'Construction Drone' }, { qty: 1, item: 'Concrete Mixer' }, { qty: 3, item: 'Concrete Powder' }, { qty: 5, item: 'Industrial Sealant' }, { qty: 6, item: 'UV Light Bulb' }], credits: 250000, time: '1 day' },
-  'Hub.Upgrade.Category.ShootingRange.03': { category: 'terminals', group: 'Shooting Range', name: 'Shooting Range Upgrade V3', icon: '🎯', water: 48,
-    desc: 'Unlock live targets.', prereq: 'Hub.Upgrade.Category.ShootingRange.02',
-    reqs: [{ qty: 1, item: "Water Thief's Mask \"Bozo\"" }, { qty: 1, item: "Water Thief's Mask \"Thirsty\"" }, { qty: 1, item: 'Shield Officer Codex' }, { qty: 3, item: 'Construction Foam' }, { qty: 3, item: 'Construction Drone' }], credits: 500000, time: '2 days' },
+  'Hub.Upgrade.Category.ShootingRange.00': { group: 'Shooting Range', name: 'Shooting Range', icon: '🎯',
+    desc: 'Unlocks the shooting range (unlimited ammo, invulnerable).' },
+  'Hub.Upgrade.Category.ShootingRange.01': { group: 'Shooting Range', name: 'Shooting Range Upgrade V1', icon: '🎯',
+    desc: 'Unlock damage test area.' },
+  'Hub.Upgrade.Category.ShootingRange.02': { group: 'Shooting Range', name: 'Shooting Range Upgrade V2', icon: '🎯',
+    desc: 'Unlock target practice area.' },
+  'Hub.Upgrade.Category.ShootingRange.03': { group: 'Shooting Range', name: 'Shooting Range Upgrade V3', icon: '🎯',
+    desc: 'Unlock live targets.' },
 
-  'Hub.Upgrade.Category.BossRoom.00': { category: 'terminals', group: 'Cognition Cradle', name: 'The Cognition Cradle', icon: '🧠', water: 50,
-    desc: 'Unlocks the Cradle (Trophy Room / Boss Room).',
-    reqs: [{ qty: 2, item: 'Ventilation Regulator' }, { qty: 3, item: 'Construction Foam' }, { qty: 3, item: 'Concrete Powder' }, { qty: 3, item: 'Sentient Drill' }, { qty: 3, item: 'Construction Drone' }], credits: 2000000, time: '12 hours' },
-  'Hub.Upgrade.Category.BossRoom.01': { category: 'terminals', group: 'Cognition Cradle', name: 'Cradle Frame / Power Supply', icon: '🧠', water: 60,
-    desc: 'Upgrade the Cradle (frame & power).', prereq: 'Hub.Upgrade.Category.BossRoom.00',
-    reqs: [{ qty: 4, item: 'Military Power Cell' }, { qty: 4, item: 'Construction Drone' }, { qty: 5, item: 'Organoid Plug' }, { qty: 5, item: 'Organoid Outlet' }, { qty: 6, item: 'Carbon Fiber Tube' }], credits: 3500000, time: '1 day' },
-  'Hub.Upgrade.Category.BossRoom.02': { category: 'terminals', group: 'Cognition Cradle', name: 'Cradle Containment Chamber', icon: '🧠', water: 70,
-    desc: 'Upgrade the Cradle (containment).', prereq: 'Hub.Upgrade.Category.BossRoom.01',
-    reqs: [{ qty: 3, item: 'Military Codebreaker' }, { qty: 3, item: 'Rootkit Device' }, { qty: 4, item: 'Wetware Processor' }, { qty: 5, item: 'Construction Drone' }, { qty: 5, item: 'Quantum Hard Drive' }], credits: 5000000, time: '2 days' },
+  'Hub.Upgrade.Category.BossRoom.00': { group: 'Cognition Cradle', name: 'The Cognition Cradle', icon: '🧠',
+    desc: 'Unlocks the Cradle (Trophy Room / Boss Room).' },
+  'Hub.Upgrade.Category.BossRoom.01': { group: 'Cognition Cradle', name: 'Cradle Frame / Power Supply', icon: '🧠',
+    desc: 'Upgrade the Cradle (frame & power).' },
+  'Hub.Upgrade.Category.BossRoom.02': { group: 'Cognition Cradle', name: 'Cradle Containment Chamber', icon: '🧠',
+    desc: 'Upgrade the Cradle (containment).' },
 
-  'Hub.Upgrade.Category.Garage.00': { category: 'terminals', group: 'APC Garage', name: 'APC Garage', icon: '🚙', water: 32,
-    desc: 'Fast travel for credits (needs Garage Days quest).',
-    reqs: [{ qty: 1, item: 'Ratchet' }, { qty: 1, item: 'Precision Tool Set' }, { qty: 1, item: 'Hard Shell Laptop' }, { qty: 2, item: 'Portable Generator' }, { qty: 3, item: 'Construction Drone' }], credits: 2500000, time: '24 hours' },
+  'Hub.Upgrade.Category.Garage.00': { group: 'APC Garage', name: 'APC Garage', icon: '🚙',
+    desc: 'Fast travel for credits (needs Garage Days quest).' },
 
-  'Hub.Upgrade.Category.TransRoom.00': { category: 'terminals', group: 'Transmission Tower', name: 'Transmission Tower', icon: '📡', water: 80,
-    desc: 'Talk to world inhabitants; new quests & lore.', prereq: 'Hub.Upgrade.Category.Bar.03',
-    reqs: [{ qty: 2, item: 'Organoid Networking Board' }, { qty: 2, item: 'Wetware Processor' }, { qty: 3, item: 'Construction Drone' }, { qty: 3, item: 'Military Codebreaker' }, { qty: 3, item: 'Multi-frequency Broadcaster' }, { qty: 5, item: 'Construction Foam' }], credits: 5000000, time: '24 hours' },
+  'Hub.Upgrade.Category.TransRoom.00': { group: 'Transmission Tower', name: 'Transmission Tower', icon: '📡',
+    desc: 'Talk to world inhabitants; new quests & lore.' },
 
-  'Hub.Upgrade.Category.Lift': { category: 'terminals', group: 'Transport Drone', name: 'Transport Drone', icon: '🚁',
-    desc: 'Access the Shooting Range, Bar, Transmission, Garage, and Trophy Room.',
-    reqs: [], credits: 25000, time: '30 minutes' },
+  'Hub.Upgrade.Category.Lift': { group: 'Transport Drone', name: 'Transport Drone', icon: '🚁',
+    desc: 'Access the Shooting Range, Bar, Transmission, Garage, and Trophy Room.' },
 
-  // --- Welfare ---
-  'Hub.Upgrade.Category.PersonalQuarters.00': { category: 'welfare', group: 'Personal Quarters', name: 'Personal Quarters', icon: '🛏️', water: 12,
-    desc: 'Unlocks your quarters.',
-    reqs: [{ qty: 1, item: "Scavenger's Tool Kit" }, { qty: 3, item: 'Hand Drill' }, { qty: 8, item: 'Explosives' }, { qty: 8, item: 'Wooden Plank' }, { qty: 8, item: 'Cleaner' }], credits: 325000, time: '6 hours' },
-  'Hub.Upgrade.Category.PersonalQuarters.01': { category: 'welfare', group: 'Personal Quarters', name: 'Personal Quarters V1', icon: '🛏️', water: 26,
-    desc: '+10% health (returns 24h after death).', prereq: 'Hub.Upgrade.Category.PersonalQuarters.00',
-    reqs: [{ qty: 1, item: 'Intermediate Tool Set' }, { qty: 5, item: 'Medical Tools' }, { qty: 6, item: 'Fleece' }, { qty: 8, item: 'Drywall' }, { qty: 12, item: 'Light Bulb' }], credits: 0, time: '12 hours' },
-  'Hub.Upgrade.Category.PersonalQuarters.02': { category: 'welfare', group: 'Personal Quarters', name: 'Personal Quarters V2', icon: '🛏️', water: 52,
-    desc: '+15% health (returns 12h after death).', prereq: 'Hub.Upgrade.Category.PersonalQuarters.01',
-    reqs: [{ qty: 1, item: 'Construction Drone' }, { qty: 2, item: 'Heavy-Duty Trauma Kit' }, { qty: 2, item: 'Rotary Hammer' }, { qty: 5, item: 'OLED' }, { qty: 8, item: 'UV Light Bulb' }], credits: 750000, time: '1 day' },
-  'Hub.Upgrade.Category.PersonalQuarters.03': { category: 'welfare', group: 'Personal Quarters', name: 'Personal Quarters V3', icon: '🛏️', water: 72,
-    desc: '+25% health (returns 6h after death).', prereq: 'Hub.Upgrade.Category.PersonalQuarters.02',
-    reqs: [{ qty: 1, item: 'Diagnostic Scanner' }, { qty: 1, item: 'Toothy Codex' }, { qty: 3, item: 'Toilet Paper' }, { qty: 3, item: 'Zonophor Tablets' }, { qty: 5, item: 'Bulkhead Lights' }], credits: 1500000, time: '2 days' },
+  'Hub.Upgrade.Category.PersonalQuarters.00': { group: 'Personal Quarters', name: 'Personal Quarters', icon: '🛏️',
+    desc: 'Unlocks your quarters.' },
+  'Hub.Upgrade.Category.PersonalQuarters.01': { group: 'Personal Quarters', name: 'Personal Quarters V1', icon: '🛏️',
+    desc: '+10% health (returns 24h after death).' },
+  'Hub.Upgrade.Category.PersonalQuarters.02': { group: 'Personal Quarters', name: 'Personal Quarters V2', icon: '🛏️',
+    desc: '+15% health (returns 12h after death).' },
+  'Hub.Upgrade.Category.PersonalQuarters.03': { group: 'Personal Quarters', name: 'Personal Quarters V3', icon: '🛏️',
+    desc: '+25% health (returns 6h after death).' },
 
-  'Hub.Upgrade.Category.TvScreens.Small': { category: 'welfare', group: 'TV Screens', name: 'TV Screens (Small)', icon: '📺', water: 5,
-    desc: 'Construct monitors to observe the war.',
-    reqs: [{ qty: 1, item: 'Battery Charger' }, { qty: 3, item: 'LCD' }, { qty: 3, item: 'Printed Circuit Board' }, { qty: 5, item: 'Wires' }, { qty: 6, item: 'Rechargeable Battery' }], credits: 75000, time: '30 minutes' },
-  'Hub.Upgrade.Category.TvScreens.Mega': { category: 'welfare', group: 'TV Screens', name: 'TV Screens (Mega)', icon: '📺', water: 8,
-    desc: 'Broadcast combat on gigantic screens.', prereq: 'Hub.Upgrade.Category.TvScreens.Small',
-    reqs: [{ qty: 1, item: 'Quantum Hard Drive' }, { qty: 1, item: 'Solar Battery' }, { qty: 3, item: 'UMEGA Media Player' }, { qty: 5, item: 'OLED' }, { qty: 10, item: 'Relay' }], credits: 1000000, time: '1.5 hours' },
+  'Hub.Upgrade.Category.TvScreens.Small': { group: 'TV Screens', name: 'TV Screens (Small)', icon: '📺',
+    desc: 'Construct monitors to observe the war.' },
+  'Hub.Upgrade.Category.TvScreens.Mega': { group: 'TV Screens', name: 'TV Screens (Mega)', icon: '📺',
+    desc: 'Broadcast combat on gigantic screens.' },
 
-  'Hub.Upgrade.Category.MusicSystem': { category: 'welfare', group: 'Music System', name: 'Music System', icon: '🎵', water: 1,
-    desc: 'Connect aging intercom to musical specialists for morale.',
-    reqs: [{ qty: 1, item: 'Neuralink Disc Player' }, { qty: 1, item: 'UMEGA Media Player' }, { qty: 1, item: 'Mini MD Drive' }, { qty: 3, item: 'Intelligence Cassette' }, { qty: 8, item: 'Wires' }], credits: 25000, time: '2 hours' },
-  'Hub.Upgrade.Category.DogHouse': { category: 'welfare', group: 'Dog House', name: 'Dog House', icon: '🐕', water: 1,
-    desc: 'A place for a dog to stay and cheer everyone up.',
-    reqs: [{ qty: 1, item: 'Measuring Tape' }, { qty: 1, item: 'Food Tin' }, { qty: 3, item: 'Glue' }, { qty: 12, item: 'Wooden Plank' }, { qty: 12, item: 'Sheet Metal' }], credits: 250000, time: '1 hour' },
-  'Hub.Upgrade.Category.Shrine': { category: 'welfare', group: 'Mech Shrine', name: 'Mech Shrine', icon: '⛩️', water: 5,
-    desc: 'A place to pray and make requests to the mech God.',
-    reqs: [{ qty: 1, item: 'Preserved Cryo Coffee' }, { qty: 1, item: 'Smuggled Organs' }, { qty: 1, item: "Water Thief's Mask \"Oni\"" }, { qty: 1, item: "Rat King's Wake" }, { qty: 1, item: 'Heirloom Seeds' }], credits: 2500000, time: '1 day' },
-  'Hub.Upgrade.Category.SpecialTree': { category: 'welfare', group: 'Special Tree', name: 'Special Tree', icon: '🌳', water: 1,
-    desc: 'A tree expressing your generosity and altruism.',
-    reqs: [{ qty: 5, item: 'ES Lamp' }, { qty: 5, item: 'Light Bulb' }, { qty: 5, item: 'UV Light Bulb' }, { qty: 5, item: 'Weapon Parts' }, { qty: 10, item: 'Metal Slats' }], credits: 100000, time: '45 minutes' },
+  'Hub.Upgrade.Category.MusicSystem': { group: 'Music System', name: 'Music System', icon: '🎵',
+    desc: 'Connect aging intercom to musical specialists for morale.' },
+  'Hub.Upgrade.Category.DogHouse': { group: 'Dog House', name: 'Dog House', icon: '🐕',
+    desc: 'A place for a dog to stay and cheer everyone up.' },
+  'Hub.Upgrade.Category.Shrine': { group: 'Mech Shrine', name: 'Mech Shrine', icon: '⛩️',
+    desc: 'A place to pray and make requests to the mech God.' },
+  'Hub.Upgrade.Category.SpecialTree': { group: 'Special Tree', name: 'Special Tree', icon: '🌳',
+    desc: 'A tree expressing your generosity and altruism.' },
 
-  'Hub.Upgrade.Category.Bar.00': { category: 'welfare', group: 'Bar', name: 'The Bar', icon: '🍺', water: 32,
-    desc: 'Unlocks the bar; alcohol vaults spawn; new quests.',
-    reqs: [{ qty: 8, item: 'Ribbed Tube' }, { qty: 10, item: 'Food Tin' }, { qty: 10, item: 'Vodka' }, { qty: 12, item: 'Metal Pipe' }, { qty: 15, item: 'Metal Fragments' }], credits: 250000, time: '6 hours' },
-  'Hub.Upgrade.Category.Bar.01': { category: 'welfare', group: 'Bar', name: 'Bar Upgrade V1', icon: '🍺', water: 44,
-    desc: 'Unlocks the first bar upgrade.', prereq: 'Hub.Upgrade.Category.Bar.00',
-    reqs: [{ qty: 6, item: 'Clear Tube' }, { qty: 8, item: 'Printing Resin' }, { qty: 8, item: 'Goodies' }, { qty: 8, item: 'Rum' }, { qty: 12, item: 'Sheet Metal' }], credits: 750000, time: '12 hours' },
-  'Hub.Upgrade.Category.Bar.02': { category: 'welfare', group: 'Bar', name: 'Bar Upgrade V2', icon: '🍺', water: 56,
-    desc: 'Euruskans show up; more story.', prereq: 'Hub.Upgrade.Category.Bar.01',
-    reqs: [{ qty: 1, item: 'Construction Drone' }, { qty: 2, item: 'Concrete Mixer' }, { qty: 6, item: 'Concrete Powder' }, { qty: 6, item: 'MRE' }, { qty: 6, item: 'Tequila' }], credits: 1500000, time: '1 day' },
-  'Hub.Upgrade.Category.Bar.03': { category: 'welfare', group: 'Bar', name: 'Bar Upgrade V3', icon: '🍺', water: 68,
-    desc: 'Europans show up; Transmission Tower blueprint.', prereq: 'Hub.Upgrade.Category.Bar.02',
-    reqs: [{ qty: 1, item: 'Rat King Codex' }, { qty: 2, item: 'Sentient Drill' }, { qty: 3, item: 'Construction Drone' }, { qty: 5, item: 'Bulkhead Lights' }], credits: 2500000, time: '2 days' }
+  'Hub.Upgrade.Category.Bar.00': { group: 'Bar', name: 'The Bar', icon: '🍺',
+    desc: 'Unlocks the bar; alcohol vaults spawn; new quests.' },
+  'Hub.Upgrade.Category.Bar.01': { group: 'Bar', name: 'Bar Upgrade V1', icon: '🍺',
+    desc: 'Unlocks the first bar upgrade.' },
+  'Hub.Upgrade.Category.Bar.02': { group: 'Bar', name: 'Bar Upgrade V2', icon: '🍺',
+    desc: 'Euruskans show up; more story.' },
+  'Hub.Upgrade.Category.Bar.03': { group: 'Bar', name: 'Bar Upgrade V3', icon: '🍺',
+    desc: 'Europans show up; Transmission Tower blueprint.' }
 };
 
 // Ordered list of all known upgrade tags.
 export const HUB_UPGRADE_RECIPES = Object.fromEntries(RECIPE_DATA.recipes.upgrades.map(recipe => [recipe.upgradeTag, recipe]));
 for (const recipe of RECIPE_DATA.recipes.upgrades) {
-  const meta = HUB_UPGRADE_META[recipe.upgradeTag] || (HUB_UPGRADE_META[recipe.upgradeTag] = { category: 'terminals', group: 'Other', name: recipe.product.name, icon: 'upgrade', desc: '' });
+  const meta = HUB_UPGRADE_META[recipe.upgradeTag] || (HUB_UPGRADE_META[recipe.upgradeTag] = { group: 'Other', name: recipe.product.name, icon: 'upgrade', desc: '' });
   meta.reqs = recipe.components.map(component => ({ qty: component.quantity, item: component.name, itemId: component.itemId, sourceMap: component.sourceMap, writable: component.writable, status: component.status }));
   meta.credits = recipe.credits;
   meta.time = recipe.duration.label;
   meta.water = recipe.minimumWater;
-  meta.prereq = recipe.prerequisiteTag;
+  meta.prerequisiteChain = recipe.prerequisiteChain;
+  meta.questUpgradeTags = recipe.questUpgradeTags;
+  meta.category = recipe.category === 'Terminal' ? 'terminals' : 'welfare';
 }
 export const HUB_UPGRADE_TAGS = RECIPE_DATA.recipes.upgrades.map(recipe => recipe.upgradeTag);
 
 export const HUB_CATEGORY_LABELS = {
   terminals: 'Terminals (Functional)',
-  welfare: 'Welfare (Comfort)',
-  special: 'Special'
+  welfare: 'Welfare (Comfort)'
 };

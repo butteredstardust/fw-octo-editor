@@ -52,3 +52,8 @@ export function metricGrid({ className = '', ariaLabel = '', items = [] } = {}) 
     </div>`).join('');
   return `<dl class="metric-grid ${esc(className)}"${ariaLabel ? ` aria-label="${esc(ariaLabel)}"` : ''}>${tiles}</dl>`;
 }
+
+export function recipeTimeHtml({ seconds, label, boosterLabel }) {
+  if (seconds === 0) return '<span title="No craft time in game data">—</span>';
+  return `${esc(label)}${boosterLabel ? ` · ${esc(boosterLabel)} with Booster` : ''}`;
+}

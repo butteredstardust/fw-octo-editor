@@ -4,6 +4,10 @@ const fs = require('node:fs');
 const canonical = require('../data/recipes.canonical.json');
 const audit = require('../data/recipe-audit.json');
 const hub = require('../data/hub-upgrades.json');
+const gameHub = require('../data/game-hub-upgrades.snapshot.json');
+const gameRecipes = require('../data/game-recipes.snapshot.json');
+const repairs = require('../data/repair-recipes.canonical.json');
+const catalog = require('../public/catalog.json');
 let recipePlannerTotals;
 
 test.before(async () => {
@@ -18,26 +22,151 @@ const frontendSource = () => {
 
 test('canonical recipe snapshot covers all three implemented stations', () => {
   assert.equal(canonical.schemaVersion, 1);
-  assert.equal(canonical.recipes.workshop.length, 37);
+  assert.equal(canonical.recipes.workshop.length, 38);
   assert.equal(canonical.recipes.munitions.length, 23);
   assert.equal(canonical.recipes.upgrades.length, 36);
   assert.deepEqual(audit.counts, {
-    workshop: 37,
+    workshop: 38,
     munitions: 23,
     upgrades: 36,
-    components: 332,
+    components: 335,
     unsupportedComponents: 0,
     unsupportedProducts: 0
   });
 });
 
-test('every upgrade has a unique exact save tag and an acyclic prerequisite', () => {
-  const tags = canonical.recipes.upgrades.map(recipe => recipe.upgradeTag);
-  assert.equal(new Set(tags).size, 36);
-  assert.deepEqual(hub.upgrades.map(upgrade => upgrade.tag).sort(), [...tags].sort());
-  const byTag = new Map(canonical.recipes.upgrades.map(recipe => [recipe.upgradeTag, recipe]));
-  for (const recipe of canonical.recipes.upgrades) {
-    if (recipe.prerequisiteTag) assert.ok(byTag.has(recipe.prerequisiteTag));
+const hubPrefix = 'Hub.Upgrade.Category.';
+const upgradesByTag = new Map(canonical.recipes.upgrades.map(recipe => [recipe.upgradeTag, recipe]));
+const crafting = [...canonical.recipes.workshop, ...canonical.recipes.munitions];
+const gameById = new Map(gameRecipes.recipes.map(recipe => [recipe.id, recipe]));
+const catalogIds = new Map(Object.keys(catalog).map(id => [id.toLowerCase(), id]));
+const canonicalId = id => catalogIds.get(id.toLowerCase()) || id;
+const ingredients = rows => Object.fromEntries(rows.map(({ itemId, quantity }) => [canonicalId(itemId), quantity]));
+
+test('generated hub data preserves costs, categories, quest gates and transitive prerequisites from the game', async () => {
+  assert.equal(upgradesByTag.size, 36);
+  assert.equal(hub.supportedGameVersion, '27071276');
+  assert.equal(gameHub.gameBuild, hub.supportedGameVersion);
+  const { HUB_UPGRADE_META } = await import('../public/modules/game-data.mjs');
+  const gameUpgrades = new Map(gameHub.upgrades.map(row => [row.tag, row]));
+  for (const { tag, prerequisiteChain } of hub.upgrades) {
+    const actual = upgradesByTag.get(tag);
+    const game = gameUpgrades.get(tag);
+    assert.deepEqual({
+      water: actual.minimumWater, credits: actual.credits, buildSeconds: actual.duration.seconds,
+      items: ingredients(actual.components), required: actual.requiredUpgradeTags,
+      quests: actual.questUpgradeTags, category: actual.category
+    }, {
+      water: game.water, credits: game.credits, buildSeconds: game.buildSeconds,
+      items: ingredients(game.items), required: game.requiredUpgradeTags,
+      quests: game.questUpgradeTags, category: game.category
+    });
+    const expectedChain = new Set(game.requiredUpgradeTags);
+    for (const required of expectedChain) {
+      assert.notEqual(required, tag);
+      for (const ancestor of gameUpgrades.get(required).requiredUpgradeTags) expectedChain.add(ancestor);
+    }
+    assert.deepEqual(new Set(prerequisiteChain), expectedChain);
+    assert.deepEqual(actual.prerequisiteChain, prerequisiteChain);
+    assert.equal(HUB_UPGRADE_META[tag].category, game.category === 'Terminal' ? 'terminals' : 'welfare');
+  }
+});
+
+test('verified Innards corrections and placeholder exclusions', () => {
+  const upgrade = id => upgradesByTag.get(hubPrefix + id);
+  assert.equal(upgrade('PersonalQuarters.00').credits, 75000);
+  assert.equal(upgrade('PersonalQuarters.01').credits, 250000);
+  assert.equal(upgrade('Shrine').credits, 2000000);
+  assert.equal(ingredients(upgrade('Bar.03').components).Alcohol01, 10);
+  assert.deepEqual(upgrade('Crafting.Booster').requiredUpgradeTags,
+    ['Crafting.Ammo', 'Crafting.WeaponParts', 'Crafting.WeaponRepairs'].map(id => hubPrefix + id));
+  for (const id of ['BossRoom.01', 'BossRoom.02', 'TransRoom.00', 'TvScreens.Mega']) {
+    assert.deepEqual(upgrade(id).requiredUpgradeTags, []);
+  }
+  assert.deepEqual(upgrade('TransRoom.00').questUpgradeTags, ['Quest.SideQuest.TransTower.01']);
+  assert.deepEqual(upgrade('TvScreens.Mega').questUpgradeTags, []);
+  for (const tier of ['01', '02', '03']) {
+    const tag = hubPrefix + 'TransRoom.' + tier;
+    assert.equal(upgradesByTag.has(tag), false);
+    assert.equal(hub.upgrades.some(upgrade => upgrade.tag === tag), false);
+    assert.ok(audit.skippedUpgrades.some(upgrade => upgrade.tag === tag && /Placeholder/.test(upgrade.reason)));
+  }
+});
+
+test('hub write rejects every missing Booster prerequisite and transitive water prerequisite before accessing the save', async () => {
+  const { setHubUpgrades } = require('../services/save/hub');
+  const tag = hubPrefix + 'Crafting.Booster';
+  await assert.rejects(() => setHubUpgrades(null, [tag, hubPrefix + 'Crafting.Ammo']), {
+    status: 422,
+    incompletePrerequisites: ['Crafting.WeaponParts', 'Crafting.WeaponRepairs'].map(id => ({ tag, required: hubPrefix + id }))
+  });
+  const waterBot = hubPrefix + 'Water.WaterBot.Delivery.v3';
+  await assert.rejects(() => setHubUpgrades(null, [waterBot]), {
+    status: 422,
+    incompletePrerequisites: ['v1', 'v2'].map(tier => ({ tag: waterBot, required: hubPrefix + 'Water.WaterBot.Delivery.' + tier }))
+  });
+});
+
+test('generated crafting and repair data matches all admitted manufacturing rows and the frontend projection', async () => {
+  const { RECIPE_DATA, REPAIR_RECIPES } = await import('../public/modules/recipe-data.mjs');
+  assert.deepEqual(RECIPE_DATA, canonical);
+  assert.deepEqual(REPAIR_RECIPES, repairs.recipes);
+  assert.equal(gameRecipes.gameBuild, '27071276');
+  assert.equal(gameRecipes.recipes.length, 107);
+  assert.equal(REPAIR_RECIPES.length, 41);
+  const expectedStation = { workshop: 'WeaponParts', munitions: 'Ammo' };
+  for (const recipe of crafting) {
+    const game = gameById.get(recipe.gameRow);
+    assert.ok(game.stations.some(entry => entry.stationTag === hubPrefix + 'Crafting.' + expectedStation[recipe.station]));
+    assert.equal(recipe.product.itemId, canonicalId(game.product.itemId));
+    assert.equal(recipe.product.quantity, game.product.quantity);
+    assert.deepEqual(ingredients(recipe.components), ingredients(game.components));
+    assert.equal(recipe.duration.seconds, game.craftSeconds);
+    assert.equal(recipe.duration.boosterSeconds, game.boosterSeconds);
+  }
+  for (const recipe of REPAIR_RECIPES) {
+    const game = gameById.get(recipe.id);
+    assert.equal(game.group, 'Recipe.RepairWeapon');
+    assert.equal(recipe.productItemId, canonicalId(game.product.itemId));
+    assert.equal(recipe.outputQty, game.product.quantity);
+    assert.deepEqual({ [recipe.broken]: recipe.brokenQty, [recipe.iff]: recipe.iffQty }, ingredients(game.components));
+    assert.equal(recipe.duration.seconds, game.craftSeconds);
+    assert.equal(recipe.duration.boosterSeconds, game.boosterSeconds);
+  }
+});
+
+test('verified AntiBoss and M16 requirements, and catalog-backed admission', () => {
+  const recipe = id => crafting.find(recipe => recipe.gameRow === id);
+  assert.deepEqual(ingredients(recipe('AntiBossDroneSummon').components), {
+    Drone_Recovery: 1, RareLoot_132_MCCMilitaryComputerPowerCell: 1, RareLoot_20_MilitaryComputer: 1
+  });
+  const detPack = recipe('AntiBossC4');
+  assert.equal(detPack.product.quantity, 3);
+  assert.deepEqual(ingredients(detPack.components), {
+    RareComputerBits: 3, RareLoot_101_Thermite: 6, RareLoot_106_PlasticExplosive: 6
+  });
+  const m16 = repairs.recipes.find(row => row.id === 'RFL23Repair');
+  assert.equal(m16.brokenQty, 1);
+  assert.equal(m16.duration.seconds, 1800);
+  assert.equal(m16.duration.boosterSeconds, 600);
+  const ied = recipe('Rig_IED').product;
+  assert.equal(ied.itemId, 'RIG_EQUIPMENT_IED');
+  assert.equal(ied.sourceMap, 'Damaged Weapons');
+  assert.match(catalog[ied.itemId].dataTablePath, /DanglyDetailsData\.DanglyDetailsData$/);
+
+  for (const id of ['DroneComponent_Inventory.Item.RareLoot_28_MilitaryCables', 'Grenade_Smoke']) {
+    const game = gameById.get(id);
+    const writable = [game.product, ...game.components].every(({ itemId }) => {
+      const row = catalog[canonicalId(itemId)];
+      return row?.dataTablePath && ['Items', 'Weapons', 'DamagedWeapons'].includes(row.inventoryMap);
+    });
+    assert.equal(Boolean(recipe(id)), writable, id);
+  }
+  assert.equal(recipe('DroneComponent_Inventory.Item.RareLoot_28_MilitaryCables').product.name, 'Military Cables');
+  assert.deepEqual(audit.skippedRecipes.find(row => row.id === 'Grenade_Smoke')?.itemIds, ['Item.Ammo.SmokeGrenade']);
+  for (const row of gameRecipes.recipes.filter(({ id }) => /^Recipe\.CRW0[12]\./.test(id))) {
+    assert.equal(recipe(row.id), undefined);
+    assert.ok(audit.skippedRecipes.some(entry => entry.id === row.id && /Unreleased/.test(entry.reason)));
   }
 });
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FW OCTO Editor</title>
     <link rel="icon" href="favicon.ico?v=20260719-ui-2">
-    <link rel="stylesheet" href="styles.css?v=20260803-ui-39">
+    <link rel="stylesheet" href="styles.css?v=20261202-hubcraft">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -287,7 +287,13 @@
               <option value="missing">Missing components</option>
             </select>
           </label>
-          <div class="filter-checks"><button type="button" class="mini" data-action="clear-crafting-filters"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button></div>
+          <label>Sort
+            <select id="craftingSort">
+              <option value="name">Name A–Z</option>
+              <option value="ready">Ready first</option>
+            </select>
+          </label>
+          <button type="button" class="mini" data-action="clear-crafting-filters"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Clear filters</button>
         </div>
         <div id="craftingFilterSummary" class="filter-summary" role="status" aria-live="polite"></div>
         <div id="craftingOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>

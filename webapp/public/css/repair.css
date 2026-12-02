@@ -2,7 +2,9 @@
     .repair-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; align-items:start; }
     .repair-panel { background: var(--surface-2); border: 1px solid var(--gunmetal); border-radius: 8px; padding: 1rem; }
     .repair-job-panel { min-height:100%; display:flex; flex-direction:column; }
-    .repair-job-panel .repair-timer { margin:.8rem 0; font-size:clamp(2.25rem,5vw,4rem); letter-spacing:.04em; }
+    .repair-countdown { font-variant-numeric:tabular-nums; }
+    .repair-weapon-unknown { color:var(--text-2); font-weight:500; }
+    .repair-job-note { margin:.5rem 0 0; }
     .repair-job-panel .repair-actions { margin-top:auto; }
     .repair-panel h3 { color: var(--amber); font-size: 0.95rem; margin-bottom: 0.6rem; }
     .repair-status-line { display: flex; align-items: baseline; gap: 0.6rem; font-size: 0.95rem; margin-bottom: 0.4rem; }
@@ -20,25 +22,28 @@
     .repair-actions { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
     .iff-grid { --metric-min:170px; --metric-gap:.6rem; margin-top:.5rem; }
     .iff-card { border-color:var(--gunmetal); padding:.6rem .7rem; }
-    .iff-card.zero { border-color: var(--red-soft-border); }
+    .iff-card.zero { border-style:dashed; border-color:var(--gunmetal-dark); opacity:.85; }
     .iff-card .metric-tile__label { font-weight:700; color:var(--text); font-size:.84rem; text-transform:none; letter-spacing:0; }
     .iff-card .metric-tile__value strong { font-size:1.1rem; }
-    .iff-card.zero .metric-tile__value strong { color:var(--red); }
+    .iff-card.zero .metric-tile__value strong { color:var(--text-2); }
+    .iff-card-none { display:block; color:var(--text-2); font-size:.68rem; font-style:italic; }
     .iff-card .metric-tile__detail { font-size:.7rem; }
     .iff-card-used { display:block; color:var(--text-2); font-size:.68rem; margin-top:.3rem; }
     .repair-cards-wrap { margin-top: 1.5rem; }
-    .repair-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:.65rem; margin-top:.5rem; }
+    .repair-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:.65rem; margin-top:.5rem; }
     .repair-cards-wrap h3 { display: flex; align-items: center; gap: 0.6rem; }
     .repair-count { font-size: 0.7rem; color: var(--green); font-weight: 400; background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 10px; padding: 0.1rem 0.5rem; }
     .repair-card.ok { border-color: var(--green-border); background: var(--green-deep-bg); }
-    .repair-card.no { border-color: var(--red-soft-border); }
+    .repair-card.no { border-color: var(--gunmetal); }
+    .repair-card.waiting { border-color: var(--teal); background: var(--surface-2); }
     .repair-req-chips { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.2rem; }
     .repair-chip { font-size: 0.76rem; padding: 0.2rem 0.5rem; border-radius: 6px; border: 1px solid var(--gunmetal); color: var(--text-2); }
     .repair-chip.ok { color: var(--green); border-color: var(--green-border); background: var(--green-deep-bg); }
-    .repair-chip.no { color: var(--red); border-color: var(--red-border); background: var(--red-deep-bg); }
+    .repair-chip.no { color: var(--amber-warn); border-color: var(--amber-warn); background: var(--warn-bg); }
     .repair-card-status { font-size: 0.78rem; margin-top: 0.4rem; font-weight: 600; }
     .repair-card-status.ok { color: var(--green); }
-    .repair-card-status.no { color: var(--red); }
+    .repair-card-status.no { color: var(--amber-warn); }
+    .repair-card.waiting .repair-card-status { color: var(--teal-soft); }
     .repair-list-head { display:flex; align-items:start; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--gunmetal-dark); padding-bottom:.55rem; }
     .repair-list-head .char-hint { margin:.25rem 0 0; }
     .repair-ready-total { flex:none; padding:.25rem .6rem; border:1px solid var(--green-border); border-radius:999px; background:var(--green-bg); color:var(--green); font-size:.72rem; }
@@ -58,3 +63,12 @@
     #page-settings h3.settings-section-heading { margin-top: 1.25rem; }
     .settings-key-input-wrap { display: flex; gap: 0.4rem; align-items: center; }
     .settings-key-input-wrap input { flex: 1; min-width: 0; }
+    .repair-bench-banner { margin:.7rem 0 0; padding:.55rem .8rem; border:1px solid var(--teal); border-left-width:3px; border-radius:6px; background:var(--teal-bg); color:var(--text); font-size:.8rem; line-height:1.4; }
+    .repair-bench-banner.finished { border-color:var(--amber-warn); background:var(--warn-bg); }
+    .repair-filter { display:inline-flex; flex-wrap:wrap; gap:.3rem; }
+    .repair-filter-btn { min-height:2.25rem; padding:.3rem .7rem; font-size:.78rem; border:1px solid var(--gunmetal); border-radius:999px; background:var(--surface-2); color:var(--text-2); cursor:pointer; }
+    .repair-filter-btn:hover { background:var(--surface-hover); color:var(--text); }
+    .repair-filter-btn.active { border-color:var(--teal); background:var(--teal-bg); color:var(--teal-soft); }
+    .repair-filter-count { font-variant-numeric:tabular-nums; opacity:.85; }
+
+    .repair-card-time { font-size:var(--fs-xs); color:var(--text-2); }

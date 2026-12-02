@@ -52,7 +52,7 @@ Read this before editing the webapp or save files. The **webapp** is the only su
 - Weapon levels (Nov 2026 update): all 51 weapons share one 50-level curve - cumulative weapon XP per level (L1 = 0, L2 = 550, ... L50 = 100,000) plus a per-level handling multiplier (1.0 at L1 to 0.75 at L50; meaning inferred from the exe's `HandlingMultiplier`/`ScatterMultiplier`, GRL00/GRL01/GRL02/PST07 are flat 1.0). Extracted from each `DT_<wpn>_WeaponPartUnlocks` table into `data/weapon-levels.canonical.json`; loaded + validated at boot by `services/weaponLevels.js` (`levelForXp()`), served by `GET /api/weapon-levels`. Part unlock thresholds in `weapon-builds.canonical.json` were verified identical (269/269) for build 27071276. Weapon XP page target = Level 50 = 100,000 XP (the old 100%-reference-save XP is no longer a UI target; `/api/weapon-xp/reference` remains). Base character stats (health/max sprint) are extracted per character in `game-data.mjs` `CHARACTER_META` (walk is wiki-measured); prestige XP caps are verified against `data/prestige-levels.canonical.json`.
 - Character XP = `ScopedCounterValues` resolved through `Names`. Never reuse numeric IDs across saves.
 - **Water** = `Currencies.RowName='WaterBarrels'`; **Credits** = `Currencies.RowName='TestCurrency'`.
-- Hub unlocks = `PlayerUpgrades.UpgradeTag` rows (`Permanent=0`). Include full prerequisite chains.
+- Hub unlocks = `PlayerUpgrades.UpgradeTag` rows (`Permanent=0`). The generator derives the full prerequisite chains and Terminal/Welfare categories from `data/game-hub-upgrades.snapshot.json`. Quest tags are read-only notes for in-game progression. Crafting and repair quantities and base/Booster times come from `data/game-recipes.snapshot.json`.
 - Inventory = GVAS blob `Name='TempInventory'` inside `BinaryData.Value`. `Items` MapProperty is a JSON array of `{key, value}` pairs. To add an item, `push` onto the array — assigning by key disappears on re-serialization.
 - `KnownItems` (separate `BinaryData` blob) = the game's "discovered weapon attachments / rig containers" list, not a general item log (ammo/meds/drones/codex are never in it). `ensureInventoryItems()` (`services/gvas/inventory-write.js`, re-exported from `gvasService.js`) writes it in the same transaction as TempInventory whenever it adds a weapon part (sourceMap `'Items'`), so an added BIS part is also marked discovered; base weapons are intentionally excluded (never observed there in a real save).
 - `VaultInventory` (separate `BinaryData` blob) = the home stash, distinct from `TempInventory`/`Currencies` — items and Credits stored there are invisible to every other page. Read-only today (`getVaultInventory()`).
@@ -105,8 +105,8 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | Vendors | `#vendors` | Faction scores + trader unlocks |
 | Stats | `#stats` | Read-only lifetime combat/progression stats: kills/deaths/damage by faction, per-character combat, per-map entry/extract/death, Tug-of-War territory control |
 | Hub Upgrades | `#hub-upgrades` | Innards terminals/welfare with prerequisite chains |
-| Workshop | `#workshop` | Batch component planner (37 products) |
-| Munitions | `#munitions` | Batch component planner (23 ammo/grenade products) |
+| Workshop | `#workshop` | Batch component planner (38 recipes) |
+| Munitions | `#munitions` | Batch component planner (23 ammo/grenade recipes) |
 | Repair Bench | `#repair` | Repair timer, IFF chips, collect ready repairs |
 | Items | `#items` | One page for the whole item catalog (925 known) merged with TempInventory: Ownership filter (default Owned), summary strip, lazy-rendered collapsible categories, quantity Set / +10 / +100 / Remove on owned items, Add on unowned. `#inventory` and `#add-items` remain aliases that open `#items` with Ownership preset to Owned / Not owned |
 | Rigs | `#rigs` | Rig ownership, container kits, class/ownership filters |
@@ -188,8 +188,8 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/api/dashboard` | Character + loadout + quests + inventory + currencies |
-| GET | `/api/repair` | Repair bench status, IFF chips, destroyed weapons |
-| POST | `/api/repair/collect` | Mark repair ready (NextOccurrence=now) |
+| GET | `/api/repair` | Repair bench status: `state` (`empty`/`repairing`/`finished`), `repair` job (`state`, `completionIso`, `remainingMs`, `weapon` always null - the save stores no weapon for the job), IFF chips, destroyed weapons |
+| POST | `/api/repair/collect` | Skip the running timer (NextOccurrence=now); does not collect in-game. 409 unless a repair is `repairing` |
 | POST | `/api/quests/:id/ready` | Mark quest ready to turn in (experimental) |
 
 ### Backups

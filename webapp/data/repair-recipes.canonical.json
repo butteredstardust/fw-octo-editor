@@ -1,0 +1,663 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T12:28:33.937316+00:00",
+  "gameBuild": "27071276",
+  "recipes": [
+    {
+      "id": "GRL01Repair",
+      "product": "Grenade Launcher",
+      "productItemId": "GRL01",
+      "outputQty": 1,
+      "broken": "GRL01_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_03",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 7200,
+        "label": "2 h",
+        "boosterSeconds": 2400,
+        "boosterLabel": "40 min"
+      }
+    },
+    {
+      "id": "GRL02Repair",
+      "product": "XM25",
+      "productItemId": "GRL02",
+      "outputQty": 1,
+      "broken": "GRL02_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Eurasia_03",
+      "iffQty": 3,
+      "duration": {
+        "seconds": 7200,
+        "label": "2 h",
+        "boosterSeconds": 2400,
+        "boosterLabel": "40 min"
+      }
+    },
+    {
+      "id": "HMG01Repair",
+      "product": "Painless",
+      "productItemId": "HMG01",
+      "outputQty": 1,
+      "broken": "HMG01_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Eurasia_03",
+      "iffQty": 3,
+      "duration": {
+        "seconds": 10800,
+        "label": "3 h",
+        "boosterSeconds": 3600,
+        "boosterLabel": "1 h"
+      }
+    },
+    {
+      "id": "HRF01Repair",
+      "product": "SCAR",
+      "productItemId": "HRF01",
+      "outputQty": 1,
+      "broken": "HRF01_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 3600,
+        "boosterLabel": "1 h"
+      }
+    },
+    {
+      "id": "HRF02Repair",
+      "product": "36M AntiTank",
+      "productItemId": "HRF02",
+      "outputQty": 1,
+      "broken": "HRF02_REAL_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 3600,
+        "label": "1 h",
+        "boosterSeconds": 1200,
+        "boosterLabel": "20 min"
+      }
+    },
+    {
+      "id": "HRF03Repair",
+      "product": "NTW-20",
+      "productItemId": "HRF03",
+      "outputQty": 1,
+      "broken": "HRF03_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Eurasia_02",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 3600,
+        "label": "1 h",
+        "boosterSeconds": 1200,
+        "boosterLabel": "20 min"
+      }
+    },
+    {
+      "id": "HRF04Repair",
+      "product": "GM6",
+      "productItemId": "HRF04",
+      "outputQty": 1,
+      "broken": "HRF04_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Eurasia_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 3600,
+        "label": "1 h",
+        "boosterSeconds": 1200,
+        "boosterLabel": "20 min"
+      }
+    },
+    {
+      "id": "LMG01Repair",
+      "product": "MG34",
+      "productItemId": "LMG01",
+      "outputQty": 1,
+      "broken": "LMG01_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 2700,
+        "label": "45 min",
+        "boosterSeconds": 900,
+        "boosterLabel": "15 min"
+      }
+    },
+    {
+      "id": "LMG02Repair",
+      "product": "SAW",
+      "productItemId": "LMG02",
+      "outputQty": 1,
+      "broken": "LMG02_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_03",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 2700,
+        "label": "45 min",
+        "boosterSeconds": 900,
+        "boosterLabel": "15 min"
+      }
+    },
+    {
+      "id": "LMG03Repair",
+      "product": "M60",
+      "productItemId": "LMG03",
+      "outputQty": 1,
+      "broken": "LMG03_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 2700,
+        "label": "45 min",
+        "boosterSeconds": 900,
+        "boosterLabel": "15 min"
+      }
+    },
+    {
+      "id": "LMG04Repair",
+      "product": "RPD",
+      "productItemId": "LMG04",
+      "outputQty": 1,
+      "broken": "LMG04_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Euruskan_03",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 2700,
+        "label": "45 min",
+        "boosterSeconds": 900,
+        "boosterLabel": "15 min"
+      }
+    },
+    {
+      "id": "PST01Repair",
+      "product": "USP",
+      "productItemId": "PST01",
+      "outputQty": 1,
+      "broken": "PST01_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "PST02Repair",
+      "product": "SOG",
+      "productItemId": "PST02",
+      "outputQty": 1,
+      "broken": "PST02_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "PST03Repair",
+      "product": "87 Target",
+      "productItemId": "PST03",
+      "outputQty": 1,
+      "broken": "PST03_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "PST04Repair",
+      "product": "C96",
+      "productItemId": "PST04",
+      "outputQty": 1,
+      "broken": "PST04_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "PST05Repair",
+      "product": "R8",
+      "productItemId": "PST05",
+      "outputQty": 1,
+      "broken": "PST05_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "PST06Repair",
+      "product": "Viper",
+      "productItemId": "PST06",
+      "outputQty": 1,
+      "broken": "PST06_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "PST07Repair",
+      "product": "M79 Sawed-off",
+      "productItemId": "PST07",
+      "outputQty": 1,
+      "broken": "PST07_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_03",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 3600,
+        "label": "1 h",
+        "boosterSeconds": 1200,
+        "boosterLabel": "20 min"
+      }
+    },
+    {
+      "id": "PST10Repair",
+      "product": "G-L 19",
+      "productItemId": "PST10",
+      "outputQty": 1,
+      "broken": "PST10_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "RFL01bRepair",
+      "product": "RPK",
+      "productItemId": "RFL01B",
+      "outputQty": 1,
+      "broken": "RFL01B_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Euruskan_02",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 2700,
+        "label": "45 min",
+        "boosterSeconds": 900,
+        "boosterLabel": "15 min"
+      }
+    },
+    {
+      "id": "RFL01Repair",
+      "product": "AK",
+      "productItemId": "RFL01",
+      "outputQty": 1,
+      "broken": "RFL01_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Euruskan_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "RFL12Repair",
+      "product": "M4A1",
+      "productItemId": "RFL12",
+      "outputQty": 1,
+      "broken": "RFL12_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 600,
+        "boosterLabel": "10 min"
+      }
+    },
+    {
+      "id": "RFL15Repair",
+      "product": "SA58",
+      "productItemId": "RFL15",
+      "outputQty": 1,
+      "broken": "RFL15_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 600,
+        "boosterLabel": "10 min"
+      }
+    },
+    {
+      "id": "RFL16Repair",
+      "product": "G36",
+      "productItemId": "RFL16",
+      "outputQty": 1,
+      "broken": "RFL16_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 600,
+        "boosterLabel": "10 min"
+      }
+    },
+    {
+      "id": "RFL19Repair",
+      "product": "R11 RSASS",
+      "productItemId": "RFL19",
+      "outputQty": 1,
+      "broken": "RFL19_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 600,
+        "boosterLabel": "10 min"
+      }
+    },
+    {
+      "id": "RFL20Repair",
+      "product": "SVD",
+      "productItemId": "RFL20",
+      "outputQty": 1,
+      "broken": "RFL20_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Euruskan_02",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 600,
+        "boosterLabel": "10 min"
+      }
+    },
+    {
+      "id": "RFL23Repair",
+      "product": "M16",
+      "productItemId": "RFL23",
+      "outputQty": 1,
+      "broken": "RFL23_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 600,
+        "boosterLabel": "10 min"
+      }
+    },
+    {
+      "id": "RFL29Repair",
+      "product": "VKS Vykhlop",
+      "productItemId": "RFL29",
+      "outputQty": 1,
+      "broken": "RFL29_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Euruskan_01",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 600,
+        "boosterLabel": "10 min"
+      }
+    },
+    {
+      "id": "RFL30Repair",
+      "product": "TKB-0146",
+      "productItemId": "RFL30",
+      "outputQty": 1,
+      "broken": "RFL30_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Euruskan_01",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 1800,
+        "label": "30 min",
+        "boosterSeconds": 600,
+        "boosterLabel": "10 min"
+      }
+    },
+    {
+      "id": "SHG01Repair",
+      "product": "S12",
+      "productItemId": "SHG01",
+      "outputQty": 1,
+      "broken": "SHG01_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 900,
+        "label": "15 min",
+        "boosterSeconds": 300,
+        "boosterLabel": "5 min"
+      }
+    },
+    {
+      "id": "SHG03Repair",
+      "product": "USAS-12",
+      "productItemId": "SHG03",
+      "outputQty": 1,
+      "broken": "SHG03_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Eurasia_03",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 2700,
+        "label": "45 min",
+        "boosterSeconds": 900,
+        "boosterLabel": "15 min"
+      }
+    },
+    {
+      "id": "SHG04Repair",
+      "product": "VEPR-12",
+      "productItemId": "SHG04",
+      "outputQty": 1,
+      "broken": "SHG04_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Eurasia_03",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 2700,
+        "label": "45 min",
+        "boosterSeconds": 900,
+        "boosterLabel": "15 min"
+      }
+    },
+    {
+      "id": "SHG05Repair",
+      "product": "AA12",
+      "productItemId": "SHG05",
+      "outputQty": 1,
+      "broken": "SHG05_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_03",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 2700,
+        "label": "45 min",
+        "boosterSeconds": 900,
+        "boosterLabel": "15 min"
+      }
+    },
+    {
+      "id": "SMG01Repair",
+      "product": "Kriss Vector 45",
+      "productItemId": "SMG01",
+      "outputQty": 1,
+      "broken": "SMG01_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1200,
+        "label": "20 min",
+        "boosterSeconds": 400,
+        "boosterLabel": "6 min 40 s"
+      }
+    },
+    {
+      "id": "SMG02Repair",
+      "product": "PPSH-41",
+      "productItemId": "SMG02",
+      "outputQty": 1,
+      "broken": "SMG02_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Euruskan_01",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 1200,
+        "label": "20 min",
+        "boosterSeconds": 400,
+        "boosterLabel": "6 min 40 s"
+      }
+    },
+    {
+      "id": "SMG03Repair",
+      "product": "PM-9",
+      "productItemId": "SMG03",
+      "outputQty": 1,
+      "broken": "SMG03_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Eurasia_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1200,
+        "label": "20 min",
+        "boosterSeconds": 400,
+        "boosterLabel": "6 min 40 s"
+      }
+    },
+    {
+      "id": "SMG04Repair",
+      "product": "WLT MPL",
+      "productItemId": "SMG04",
+      "outputQty": 1,
+      "broken": "SMG04_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Eurasia_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1200,
+        "label": "20 min",
+        "boosterSeconds": 400,
+        "boosterLabel": "6 min 40 s"
+      }
+    },
+    {
+      "id": "SMG05Repair",
+      "product": "APC9 Pro",
+      "productItemId": "SMG05",
+      "outputQty": 1,
+      "broken": "SMG05_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1200,
+        "label": "20 min",
+        "boosterSeconds": 400,
+        "boosterLabel": "6 min 40 s"
+      }
+    },
+    {
+      "id": "SMG06Repair",
+      "product": "P90",
+      "productItemId": "SMG06",
+      "outputQty": 1,
+      "broken": "SMG06_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 1200,
+        "label": "20 min",
+        "boosterSeconds": 400,
+        "boosterLabel": "6 min 40 s"
+      }
+    },
+    {
+      "id": "SMG07Repair",
+      "product": "PP-19 Vityaz",
+      "productItemId": "SMG07",
+      "outputQty": 1,
+      "broken": "SMG07_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Euruskan_01",
+      "iffQty": 1,
+      "duration": {
+        "seconds": 1200,
+        "label": "20 min",
+        "boosterSeconds": 400,
+        "boosterLabel": "6 min 40 s"
+      }
+    },
+    {
+      "id": "SMG08Repair",
+      "product": "Spectre M4",
+      "productItemId": "SMG08",
+      "outputQty": 1,
+      "broken": "SMG08_Broken",
+      "brokenQty": 1,
+      "iff": "IFF_Europa_02",
+      "iffQty": 2,
+      "duration": {
+        "seconds": 1200,
+        "label": "20 min",
+        "boosterSeconds": 400,
+        "boosterLabel": "6 min 40 s"
+      }
+    }
+  ]
+}

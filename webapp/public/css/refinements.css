@@ -1,4 +1,4 @@
-:root { --sidebar: 236px; --shadow: 0 18px 50px rgba(0,0,0,.32); }
+:root { --sidebar: 236px; --shadow: 0 18px 50px rgba(0,0,0,.32); --shell-header-bottom:5.5rem; /* sticky .header: .75rem top + 74px tall; sticky toolbars dock just below it */ }
 body {
   background:
     radial-gradient(circle at 80% -10%, rgba(217,107,39,.16), transparent 36rem),
@@ -13,12 +13,15 @@ body {
    it also silently breaks position:sticky on any descendant. Pages using the
    shared filter-bar--sticky modifier opt back into normal overflow here. */
 #page-items .card, #page-rigs .card, #page-weapon-xp .card, #page-crafting .card, #page-presets .card, #page-weapon-builds .card, #page-hub-upgrades .card { overflow:visible; }
-.hub-filter-bar{grid-template-columns:minmax(260px,2fr) minmax(160px,1fr)}
-.recipe-filter-bar { grid-template-columns:minmax(260px,2fr) minmax(180px,1fr); }
+.hub-filter-bar{grid-template-columns:minmax(260px,2fr) minmax(160px,1fr) auto;padding:.6rem .85rem}.hub-filter-bar .filter-checks{grid-column:auto!important;margin:0!important;padding:0!important;border-top:0!important}.hub-filter-bar .filter-checks .mini{margin-left:0!important}
 .card h2 { font-size:clamp(1.08rem,2vw,1.35rem); letter-spacing:.015em; }
 .page-intro { margin:-.35rem 0 1.1rem; color:var(--text-2); font-size:0.82rem; line-height:1.5; }
 .filter-bar { display:grid; grid-template-columns:minmax(220px,2fr) repeat(4,minmax(140px,1fr)); gap:.7rem; align-items:end; padding:.85rem; margin:1rem 0 .65rem; background:rgba(10,11,14,.45); border:1px solid var(--gunmetal-dark); border-radius:var(--radius-lg); box-shadow:0 8px 18px rgba(0,0,0,.18); }
-.filter-bar--sticky { position:sticky; top:7rem; z-index:8; box-shadow:0 8px 18px rgba(0,0,0,.22); backdrop-filter:blur(8px); }
+/* Sticky toolbars dock directly under the sticky app header (z-index 40) with a
+   solid fill so scrolled cards never show through, and drop to static when the
+   viewport is too short or narrow for a pinned bar to leave room for content. */
+.filter-bar--sticky { position:sticky; top:var(--shell-header-bottom); z-index:30; background:var(--surface-2); box-shadow:0 -.5rem 0 var(--bg), 0 8px 18px rgba(0,0,0,.35); }
+@media (max-height:700px) { .filter-bar--sticky { position:static; box-shadow:0 8px 18px rgba(0,0,0,.22); } }
 .filter-bar label { display:grid; gap:.3rem; color:var(--text-2); font-size:var(--fs-xs); }
 .filter-search { position:relative; }
 .filter-search input { padding-left:2.15rem; }
@@ -67,7 +70,7 @@ body {
 .empty-state__title { display:block; color:var(--text); }
 .empty-state__hint { margin:.4rem 0 0; color:var(--text-2); }
 .empty-state__actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin-top:1rem; }
-@media (max-width:1050px) { .filter-bar { grid-template-columns:repeat(2,minmax(0,1fr)); } .filter-bar--sticky { position:static; } }
+@media (max-width:1050px) { .filter-bar { grid-template-columns:repeat(2,minmax(0,1fr)); } .filter-bar--sticky { position:static; box-shadow:0 8px 18px rgba(0,0,0,.22); } }
 @media (max-width:780px) {
   .filter-bar { grid-template-columns:1fr; }
   .card { padding:1rem; border-radius:6px; }

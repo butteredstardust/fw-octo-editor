@@ -232,9 +232,10 @@ Aggregated dashboard loading four endpoints in parallel:
 
 #### Hub Upgrades (`page-hub-upgrades`)
 - Loads `/api/hub-upgrades` and `/api/inventory` in parallel.
-- Renders upgrades grouped by category (Terminals, Welfare, Special) and subgroup (Crafting Stations, Water Tank, Defense Turrets, etc.).
-- Each card shows: icon, name, water cost, description, prerequisite with met/unmet state, credit cost, build time, required materials with on-hand counts and missing amounts.
-- **Material actions**: "Add verified missing materials" button per card if components have writable item IDs.
+- Renders flat section headings (Terminals, Welfare, Special) with `N / M built` counts and titled group rows (Crafting Stations, Water Tank, Defense Turrets, etc.) with their own `N / M built`. Only the section heading collapses.
+- Each card shows: icon, name, status badge, description, a meta row (water, credits, build time), prerequisite with met/unmet state, and a "Required materials (N)" disclosure with on-hand counts.
+- **Two explicit paths** per not-yet-built card: "Grant (free)" writes the `PlayerUpgrades` row directly (nothing spent); "Add materials to build in-game" (`add-upgrade-materials`) adds the missing writable materials so the player pays water/credits and builds in the game. Built cards offer Remove only.
+- Sticky filter bars (`.filter-bar--sticky`, shared by Items, Weapon XP, Presets, Crafting, Rigs, Weapon Builds, Innards) dock at `top: var(--shell-header-bottom)` under the app header with an opaque fill and z-index 30 (header is 40).
 - **Bulk actions**: "Unlock All Known" and "Clear All".
 - Unlock/Lock/Permanent buttons per card. Prerequisites gate the Unlock button's disabled state.
 
@@ -286,18 +287,19 @@ Replaces the former Inventory and Add Items pages. Code: `features/inventory/ite
 
 #### Repair Bench (`page-repair`)
 - Loads `/api/repair`.
-- **Active Repair Job**: Shows repair timer status (idle, in progress, ready to collect), completion time, and live countdown (updates every second).
-- **Collect/Complete button**: Advances `NextOccurrence` to now so the bench is free.
+- **Bench state** (`state` from `/api/repair`, `repair-model.mjs`): Empty (no job) / Repairing (time left, finishes at) / Finished (the game keeps the bench occupied until the weapon is collected in-game). Shown identically in the summary tile, the job panel and the recipe banner. The save does not record which weapon is being repaired (`TimedEvents` is only Name/NextOccurrence/Period/RepeatCount), so the panel shows "Not recorded in the save".
+- **Finish now (skip timer)**: only while Repairing; sets `NextOccurrence` to now. It does not collect the weapon and does not free the bench. Hidden when Empty; replaced by guidance when Finished. The server returns 409 when no repair is running.
 - **Workbench status**: Whether the Repair Bench upgrade is built.
 - **Faction IFF Chips**: On-hand counts of all 9 IFF chips (3 factions Ã— 3 levels) with "used by N weapon(s)" annotations.
-- **Repairable Weapons**: 40 recipe cards sorted by readiness. Each card shows destroyed weapon requirement, IFF chip requirement, and readiness status. Bench-busy state blocks all cards.
+- **Repairable Weapons**: recipe cards show material readiness independent of the bench (Ready / "Ready when bench is free" / Missing destroyed weapon / Need N more IFF), ready first, with an All / Materials ready / Missing filter. The bench constraint is a single banner.
 
 #### Workshop (`page-workshop`) & Munitions (`page-munitions`)
 - Shared recipe planner architecture (`recipe-planner.mjs`).
 - Loads `/api/inventory` to build local inventory map.
 - Product search, product selector, quantity input.
 - Component preview: lists each requirement with needed/have/missing/unsupported status.
-- Actions: "Add Missing Components" (adds only shortfalls) and "Add ALL Components" (adds full requirement regardless of ownership).
+- Each recipe card shows a meta row (units you own, output per craft, craft time, station). "Qty" is the number of product units wanted ("Crafts" when a craft yields one unit); crafts = ceil(units / output per craft), and component totals are for that many crafts, with owned intermediate products subtracted.
+- Actions: "Add missing parts" (`craft-add-missing`, adds only the shortfall; disabled when nothing is missing) and "Add full set" (`craft-add-all`, adds every component for the crafts regardless of holdings). Both confirm with exact item counts and POST `/api/inventory/add` per component. Components beyond four collapse behind "Show all N components" (shortfalls listed first). A Sort control offers Name A-Z / Ready first.
 - Uses `POST /api/inventory/add` with fallback to `POST /api/inventory/update` if item already exists.
 - Workshop covers 37 products; Munitions covers 23 products.
 
@@ -437,6 +439,25 @@ and turret parts), so `inventoryMap` alone cannot build a resolvable RowHandle â
 `public/catalog.json` and read back by `dataTableFor()` in
 `services/gvas/inventory-write.js`; `test/inventoryEntry.test.js` guards the handle that
 actually gets written.
+
+### Hub and Manufacturing Data Files
+
+| File | Produced by | Authority for |
+|---|---|---|
+| `data/game-hub-upgrades.snapshot.json` | `python -I .temp/iostore/scripts/snapshot_hubcraft.py --game-build 27071276` from the repository root | Hub costs, build times, required upgrades, quest tags and Terminal/Welfare categories |
+| `data/game-recipes.snapshot.json` | Same extraction from the raw CUE4Parse dumps in `.temp/iostore/out-hubcraft/` | All 107 manufacturing rows, including 41 repairs, with item quantities, station memberships and base/Booster times |
+| `data/wiki-recipes.snapshot.json` | `npm run recipes:fetch-wiki` from `webapp/` | Planner names, stable recipe IDs, attribution and hub tag mappings |
+| `data/recipes.canonical.json`, `data/hub-upgrades.json`, `data/repair-recipes.canonical.json`, `public/modules/recipe-data.mjs`, `data/recipe-audit.json` | `npm run recipes:generate` from `webapp/` | Browser and server data, transitive prerequisite chains, time changes and excluded rows |
+
+Refresh the game snapshots with the build-matched raw dumps and pass the new Steam build ID.
+The extraction and comparison scripts are local tooling under `.temp/iostore/scripts/*.py`.
+The generator keeps established wiki recipe IDs and labels while applying the game quantities
+and converting catalog identities to the exact save spelling. IED Equipment resolves to
+`RIG_EQUIPMENT_IED` on `DamagedWeapons` via `DanglyDetailsData`. The catalog has a separate
+`IEDxplosive` row on `Items`. Military Cables is admitted with writable catalog entries for
+both inputs and the output. Smoke Grenade is audited because its output has no catalog row.
+Innards grants validate the full required-upgrade chain. Quest tags are shown on cards for
+reference and apply to in-game progression.
 
 ### 6b. Weapon Level and Prestige Data Files
 
