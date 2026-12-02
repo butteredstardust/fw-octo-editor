@@ -6,6 +6,10 @@ yet reached `1.0.0` (see release blockers in `TODO.md`).
 
 ## [Unreleased]
 
+## [0.10.7] - 2026-12-02
+
+Released across 0.10.1 to 0.10.7.
+
 Supports the Nov 2026 game update (Steam build 27071276): the new per-Scav
 SkillV2 skill trees and the post-update prestige rows. Also adds Chart.js
 visualizations to the Stats page and an internal modularization pass.
@@ -136,7 +140,7 @@ visualizations to the Stats page and an internal modularization pass.
 - Applied build 27071276 Hub and Manufacturing DataTables. Innards uses the verified costs, materials, prerequisite chains, quest notes and Terminal/Welfare categories. Crafting adds Military Cables, resolves the IED output to IED Equipment, and corrects Item Extraction Beacon and Special Units DetPack. Crafting and Repair Bench show game base and Booster durations, and M16 repair needs one destroyed M16. The recipe audit records excluded placeholders, unreleased crew-weapon recipes and Smoke Grenade's missing catalog output.
 - Fit Crafting search, state, sort and Clear filters on one toolbar row at 1440px.
 
-## [0.10.0] — 2026-07-21
+## [0.10.0] - 2026-07-21
 
 Nexus-readiness pass: closes the shared-key distribution blocker, sweeps UI
 consistency/accessibility issues, and fixes several real correctness bugs
@@ -196,7 +200,7 @@ pass are unfinished (see `TODO.md`).
   decorative element.
 - Various smaller UI/escaping/dead-CSS cleanups (see `TODO.md` for detail).
 
-## [0.9.0] — 2026-07-19
+## [0.9.0] - 2026-07-19
 
 Stabilization build. **Not yet ready for public (Nexus) distribution.**
 
@@ -256,19 +260,9 @@ Stabilization build. **Not yet ready for public (Nexus) distribution.**
 - Structured `TempInventory` edits (confirm parts in-game).
 - `setQuestReady` (game may re-validate quest counters on load).
 
-## [0.2.0] — prior
+## [0.2.0] - prior
 - Themed UI iteration ("foreverwinter" theme) and item-data canonicalization
   work captured in backups (`v0.2-theme-foreverwinter-*`).
 
-## [Unreleased]
-See `TODO.md` "Remaining release blockers" for what must land before `1.0.0`:
-- GVAS golden fixtures and full API/browser test coverage.
-- Offline portable installer (Inno Setup) with bundled Node and pinned native
-  tools, health polling, duplicate-instance protection, backup-preserving
-  uninstall.
-- README, privacy statement, support template, Nexus description, release guide.
-- EULA/Nexus policy review of shared-key and native-binary redistribution.
-- Final closed-game live-save acceptance and end-to-end rollback demo.
-
-[0.10.0]: #0100--2026-07-21
-[0.9.0]: #090--2026-07-19
+[0.10.7]: https://github.com/butteredstardust/fw-octo-editor/releases/tag/v0.10.7
+[0.10.0]: https://github.com/butteredstardust/fw-octo-editor/releases/tag/v0.10.0

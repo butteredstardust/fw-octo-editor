@@ -34,6 +34,8 @@ app bound to loopback and keep the game closed during save mutations.
    writes, automatic backups, integrity checks, hash verification, and rollback.
 4. Validate inputs and never log, return, or persist a plaintext database key.
 5. Add tests for new behavior and update the relevant documentation.
+6. Record each user-visible change under `## [Unreleased]` in `CHANGELOG.md`.
+   That section becomes the release notes. See [Releases](#releases).
 
 ## Validate
 
@@ -55,6 +57,21 @@ Describe the user-visible change, affected save structures, safety invariants,
 test evidence, and rollback considerations. Keep generated or vendored data out
 of a change unless regeneration is the purpose of the pull request and its
 source and license are documented.
+
+## Releases
+
+Every push to `main` publishes a release (`.github/workflows/release.yml`):
+
+1. The workflow sets the next patch version from the latest `v*` tag.
+2. `scripts/release-changelog.mjs` moves the `## [Unreleased]` section of
+   `CHANGELOG.md` under a dated heading for that version.
+3. The workflow commits `CHANGELOG.md` to `main` and tags that commit.
+4. The release body is that version's section, followed by
+   `releases/nexus-description.md`.
+
+An empty `## [Unreleased]` section gives a list of the commit subjects since
+the previous tag. Write the entry yourself for better notes. Do not add a
+version heading by hand.
 
 By participating, you agree to follow the
 [Code of Conduct](CODE_OF_CONDUCT.md).

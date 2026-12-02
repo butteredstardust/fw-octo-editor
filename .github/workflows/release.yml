@@ -5,6 +5,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# One release at a time, none cancelled halfway. A queued run checks out main when it starts, so it
+# releases every commit pushed while it waited.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -89,6 +95,9 @@ jobs:
         run: npm run lint
         working-directory: webapp
 
+      - name: Release script tests
+        run: node --test scripts/
+
       # Runs before the build so the installer is stamped with the version it
       # will actually be released under, rather than whatever webapp/package.json
       # happens to say.
@@ -111,8 +120,33 @@ jobs:
             next_patch=$((next_patch + 1))
             next_tag="v$major.$minor.$next_patch"
           done
-          echo "VERSION=${next_tag#v}" >> "$GITHUB_OUTPUT"
-          echo "TAG=$next_tag" >> "$GITHUB_OUTPUT"
+          {
+            echo "PREVIOUS=$latest_tag"
+            echo "VERSION=${next_tag#v}"
+            echo "TAG=$next_tag"
+          } >> "$GITHUB_OUTPUT"
+
+      # The release body is the CHANGELOG.md section of this version, then the Nexus description
+      # for first-time users. An empty `## [Unreleased]` section falls back to the commit subjects
+      # since the previous tag.
+      - name: Write CHANGELOG.md and the release notes
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+          PREVIOUS: ${{ steps.version.outputs.PREVIOUS }}
+        run: |
+          since=()
+          if git rev-parse -q --verify "refs/tags/$PREVIOUS" > /dev/null; then since=(--since "$PREVIOUS"); fi
+          node scripts/release-changelog.mjs --version "$VERSION" "${since[@]}" --notes "$RUNNER_TEMP/notes.md"
+          {
+            echo "## What's changed in v$VERSION"
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+            echo
+            echo "---"
+            echo
+            cat releases/nexus-description.md
+          } > "$RUNNER_TEMP/release-body.md"
 
       - name: Build installer
         shell: pwsh
@@ -128,12 +162,45 @@ jobs:
           path: releases/fwinter-save-editor-*.exe
           retention-days: 30
 
+      # GitHub makes the commit through the API, so GitHub signs it. A commit made with
+      # GITHUB_TOKEN starts no workflow, so this commit does not release itself. The commit fails if
+      # main moved after checkout; the run for the newer push then releases these changes with it.
+      - name: Commit CHANGELOG.md to ${{ github.ref_name }}
+        id: commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          TAG: ${{ steps.version.outputs.TAG }}
+        run: |
+          base=$(git rev-parse HEAD)
+          # shellcheck disable=SC2016 # The JavaScript reads its own variables.
+          node -e '
+            const fs = require("fs");
+            const query = "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }";
+            const input = {
+              branch: { repositoryNameWithOwner: process.env.REPOSITORY, branchName: process.env.BRANCH },
+              message: { headline: `Release ${process.env.TAG} [skip ci]` },
+              expectedHeadOid: process.argv[1],
+              fileChanges: { additions: [{ path: "CHANGELOG.md", contents: fs.readFileSync("CHANGELOG.md").toString("base64") }] },
+            };
+            fs.writeFileSync(process.env.RUNNER_TEMP + "/request.json", JSON.stringify({ query, variables: { input } }));
+          ' "$base"
+          sha=$(gh api graphql --input "$RUNNER_TEMP/request.json" -q .data.createCommitOnBranch.commit.oid)
+          test -n "$sha"
+          # The commit must hold exactly the CHANGELOG.md this job wrote.
+          git fetch --quiet origin "$sha"
+          git diff --exit-code "$sha" -- CHANGELOG.md
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           tag_name: ${{ steps.version.outputs.TAG }}
+          target_commitish: ${{ steps.commit.outputs.sha }}
           name: ${{ steps.version.outputs.TAG }}
-          body_path: releases/nexus-description.md
+          body_path: ${{ runner.temp }}/release-body.md
           files: releases/fwinter-save-editor-*.exe
           draft: false
           prerelease: false

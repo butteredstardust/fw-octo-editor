@@ -223,6 +223,10 @@ Every write route returns `beforeIntegrity/afterIntegrity`, `beforeFk/afterFk`, 
 - Node tests: `npm test` (`node --test test/*.test.js`)
 - Browser tests: `npm run test:browser` (Playwright; uses intercepted static fixtures, never touches live save)
 
+### Release notes
+
+Every push to `main` releases. Record user-visible changes under `## [Unreleased]` in `CHANGELOG.md`; that section becomes the GitHub release body. Never add a version heading or bump a version by hand. `CONTRIBUTING.md` → Releases has the details.
+
 ---
 
 ## 8. Version-change Rule
