@@ -8,8 +8,6 @@ export function benchState(data) {
   return data.repair.ready ? 'finished' : 'repairing';
 }
 
-export const BENCH_STATE_LABEL = { empty: 'Empty', repairing: 'Repairing', finished: 'Finished' };
-
 // "Finish now" only does something while the timer is still running.
 export function canSkipTimer(state) {
   return state === 'repairing';
@@ -34,10 +32,15 @@ export function recipeReadiness(recipe, { iffQty = {}, brokenQty = {} } = {}, { 
   return { status, materialsReady, needBroken, haveBrokenQty, haveIffQty, missingBroken, missingIff, reasons, label };
 }
 
-// filter: 'all' | 'ready' | 'missing'. Materials-ready recipes sort first; the
+// filter: 'all' | 'owned' | 'ready' | 'missing'. Materials-ready recipes sort first; the
 // sort is stable so recipe order is kept inside each group.
 export function arrangeRecipes(rows, filter = 'all') {
-  const kept = rows.filter(r => filter === 'ready' ? r.materialsReady : filter === 'missing' ? !r.materialsReady : true);
+  const kept = rows.filter(r => {
+    if (filter === 'owned') return r.haveBrokenQty > 0;
+    if (filter === 'ready') return r.materialsReady;
+    if (filter === 'missing') return !r.materialsReady;
+    return true;
+  });
   return kept
     .map((row, index) => ({ row, index }))
     .sort((a, b) => Number(b.row.materialsReady) - Number(a.row.materialsReady) || a.index - b.index)

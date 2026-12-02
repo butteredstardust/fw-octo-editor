@@ -60,8 +60,14 @@ test('recipeReadiness is independent of the bench and words the shortfall', () =
 });
 
 test('arrangeRecipes puts materials-ready first (stable) and filters', () => {
-  const rows = [{ id: 'a', materialsReady: false }, { id: 'b', materialsReady: true }, { id: 'c', materialsReady: false }, { id: 'd', materialsReady: true }];
+  const rows = [
+    { id: 'a', materialsReady: false, haveBrokenQty: 0 },
+    { id: 'b', materialsReady: true, haveBrokenQty: 1 },
+    { id: 'c', materialsReady: false, haveBrokenQty: 1 },
+    { id: 'd', materialsReady: true, haveBrokenQty: 2 }
+  ];
   assert.deepEqual(model.arrangeRecipes(rows).map(r => r.id), ['b', 'd', 'a', 'c']);
   assert.deepEqual(model.arrangeRecipes(rows, 'ready').map(r => r.id), ['b', 'd']);
   assert.deepEqual(model.arrangeRecipes(rows, 'missing').map(r => r.id), ['a', 'c']);
+  assert.deepEqual(model.arrangeRecipes(rows, 'owned').map(r => r.id), ['b', 'd', 'c']);
 });

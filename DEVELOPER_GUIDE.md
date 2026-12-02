@@ -284,11 +284,9 @@ Replaces the former Inventory and Add Items pages. Code: `features/inventory/ite
 
 #### Repair Bench (`page-repair`)
 - Loads `/api/repair`.
-- **Bench state** (`state` from `/api/repair`, `repair-model.mjs`): Empty (no job) / Repairing (time left, finishes at) / Finished (the game keeps the bench occupied until the weapon is collected in-game). Shown identically in the summary tile, the job panel and the recipe banner. The save does not record which weapon is being repaired (`TimedEvents` is only Name/NextOccurrence/Period/RepeatCount), so the panel shows "Not recorded in the save".
-- **Finish now (skip timer)**: only while Repairing; sets `NextOccurrence` to now. It does not collect the weapon and does not free the bench. Hidden when Empty; replaced by guidance when Finished. The server returns 409 when no repair is running.
-- **Workbench status**: Whether the Repair Bench upgrade is built.
-- **Faction IFF Chips**: On-hand counts of all 9 IFF chips (3 factions × 3 levels) with "used by N weapon(s)" annotations.
-- **Repairable Weapons**: recipe cards show material readiness independent of the bench (Ready / "Ready when bench is free" / Missing destroyed weapon / Need N more IFF), ready first, with an All / Materials ready / Missing filter. The bench constraint is a single banner.
+- One status panel shows whether to build the bench, start a repair, wait for the timer, or collect in-game. Job details expands the timestamp and weapon information. The save's `TimedEvents` repair record contains a timer and no weapon reference.
+- Skip timer sets `NextOccurrence` to now while a repair is running. The server returns 409 for other states. Collection happens in-game.
+- The recipe list starts with damaged weapons on hand and sorts materials-ready recipes first. Search matches weapons and IFF chips. The other views show ready recipes, missing supplies, or the full catalog. Each card gives on-hand and required quantities. IFF chips on hand expands the full chip inventory.
 
 #### Workshop (`page-workshop`) & Munitions (`page-munitions`)
 - Shared recipe planner architecture (`recipe-planner.mjs`).

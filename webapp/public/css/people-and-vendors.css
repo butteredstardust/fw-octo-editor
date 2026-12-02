@@ -6,6 +6,11 @@
     .char-card .card-ui__subtitle { font-size:.8rem; }
     .char-active-badge { font-size:.75rem; font-weight:600; color:var(--amber-soft); }
     .char-blurb { font-size: 0.78rem; color: var(--text-2); line-height: 1.35; }
+    #dashCharacter .char-hp { padding:.55rem .7rem; border:1px solid var(--gunmetal); border-radius:6px; background:var(--surface-2); }
+    #dashCharacter .char-hp-total { font-size:1.5rem; font-weight:800; line-height:1; }
+    #dashCharacter .char-hp-unit, #dashCharacter .char-hp-breakdown { color:var(--text-2); font-size:.72rem; }
+    #dashCharacter .char-hp-breakdown { margin-top:.25rem; }
+    #dashCharacter .char-hp-breakdown .pos { color:var(--green); }
     .char-overview { display:flex; flex-wrap:wrap; gap:.3rem 1.3rem; padding:.25rem 0; }
     .char-overview > div { display:flex; align-items:baseline; gap:.4rem; }
     .char-overview span, .char-overview small { color:var(--text-2); font-size:.8rem; font-weight:400; }

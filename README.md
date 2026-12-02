@@ -17,11 +17,17 @@ A local, loopback-only Node.js/Express web application for safely reading and ed
 | Overview | Progression and inventory |
 |---|---|
 | ![FW OCTO Editor overview showing an active scavenger, resources, loadout, and quests](docs/screenshots/overview.png) | ![FW OCTO Editor characters and prestige controls](docs/screenshots/characters.png) |
-| Active character, resources, loadout, and quest snapshot. | Character progression and prestige controls. |
+| Active character, resources, loadout, and quest snapshot. | Character roster with prestige progress and skill points. |
+| ![Gunhead's skill editor showing head options and expandable skill tiers](docs/screenshots/character-skills.png) | ![Weapon XP cards showing levels and progress to the next level](docs/screenshots/weapon-xp.png) |
+| Expandable skill tiers, prestige details, and point grants. | Weapon levels, XP, and an editor on each card. |
 | ![FW OCTO Editor weapon-build recommendations](docs/screenshots/weapon-builds.png) | ![FW OCTO Editor inventory with categorized equipment](docs/screenshots/inventory.png) |
 | Best-in-slot build recommendations and owned-part actions. | Items page: owned and catalog items in one searchable, categorized view. |
+| ![Innards showing Cognition Cradle construction and quest progression](docs/screenshots/innards.png) | ![Repair Bench showing a finished job and damaged weapons on hand](docs/screenshots/repair.png) |
+| Innards construction requirements and prerequisite chains. | Bench status and repair requirements for damaged weapons on hand. |
 | ![FW OCTO Editor lifetime statistics dashboard](docs/screenshots/stats.png) | ![FW OCTO Editor acknowledgements dialog](docs/screenshots/acknowledgements.png) |
 | Lifetime combat, map, and territory statistics. | Attribution, licenses, and the single-player disclaimer. |
+
+Screenshots use a demo save.
 
 ## Tech Stack Overview
 

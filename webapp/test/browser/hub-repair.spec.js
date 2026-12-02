@@ -28,7 +28,7 @@ const repairFixture = {
   finished: { state: 'finished', repair: { name: 'Recipe.RepairWeapon', completionIso: new Date(NOW - 86400e3 * 90).toISOString(), remainingMs: -86400e3 * 90, state: 'finished', active: false, ready: true, weapon: null, weaponKnown: false } }
 };
 
-async function mockApi(page, { repairState = 'empty', hub = [], questProgress = {} } = {}) {
+async function mockApi(page, { repairState = 'empty', benchUnlocked = true, destroyed = DESTROYED, hub = [], questProgress = {} } = {}) {
   const mutations = [];
   await page.route('**/api/**', route => {
     const request = route.request();
@@ -40,7 +40,7 @@ async function mockApi(page, { repairState = 'empty', hub = [], questProgress = 
     else if (pathname === '/api/hub-upgrades') body = hub;
     else if (pathname === '/api/hub-upgrades/quest-progress') body = questProgress;
     else if (pathname === '/api/inventory') body = [];
-    else if (pathname === '/api/repair') body = { ...repairFixture[repairState], benchUnlocked: true, iffs: IFFS, destroyed: DESTROYED };
+    else if (pathname === '/api/repair') body = { ...repairFixture[repairState], benchUnlocked, iffs: IFFS, destroyed };
     else if (pathname === '/api/dashboard') body = { character: { tag: 'Pawn.Player.Gunhead', shortName: 'Gunhead', level: 1, xp: 0 }, loadout: {}, quests: [], inventory: [], currencies: { WaterBarrels: 1, TestCurrency: 1 } };
     else if (pathname === '/api/weapon-levels') body = require('../../services/weaponLevels').getWeaponLevels();
     else if (['/api/characters', '/api/weapon-xp', '/api/backups'].includes(pathname)) body = [];
@@ -49,68 +49,78 @@ async function mockApi(page, { repairState = 'empty', hub = [], questProgress = 
   return mutations;
 }
 
-for (const [state, label] of [['empty', 'Empty'], ['repairing', 'Repairing'], ['finished', 'Finished']]) {
-  test(`repair: one consistent "${state}" bench state across summary, job panel, banner and cards`, async ({ page }) => {
+for (const [state, label] of [['empty', 'Bench available'], ['repairing', 'Repair in progress'], ['finished', 'Repair finished']]) {
+  test(`repair: ${state} bench presents one clear next step`, async ({ page }) => {
     await mockApi(page, { repairState: state });
     await page.goto(`${baseURL}/#repair`);
-    await expect(page.locator('.repair-summary')).toContainText(label);
-    await expect(page.locator('.repair-job-panel')).toHaveAttribute('data-bench-state', state);
-    const collect = page.locator('[data-action="collect-repair"]');
-    const banner = page.locator('.repair-bench-banner');
-    const ready = page.locator('.repair-card[data-repair-status]').first();
+    const job = page.getByRole('region', { name: 'Bench status' });
+    await expect(job.getByRole('heading', { name: label })).toBeVisible();
+    await expect(job).toHaveAttribute('data-bench-state', state);
+    const skip = page.getByRole('button', { name: 'Skip timer' });
+    await expect(page.locator('.repair-card').first()).toHaveAttribute('data-repair-status', state === 'empty' ? 'ready' : 'ready-waiting');
     if (state === 'empty') {
-      await expect(collect).toHaveCount(0);
-      await expect(banner).toHaveCount(0);
-      await expect(page.locator('.repair-job-panel')).toContainText('bench is free');
-      await expect(ready).toHaveAttribute('data-repair-status', 'ready');
+      await expect(job).toContainText('Start your next repair in-game');
     } else {
-      await expect(banner).toHaveCount(1);
-      await expect(ready).toHaveAttribute('data-repair-status', 'ready-waiting');
-      await expect(ready).toContainText('Ready when bench is free');
-      await expect(page.locator('.repair-job-panel')).toContainText('Not recorded in the save');
+      await expect(job.getByText('Not recorded in the save')).toBeHidden();
+      await job.locator('summary').click();
+      await expect(job.getByText('Not recorded in the save')).toBeVisible();
     }
     if (state === 'repairing') {
-      await expect(collect).toBeEnabled();
-      await expect(collect).toContainText('Finish now (skip timer)');
+      await expect(skip).toBeEnabled();
       await expect(page.locator('#repairCountdown')).toBeVisible();
+    } else {
+      await expect(skip).toHaveCount(0);
     }
-    if (state === 'finished') {
-      await expect(collect).toHaveCount(0);
-      await expect(page.locator('.repair-job-panel')).toContainText('Collect the repaired weapon at the bench in-game');
-      await expect(page.locator('.repair-job-panel')).not.toContainText('Ready to collect');
-    }
-    await expect(page.locator('.repair-card', { hasText: 'bench occupied' })).toHaveCount(0);
+    if (state === 'finished') await expect(job).toContainText('Collect the repaired weapon in-game');
   });
 }
 
-test('repair: finish-now posts once and the recipes show readiness reasons, filter and zero chips', async ({ page }) => {
+test('repair: damaged weapons lead, with searchable recipes and secondary IFF stock', async ({ page }) => {
   const mutations = await mockApi(page, { repairState: 'repairing' });
   await page.goto(`${baseURL}/#repair`);
-  const xm25 = page.locator('.repair-card', { hasText: 'XM25' });
-  await expect(xm25).toContainText('Need 3 more Eurasian IFF Chip LVL3');
-  await expect(xm25).toHaveAttribute('data-repair-status', 'missing');
-  await expect(page.locator('.repair-card', { hasText: 'Painless' })).toContainText('Missing destroyed weapon');
-  const m16 = page.locator('.repair-card', { has: page.getByRole('heading', { name: 'M16', exact: true }) });
-  await expect(m16).toHaveAttribute('data-repair-status', 'ready-waiting');
-  await expect(m16.locator('.repair-card-time')).toHaveText('Repair time 30 min · 10 min with Booster');
-  // Ready recipes sort first.
-  expect(await page.locator('.repair-card').first().getAttribute('data-repair-status')).toBe('ready-waiting');
-  // Zero-count IFF chips are muted, not alarming red.
-  const zero = page.locator('.iff-card.zero').first();
-  await expect(zero).toContainText('none on hand');
-  expect(await zero.evaluate(n => getComputedStyle(n).borderTopStyle)).toBe('dashed');
-
-  await page.locator('[data-repair-filter="ready"]').click();
+  const filter = page.getByLabel('Show recipes');
+  const search = page.getByRole('searchbox', { name: 'Search recipes' });
   const cards = page.locator('.repair-card');
-  expect(await cards.count()).toBeGreaterThan(0);
-  expect(await cards.evaluateAll(list => list.every(n => n.dataset.repairStatus !== 'missing'))).toBe(true);
-  await page.locator('[data-repair-filter="missing"]').click();
-  expect(await page.locator('.repair-card').evaluateAll(list => list.every(n => n.dataset.repairStatus === 'missing'))).toBe(true);
-  await page.locator('[data-repair-filter="all"]').click();
+  await expect(filter).toHaveValue('owned');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toHaveAttribute('data-repair-status', 'ready-waiting');
+  const xm25 = cards.filter({ hasText: 'XM25' });
+  await expect(xm25.locator('.repair-availability')).toHaveText('Need IFF');
+  await expect(xm25.locator('.repair-requirements dd.short')).toHaveText('0 / 3');
+  const m16 = cards.filter({ has: page.getByRole('heading', { name: 'M16', exact: true }) });
+  await expect(m16.locator('.repair-card-time')).toHaveText('Repair time 30 min · 10 min with Booster');
 
-  await page.locator('[data-action="collect-repair"]').click();
-  await page.locator('dialog button, .dialog button', { hasText: 'Finish now' }).first().click();
+  const chips = page.locator('.repair-iff-stock');
+  await expect(chips.locator('dl')).toBeHidden();
+  await chips.locator('summary').press('Enter');
+  await expect(chips.locator('.iff-card.zero dd').first()).toHaveText('0');
+  await search.fill('XM25');
+  await expect(cards).toHaveCount(1);
+  await expect(xm25).toBeVisible();
+  await expect(search).toBeFocused();
+  await search.fill('');
+  await filter.selectOption('ready');
+  await expect(cards).toHaveCount(2);
+  await filter.selectOption('missing');
+  await expect(cards.first()).toHaveAttribute('data-repair-status', 'missing');
+  await filter.selectOption('all');
+  await expect(cards).toHaveCount(41);
+  await expect(chips).toHaveAttribute('open', '');
+
+  await page.getByRole('button', { name: 'Skip timer' }).click();
+  await page.locator('#appDialogAccept').click();
   await expect.poll(() => mutations.filter(m => m.pathname === '/api/repair/collect').length).toBe(1);
+});
+
+test('repair: unbuilt bench links to Innards and an empty collection can browse all recipes', async ({ page }) => {
+  await mockApi(page, { benchUnlocked: false, destroyed: {} });
+  await page.goto(`${baseURL}/#repair`);
+  await expect(page.getByRole('heading', { name: 'Bench not built' })).toBeVisible();
+  await expect(page.getByText('No damaged weapons on hand')).toBeVisible();
+  await page.getByLabel('Show recipes').selectOption('all');
+  await expect(page.locator('.repair-card')).toHaveCount(41);
+  await page.getByRole('button', { name: 'Open Innards' }).click();
+  await expect(page).toHaveURL(/#hub-upgrades$/);
 });
 
 test('hub: flat sections with counts, grouped rows with N / M built, explicit grant vs materials paths', async ({ page }) => {

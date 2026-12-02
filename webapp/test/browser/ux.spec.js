@@ -364,6 +364,7 @@ test('shared status badges preserve card anatomy, domain hooks, and narrow conta
     },
     repair: {
       repair: null,
+      benchUnlocked: true,
       iffs: [{ tag: 'IFF_Europa_03', quantity: 2 }],
       destroyed: { GRL01_Broken: 1 }
     }
@@ -407,16 +408,15 @@ test('shared status badges preserve card anatomy, domain hooks, and narrow conta
   expect(await rigCard.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 
   await page.goto(`${baseURL}/#repair`);
-  const readyRepair = page.locator('.repair-card.card-ui.ok').first();
+  const readyRepair = page.locator('.repair-card.card-ui[data-repair-status="ready"]').first();
   await expect(readyRepair).toHaveClass(/card-ui--compact/);
   await expect(readyRepair.locator('h4.card-ui__title')).toHaveText('Grenade Launcher');
-  await expect(readyRepair.locator('.repair-availability')).toHaveText('Ready');
-  await expect(readyRepair.locator('.repair-availability.ok')).toHaveClass(/status-badge--success/);
-  await expect(readyRepair.locator('.repair-card-status')).toContainText('Ready to repair');
-  const unavailableRepair = page.locator('.repair-card.card-ui.no').first();
-  await expect(unavailableRepair.locator('.repair-availability')).toHaveText('Missing');
-  await expect(unavailableRepair.locator('.repair-availability.no')).toHaveClass(/status-badge--warning/);
-  await expect(unavailableRepair.locator('.repair-card-status')).toContainText(/Missing destroyed weapon|Need \d+ more/);
+  await expect(readyRepair.locator('.repair-availability')).toHaveText('Materials ready');
+  await expect(readyRepair.locator('.repair-availability')).toHaveClass(/status-badge--success/);
+  await page.getByLabel('Show recipes').selectOption('all');
+  const unavailableRepair = page.locator('.repair-card.card-ui[data-repair-status="missing"]').first();
+  await expect(unavailableRepair.locator('.repair-availability')).toHaveText(/Need .*weapon/);
+  await expect(unavailableRepair.locator('.repair-availability')).toHaveClass(/status-badge--warning/);
   await expect(page.locator('.repair-card-dot')).toHaveCount(0);
   expect(await readyRepair.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 });
@@ -449,15 +449,12 @@ test('shared metric grids preserve values, descriptions, zero states, and narrow
   expect(await lifetime.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 
   await page.goto(`${baseURL}/#repair`);
-  const repairSummary = page.locator('dl[aria-label="Repair bench summary"]');
-  await expect(repairSummary.locator('dt')).toHaveCount(3);
-  await expect(repairSummary.locator('dd')).toHaveCount(3);
-  await expect(repairSummary).toContainText('0 / 41');
+  await expect(page.getByText('No damaged weapons on hand')).toBeVisible();
+  await page.locator('.repair-iff-stock > summary').click();
   const iff = page.locator('dl[aria-label="Faction IFF chip inventory"] .iff-card.zero');
-  await expect(iff.locator('dd strong')).toHaveText('0');
+  await expect(iff.locator('dd')).toHaveText('0');
   await expect(iff).toContainText(probe);
   await expect(iff.locator('[data-metric-probe]')).toHaveCount(0);
-  expect(await repairSummary.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   expect(await iff.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 
   await page.goto(`${baseURL}/#rigs`);

@@ -43,7 +43,7 @@ test('selected card families compose status through the shared helper and retain
   assert.match(sources.recipes, /className: 'recipe-badge ready'/);
   assert.match(sources.recipes, /className: 'recipe-badge missing'/);
   assert.match(sources.rigs, /className: `rig-owned-badge/);
-  assert.match(sources.repair, /className: `repair-availability/);
+  assert.match(sources.repair, /className: 'repair-availability'/);
 });
 
 test('foundation owns shared badge structure and all semantic tone tokens', () => {

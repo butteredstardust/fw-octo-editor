@@ -1,13 +1,13 @@
 import { FW, expose } from '../runtime.mjs';
-import { entityCard, metricGrid, recipeTimeHtml } from '../card-ui.mjs';
+import { entityCard, recipeTimeHtml } from '../card-ui.mjs';
 import { REPAIR_RECIPES } from '../recipe-data.mjs';
 import { statusBadgeHtml } from '../status-ui.mjs';
-import { benchState, BENCH_STATE_LABEL, canSkipTimer, recipeReadiness, arrangeRecipes } from './repair-model.mjs';
+import { benchState, canSkipTimer, recipeReadiness, arrangeRecipes } from './repair-model.mjs';
 
 // validateInteger is used for the preset-supplied score path (the trust tier
 // buttons pass data-value); it was missing here, so every tier preset threw
 // "validateInteger is not defined" instead of setting the score.
-const { api, esc, appIcon, actionIcon, readIntegerInput, validateInteger, setOperationFeedback, showLoading, setRenderedHtml, confirmAction, technicalDetails, WEAPON_META, userMessage, loadErrorHtml } = FW;
+const { api, esc, appIcon, actionIcon, readIntegerInput, validateInteger, setOperationFeedback, showLoading, setRenderedHtml, confirmAction, technicalDetails, WEAPON_META, userMessage, loadErrorHtml, filterAndRank, noMatchesHtml } = FW;
 function loadDashboard(...args) { return FW.loadDashboard(...args); }
 function describeItem(...args) { return FW.describeItem(...args); }
 
@@ -262,7 +262,8 @@ const IFF_LABELS = {
 
 let _repairTimer = null;       // setInterval handle
 let _repairData = null;        // last fetched status, for live countdown
-let _repairFilter = 'all';     // recipe filter: all | ready | missing
+let _repairFilter = 'owned';
+let _repairQuery = '';
 
 function formatDuration(ms) {
   const totalSec = Math.floor(Math.abs(ms) / 1000);
@@ -277,150 +278,123 @@ function formatWhen(iso) {
   return new Date(iso).toLocaleString();
 }
 
-// The job panel for each bench state. The save stores only a timer for the job
-// (TimedEvents has no weapon reference), so the weapon is shown as unrecorded
-// rather than guessed.
-function repairJobPanel(state, r) {
-  const badgeClass = { empty: 'idle', repairing: 'active', finished: 'done' }[state];
-  const badgeText = { empty: 'Empty: no job', repairing: 'Repairing', finished: 'Finished: collect in-game' }[state];
-  const lines = [`<div class="repair-status-line"><span class="repair-status-label">Bench</span><span class="repair-status-val"><span class="repair-badge ${badgeClass}">${badgeText}</span></span></div>`];
+function repairJobPanel(state, benchUnlocked, job) {
+  const built = benchUnlocked ? '' : `
+    <button type="button" class="btn-ghost" data-action="show-page" data-page-target="hub-upgrades">Open Innards</button>`;
   if (state === 'empty') {
-    lines.push('<p class="char-hint repair-job-note">The bench is free. Start a repair in-game; this page then tracks its timer.</p>');
-    return lines.join('');
+    return benchUnlocked
+      ? '<h3>Bench available</h3><p>Start your next repair in-game.</p>'
+      : `<h3>Bench not built</h3><p>Build the Repair Bench in Innards to start repairs.</p>${built}`;
   }
-  lines.push(`<div class="repair-status-line" data-repair-weapon><span class="repair-status-label">Weapon</span><span class="repair-status-val repair-weapon-unknown">${r.weapon ? esc(r.weapon) : 'Not recorded in the save'}</span></div>`);
-  if (state === 'repairing') {
-    lines.push(`<div class="repair-status-line"><span class="repair-status-label">Time left</span><span class="repair-status-val repair-countdown" id="repairCountdown">${formatDuration(r.remainingMs)}</span></div>`);
-    lines.push(`<div class="repair-status-line"><span class="repair-status-label">Finishes at</span><span class="repair-status-val">${esc(formatWhen(r.completionIso))}</span></div>`);
-  } else {
-    lines.push(`<div class="repair-status-line"><span class="repair-status-label">Finished at</span><span class="repair-status-val">${esc(formatWhen(r.completionIso))}</span></div>`);
-    lines.push('<p class="char-hint repair-job-note">Collect the repaired weapon at the bench in-game to free it. The save keeps the bench occupied until then, and this app cannot collect it for you.</p>');
-  }
-  return lines.join('');
+  const repairing = canSkipTimer(state);
+  return `<div class="repair-job-main">
+    <div>
+      <h3>${repairing ? 'Repair in progress' : 'Repair finished'}</h3>
+      <p>${repairing ? 'Collect the weapon in-game once the timer ends.' : 'Collect the repaired weapon in-game to free the bench.'}</p>
+    </div>
+    ${repairing ? `<div class="repair-job-actions">
+      <span class="repair-countdown" id="repairCountdown" role="timer" aria-label="Time remaining">${formatDuration(job.remainingMs)}</span>
+      <button type="button" class="btn-ghost" data-action="collect-repair">Skip timer</button>
+    </div>` : ''}
+  </div>
+  ${built ? `<p>Repair Bench upgrade is missing.</p>${built}` : ''}
+  <details class="repair-job-details">
+    <summary>Job details</summary>
+    <dl>
+      <div><dt>Weapon</dt><dd>${job.weapon ? esc(job.weapon) : 'Not recorded in the save'}</dd></div>
+      <div><dt>${repairing ? 'Finishes at' : 'Finished at'}</dt><dd>${esc(formatWhen(job.completionIso))}</dd></div>
+    </dl>
+  </details>`;
+}
+
+function repairRecipeCard(row) {
+  const { rec, iffMeta, materialsReady, missingBroken, missingIff } = row;
+  const status = materialsReady ? 'Materials ready' :
+    missingBroken ? (missingIff ? 'Need weapon and IFF' : 'Need damaged weapon') : 'Need IFF';
+  return entityCard({
+    compact: true,
+    cardClass: 'repair-card',
+    data: { 'repair-status': row.status },
+    headingLevel: 4,
+    title: rec.product,
+    statusHtml: statusBadgeHtml(status, {
+      tone: materialsReady ? 'success' : 'warning',
+      className: 'repair-availability'
+    }),
+    bodyHtml: `<dl class="repair-requirements">
+      <div><dt>Damaged weapon</dt><dd class="${missingBroken ? 'short' : ''}">${esc(row.haveBrokenQty)} / ${esc(row.needBroken)}</dd></div>
+      <div><dt>${esc(iffMeta.name)}</dt><dd class="${missingIff ? 'short' : ''}">${esc(row.haveIffQty)} / ${esc(rec.iffQty)}</dd></div>
+    </dl>
+    <div class="repair-card-time">Repair time ${recipeTimeHtml(rec.duration)}</div>`
+  });
 }
 
 function renderRepairStatus(data) {
   _repairData = data;
   const el = document.getElementById('repairStatus');
   const state = benchState(data);
-  const benchBusy = state !== 'empty';
-  const r = data.repair || {};
-
-  const bench = data.benchUnlocked
-    ? `<span class="repair-badge ok">Unlocked ✓</span>`
-    : `<span class="repair-badge missing">Not built — needs Repair Bench upgrade</span>`;
-
-  // IFF chips: each faction/level combo gets its own small card. Zero-count
-  // chips are muted (not red) -- an empty chip is information, not an error.
-  const iffNeedCount = {};
-  for (const rec of REPAIR_RECIPES) iffNeedCount[rec.iff] = (iffNeedCount[rec.iff] || 0) + 1;
-  const iffCards = metricGrid({
-    className: 'iff-grid',
-    ariaLabel: 'Faction IFF chip inventory',
-    items: data.iffs.map(f => {
-      const meta = IFF_LABELS[f.tag] || { name: f.tag, faction: '', level: '' };
-      const zero = f.quantity <= 0;
-      const neededFor = iffNeedCount[f.tag] || 0;
-      return {
-        className: `iff-card ${zero ? 'zero' : ''}`,
-        label: `${meta.faction} LVL${meta.level}`,
-        value: f.quantity,
-        detail: meta.name,
-        detailHtml: `${zero ? '<span class="iff-card-none">none on hand</span>' : ''}${neededFor ? `<span class="iff-card-used">used by ${esc(neededFor)} weapon(s)</span>` : ''}`
-      };
-    })
-  });
-
-  // Recipe cards show material readiness only; the bench constraint is stated
-  // once in the banner above them.
-  const iffQty = {};
-  for (const f of data.iffs) iffQty[f.tag] = f.quantity;
+  const benchUnlocked = data.benchUnlocked;
+  const benchBusy = state !== 'empty' || !benchUnlocked;
+  const iffs = data.iffs || [];
+  const iffOpen = el.querySelector('.repair-iff-stock')?.open;
+  const jobOpen = el.querySelector('.repair-job-details')?.open;
+  const searchFocused = document.activeElement?.id === 'repairRecipeSearch';
+  const iffQty = Object.fromEntries(iffs.map(chip => [chip.tag, chip.quantity]));
   const brokenQty = data.destroyed || {};
   const rows = REPAIR_RECIPES.map(rec => {
-    const iffMeta = IFF_LABELS[rec.iff] || { name: rec.iff, faction: '', level: '' };
+    const iffMeta = IFF_LABELS[rec.iff] || { name: rec.iff };
     return { rec, iffMeta, ...recipeReadiness(rec, { iffQty, brokenQty }, { benchBusy, iffName: iffMeta.name }) };
   });
-  const readyCount = rows.filter(x => x.materialsReady).length;
-  const missingCount = rows.length - readyCount;
-  const shown = arrangeRecipes(rows, _repairFilter);
-  const cards = shown.map(x => {
-    const ok = x.materialsReady;
-    const badge = ok ? 'Ready' : 'Missing';
-    return entityCard({
-      compact: true,
-      cardClass: `repair-card ${ok ? 'ok' : 'no'}${x.status === 'ready-waiting' ? ' waiting' : ''}`,
-      data: { 'repair-status': x.status },
-      headingLevel: 4,
-      title: x.rec.product,
-      statusHtml: statusBadgeHtml(badge, {
-        tone: x.status === 'ready' ? 'success' : x.status === 'ready-waiting' ? 'info' : 'warning',
-        className: `repair-availability ${ok ? 'ok' : 'no'}`
-      }),
-      bodyHtml: `<div class="repair-req-chips">
-          <span class="repair-chip ${x.missingBroken ? 'no' : 'ok'}">Destroyed weapon: ${esc(x.haveBrokenQty)}${x.needBroken > 1 ? '/' + esc(x.needBroken) : ''}${x.missingBroken ? '' : ' ✓'}</span>
-          <span class="repair-chip ${x.missingIff ? 'no' : 'ok'}">${esc(x.iffMeta.faction)} LVL${esc(x.iffMeta.level)} IFF: ${esc(x.haveIffQty)}/${esc(x.rec.iffQty)}${x.missingIff ? '' : ' ✓'}</span>
-        </div>
-        <div class="repair-card-time">Repair time ${recipeTimeHtml(x.rec.duration)}</div>
-        <div class="repair-card-status ${ok ? 'ok' : 'no'}">${ok ? (x.status === 'ready' ? '✓ ' : '') : ''}${esc(x.label)}</div>`
-    });
-  }).join('');
-  const ownedIffs = data.iffs.filter(f => f.quantity > 0).length;
-
-  // "Finish now" is the only write on this page and only means something while
-  // the timer runs. A finished repair needs the in-game collection.
-  const canSkip = canSkipTimer(state);
-  const actions = canSkip
-    ? `<div class="repair-actions"><button class="danger" data-action="collect-repair">${actionIcon('collect')}Finish now (skip timer)</button></div>
-       <p class="char-hint repair-job-note">Sets the timer to done so the weapon is ready. It does not collect the weapon: you still collect it in-game to free the bench.</p>`
-    : '';
-
-  const benchBanner = benchBusy
-    ? `<div class="repair-bench-banner ${state}" role="status"><strong>${state === 'repairing' ? 'Bench is busy.' : 'Bench is still occupied.'}</strong> ${state === 'repairing' ? 'New repairs can start once this job is finished and collected in-game.' : 'Collect the finished weapon in-game; then new repairs can start.'} Recipes below show material readiness only.</div>`
-    : '';
-  const filterBtn = (key, label, count) => `<button type="button" class="repair-filter-btn${_repairFilter === key ? ' active' : ''}" data-repair-filter="${key}" aria-pressed="${_repairFilter === key}">${label} <span class="repair-filter-count">${count}</span></button>`;
+  const filters = [
+    ['owned', 'On hand', rows.filter(row => row.haveBrokenQty > 0).length],
+    ['ready', 'Materials ready', rows.filter(row => row.materialsReady).length],
+    ['missing', 'Missing supplies', rows.filter(row => !row.materialsReady).length],
+    ['all', 'All recipes', rows.length]
+  ];
+  const chips = iffs.map(chip => `<div class="iff-card${chip.quantity <= 0 ? ' zero' : ''}"><dt>${esc(IFF_LABELS[chip.tag]?.name || chip.tag)}</dt><dd>${esc(chip.quantity)}</dd></div>`).join('');
 
   setRenderedHtml(el, `
-    ${metricGrid({
-      className: 'repair-summary',
-      ariaLabel: 'Repair bench summary',
-      items: [
-        { label: 'Bench', value: BENCH_STATE_LABEL[state] },
-        { label: 'Materials ready', value: readyCount, suffix: ` / ${REPAIR_RECIPES.length}` },
-        { label: 'IFF types owned', value: ownedIffs, suffix: ` / ${data.iffs.length}` }
-      ]
-    })}
-    <div class="repair-grid">
-      <section class="repair-panel repair-job-panel" data-bench-state="${state}">
-        <h3>Active Repair Job</h3>
-        ${repairJobPanel(state, r)}
-        ${actions}
-      </section>
-      <section class="repair-panel repair-bench-panel">
-        <h3>Workbench</h3>
-        <div class="repair-status-line"><span class="repair-status-label">Repair Bench</span><span class="repair-status-val">${bench}</span></div>
-        <p class="char-hint" style="margin-top:.75rem">A repair needs a <b>destroyed weapon item</b> plus the <b>IFF chip</b> of that weapon's origin faction.</p>
-      </section>
-    </div>
-    <div class="repair-cards-wrap">
-      <div class="repair-list-head"><div><h3>Faction IFF Chips</h3><p class="char-hint">Repairing a destroyed weapon needs the IFF of its origin faction. "used by N weapon(s)" counts the recipes that require that chip.</p></div></div>
-      ${iffCards}
-    </div>
-    <div class="repair-cards-wrap">
-      <div class="repair-list-head"><div><h3>Repairable Weapons <span class="repair-count">${REPAIR_RECIPES.length} recipes</span></h3><p class="char-hint">Materials-ready recipes first. Repairs are started in-game.</p></div>
-        <div class="repair-filter" role="group" aria-label="Filter recipes">${filterBtn('all', 'All', rows.length)}${filterBtn('ready', 'Materials ready', readyCount)}${filterBtn('missing', 'Missing', missingCount)}</div></div>
-      ${benchBanner}
-      <div class="repair-cards">${cards || '<p class="char-hint">No recipes match this filter.</p>'}</div>
-    </div>`);
+    <section class="repair-job-panel" data-bench-state="${state}" aria-label="Bench status">
+      ${repairJobPanel(state, benchUnlocked, data.repair || {})}
+    </section>
+    <section class="repair-cards-wrap" aria-labelledby="repairRecipesTitle">
+      <h3 id="repairRecipesTitle">Repair recipes</h3>
+      <div class="repair-controls">
+        <label>Show recipes <select id="repairRecipeFilter">
+          ${filters.map(([key, label, count]) => `<option value="${key}"${key === _repairFilter ? ' selected' : ''}>${label} (${count})</option>`).join('')}
+        </select></label>
+        <label>Search recipes <input type="search" id="repairRecipeSearch" placeholder="Weapon or IFF chip…" value="${esc(_repairQuery)}" autocomplete="off"></label>
+      </div>
+      <details class="repair-iff-stock"${iffOpen ? ' open' : ''}>
+        <summary>IFF chips on hand</summary>
+        <dl aria-label="Faction IFF chip inventory">${chips || '<div><dt>IFF chips</dt><dd>0</dd></div>'}</dl>
+      </details>
+      <p class="repair-result-count" role="status"></p>
+      <div class="repair-cards"></div>
+    </section>`);
 
-  el.querySelectorAll('[data-repair-filter]').forEach(btn => btn.addEventListener('click', () => {
-    _repairFilter = btn.dataset.repairFilter;
-    renderRepairStatus(_repairData);
-    el.querySelector(`[data-repair-filter="${_repairFilter}"]`)?.focus();
-  }));
+  if (jobOpen && el.querySelector('.repair-job-details')) el.querySelector('.repair-job-details').open = true;
+  const search = document.getElementById('repairRecipeSearch');
+  if (searchFocused) search.focus({ preventScroll: true });
+  const filter = document.getElementById('repairRecipeFilter');
+  const list = el.querySelector('.repair-cards');
+  const resultCount = el.querySelector('.repair-result-count');
+  function updateRecipes() {
+    const query = _repairQuery.trim();
+    const matches = query ? filterAndRank(rows, query, row => [row.rec.product, row.iffMeta.name, row.rec.productItemId]) : rows;
+    const shown = arrangeRecipes(matches, _repairFilter);
+    resultCount.textContent = shown.length ? `${shown.length} recipe${shown.length === 1 ? '' : 's'} shown · Quantities on hand / needed` : '';
+    const empty = _repairFilter === 'owned' && !query
+      ? noMatchesHtml('No damaged weapons on hand', 'Choose All recipes to browse repair requirements.')
+      : noMatchesHtml('No recipes match', 'Try another search or recipe filter.');
+    setRenderedHtml(list, shown.length ? shown.map(repairRecipeCard).join('') : empty);
+  }
+  filter.addEventListener('change', () => { _repairFilter = filter.value; updateRecipes(); });
+  search.addEventListener('input', () => { _repairQuery = search.value; updateRecipes(); });
+  updateRecipes();
 
-  // Start/refresh the live countdown.
-  if (_repairTimer) clearInterval(_repairTimer);
-  _repairTimer = setInterval(() => tickRepairCountdown(), 1000);
+  clearInterval(_repairTimer);
+  _repairTimer = canSkipTimer(state) ? setInterval(tickRepairCountdown, 1000) : null;
 }
 
 function tickRepairCountdown() {
@@ -438,13 +412,15 @@ function tickRepairCountdown() {
   renderRepairStatus(_repairData);
 }
 
-async function loadRepair() {
+async function loadRepair({ refresh = false } = {}) {
   const el = document.getElementById('repairStatus');
-  showLoading(el, 4, 'Loading repair bench');
+  if (!refresh) showLoading(el, 4, 'Loading repair bench');
   try {
     const data = await api('/repair');
     renderRepairStatus(data);
   } catch (err) {
+    clearInterval(_repairTimer);
+    _repairTimer = null;
     setRenderedHtml(el, loadErrorHtml('the repair bench', err));
   }
 }
@@ -457,7 +433,7 @@ async function collectRepair() {
     return;
   }
   setOperationFeedback('repairOperationStatus', 'Repair timer finished. Collect the weapon in-game to free the bench.', result, result.afterIntegrity.passed ? 'success' : 'error');
-  loadRepair();
+  await loadRepair({ refresh: true });
 }
 
 // EXPERIMENTAL: tell the game a quest's conditions are met (Quests.Status = 2).
