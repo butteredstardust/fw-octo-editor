@@ -163,3 +163,12 @@ test('mutation gate rejects writes while the game is running', { timeout: 10000 
   assert.equal(res.status, 409);
   assert.match(res.body.error, /running/i);
 });
+
+// Express 5 leaves req.body undefined when no body parser ran. The app sets {} so that routes
+// return their own validation error instead of a TypeError.
+test('a mutation without a request body gets the route validation error', { timeout: 10000 }, async () => {
+  const token = await sessionToken();
+  const res = await fetch(baseURL + '/api/inventory/add', { method: 'POST', headers: { 'x-csrf-token': token } });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: 'itemId and quantity are required' });
+});
