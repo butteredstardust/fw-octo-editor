@@ -39,7 +39,7 @@ async function loadCharacters() {
         </div>
         <div class="char-stats">
           <div><span class="k">Prestige Lvl</span><span class="v">${lvl}</span></div>
-          <div><span class="k">Speed</span><span class="v" title="Walk is measured (wiki); max sprint is the game's cap from the game files">${characterSpeedLabel(meta)}</span></div>
+          <div class="stat-speed"><span class="k">Speed</span><span class="v" title="Walk is measured (wiki); max sprint is the game's cap from the game files">${characterSpeedLabel(meta)}</span></div>
           <div class="char-xp-row" style="grid-column: 1 / -1">
             <span class="k">XP</span>
             <span class="v">${c.xp != null ? c.xp.toLocaleString() : 0}${xpCap != null ? ` <small>/ ${xpCap.toLocaleString()} cap</small>` : ''}${overCap ? ' <span class="char-xp-over" title="Exceeds this level\'s XP cap">over cap</span>' : ''}</span>
@@ -349,7 +349,7 @@ function renderSkillTree({ focusTag, focusOp } = {}) {
 }
 
 async function showCharacter(charId) {
-  showPage('character');
+  showPage('character', { param: charId });
   await loadCharacterDetail(charId);
 }
 

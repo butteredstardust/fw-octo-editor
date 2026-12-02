@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-08-03T08:22:19.528Z",
+  "generatedAt": "2026-12-02T11:36:30.454Z",
   "items": {
     "Alcohol01": {
       "id": "Alcohol01",
@@ -1529,37 +1529,6 @@
         "wiki.gg-cargo-items"
       ],
       "dataTablePath": "/Game/Blueprints/Data/ItemDetailsData.ItemDetailsData"
-    },
-    "BASE": {
-      "id": "BASE",
-      "displayName": "Base Dropped Weapon NOT USER FACING",
-      "inventoryMap": "DamagedWeapons",
-      "internalTag": null,
-      "taxonomy": {
-        "group": "Damaged Weapons",
-        "type": null,
-        "subtype": null,
-        "tags": []
-      },
-      "wiki": {
-        "page": null,
-        "pageUrl": null,
-        "imageFile": null,
-        "imageUrl": null,
-        "revisionId": null,
-        "description": "Base Dropped Weapon NOT USER FACING",
-        "buffs": null,
-        "debuffs": null
-      },
-      "match": {
-        "method": "game-datatable-row",
-        "confidence": 0.8,
-        "reviewed": false
-      },
-      "sources": [
-        "game-datatables-2026-08-01"
-      ],
-      "dataTablePath": "/Game/Blueprints/Data/DanglyDetailsData_DroppedWeapons.DanglyDetailsData_DroppedWeapons"
     },
     "BP_ActivityItem_Jerrycan": {
       "id": "BP_ActivityItem_Jerrycan",
@@ -5706,37 +5675,6 @@
         "imageUrl": null,
         "revisionId": null,
         "description": "Place an extraction point at your current location",
-        "buffs": null,
-        "debuffs": null
-      },
-      "match": {
-        "method": "game-datatable-row",
-        "confidence": 0.8,
-        "reviewed": false
-      },
-      "sources": [
-        "game-datatables-2026-08-01"
-      ],
-      "dataTablePath": "/Game/Blueprints/Data/ItemDetailsData.ItemDetailsData"
-    },
-    "Item.Ammo": {
-      "id": "Item.Ammo",
-      "displayName": "Base Ammo",
-      "inventoryMap": "Items",
-      "internalTag": null,
-      "taxonomy": {
-        "group": "Loot",
-        "type": "Ammo",
-        "subtype": null,
-        "tags": []
-      },
-      "wiki": {
-        "page": null,
-        "pageUrl": null,
-        "imageFile": null,
-        "imageUrl": null,
-        "revisionId": null,
-        "description": "Base ammo. Non-user-facing",
         "buffs": null,
         "debuffs": null
       },

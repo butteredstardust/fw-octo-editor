@@ -142,8 +142,9 @@ test('preflight reason text is plain-language and named per specific blocker', (
 
 test('hash routing validates against a known-page allow-list and never injects the hash into the DOM', () => {
   assert.match(systemJs, /function knownPageNames\(\)/);
-  assert.match(systemJs, /function pageNameFromHash\(\)/);
+  assert.match(systemJs, /function routeFromHash\(\)/);
   assert.match(systemJs, /knownPageNames\(\)\.has\(raw\)/);
+  assert.ok(systemJs.includes(String.raw`/^character\/([^/]+)$/`), 'character/:id route pattern');
   assert.match(systemJs, /window\.addEventListener\('popstate'/);
   assert.match(systemJs, /window\.addEventListener\('hashchange'/);
   assert.match(systemJs, /history\.pushState\(null, '', hash\)/);
@@ -155,8 +156,8 @@ test('hash routing validates against a known-page allow-list and never injects t
 });
 
 test('showPage accepts a fromHistory option so history-originated navigation does not push duplicate entries', () => {
-  assert.match(systemJs, /function showPage\(pageName, \{ fromHistory = false \} = \{\}\)/);
-  assert.match(systemJs, /if \(!fromHistory && knownPageNames\(\)\.has\(pageName\)\)/);
+  assert.match(systemJs, /function showPage\(pageName, \{ fromHistory = false, param = null \} = \{\}\)/);
+  assert.match(systemJs, /if \(!fromHistory && routable\)/);
 });
 
 test('router uses one immutable page-loader registry for page-specific refreshes', () => {

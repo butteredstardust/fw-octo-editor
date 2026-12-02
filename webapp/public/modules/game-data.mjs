@@ -53,7 +53,7 @@ export const CHARACTER_META = {
 // Shared "Walk ≈ X m/s · Max sprint Y m/s" text (walk is measured, sprint is
 // the extracted cap). Returns '?' parts for unknown characters.
 export function characterSpeedLabel(meta) {
-  return `Walk &asymp; ${meta.walk} m/s &middot; Max sprint ${meta.sprint} m/s`;
+  return `<span class="speed-pair"><span>Walk &asymp; ${meta.walk} m/s</span><span>Max sprint ${meta.sprint} m/s</span></span>`;
 }
 
 // Prestige max-health bonus. Extracted from GE_Skill_Prestige_HealthBoost_Lvl_NN /

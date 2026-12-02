@@ -262,7 +262,7 @@ test('weapon XP actions use clear labels and responsive control sizing', async (
   const input = card.locator('.weapon-actions input');
   const buttons = card.locator('.weapon-actions button');
   await expect(buttons).toHaveCount(2);
-  await expect(buttons).toHaveText(['Set', '100k']);
+  await expect(buttons).toHaveText(['Set', 'Max (Lvl 50)']);
   const inputBox = await input.boundingBox();
   for (const button of await buttons.all()) {
     const buttonBox = await button.boundingBox();

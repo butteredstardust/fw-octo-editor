@@ -26,6 +26,7 @@ const PAGE_LOADERS = new Map([
 
 const pageScrollMemory = new Map();
 let currentPageName = 'dashboard';
+let currentParam = null;
 
 export function closeMobileNav(returnFocus) {
   document.body.classList.remove('nav-open');
@@ -47,12 +48,25 @@ function knownPageNames() {
   return new Set([...document.querySelectorAll('.nav button[data-page]')].map(btn => btn.dataset.page));
 }
 
-function pageNameFromHash() {
-  const raw = decodeURIComponent((location.hash || '').replace(/^#/, ''));
-  return knownPageNames().has(raw) ? raw : null;
+// Parse the hash into { page, param }. `#character/:id` is the one
+// parameterised route; the id is only ever passed to the API client (which
+// encodes it), never interpolated into the DOM.
+function routeFromHash() {
+  let raw = '';
+  try { raw = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch { return null; }
+  const detail = /^character\/([^/]+)$/.exec(raw);
+  if (detail) return { page: 'character', param: detail[1] };
+  return knownPageNames().has(raw) ? { page: raw, param: null } : null;
 }
 
-export function showPage(pageName, { fromHistory = false } = {}) {
+function applyRoute(route) {
+  const next = route || { page: 'dashboard', param: null };
+  if (next.page === currentPageName && next.param === currentParam) return;
+  showPage(next.page, { fromHistory: true, param: next.param });
+  if (next.page === 'character' && next.param) FW.loadCharacterDetail?.(next.param);
+}
+
+export function showPage(pageName, { fromHistory = false, param = null } = {}) {
   const target = document.getElementById(`page-${pageName}`);
   if (!target) return;
   pageScrollMemory.set(currentPageName, window.scrollY);
@@ -67,6 +81,7 @@ export function showPage(pageName, { fromHistory = false } = {}) {
   if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
   document.getElementById('appAnnouncements').textContent = `${navButton ? navButton.textContent : pageName} page opened`;
   currentPageName = pageName;
+  currentParam = param;
   closeMobileNav(false);
   requestAnimationFrame(() => window.scrollTo({ top: pageScrollMemory.get(pageName) || 0, behavior: 'instant' }));
   PAGE_LOADERS.get(pageName)?.();
@@ -75,8 +90,9 @@ export function showPage(pageName, { fromHistory = false } = {}) {
   // already reflects pageName, so pushing another entry would double up
   // history and break Back. Only reflect in-app navigation (nav clicks,
   // "show-page" actions) into a new history entry/hash.
-  if (!fromHistory && knownPageNames().has(pageName)) {
-    const hash = `#${pageName}`;
+  const routable = knownPageNames().has(pageName) || (pageName === 'character' && param != null);
+  if (!fromHistory && routable) {
+    const hash = pageName === 'character' ? `#character/${encodeURIComponent(param)}` : `#${pageName}`;
     if (location.hash !== hash) history.pushState(null, '', hash);
   }
 }
@@ -89,19 +105,14 @@ document.querySelectorAll('.nav button').forEach(btn => {
 // default Overview (already the statically-rendered active page) for an
 // empty, unknown, or malformed hash rather than trying to guess.
 {
-  const initialPage = pageNameFromHash();
-  if (initialPage && initialPage !== currentPageName) showPage(initialPage, { fromHistory: true });
+  const initialRoute = routeFromHash();
+  const initialPage = initialRoute?.page;
+  if (initialPage && (initialPage !== currentPageName || initialRoute.param)) applyRoute(initialRoute);
   else if (location.hash && !initialPage) history.replaceState(null, '', location.pathname + location.search);
 }
 
-window.addEventListener('popstate', () => {
-  const name = pageNameFromHash() || 'dashboard';
-  if (name !== currentPageName) showPage(name, { fromHistory: true });
-});
-window.addEventListener('hashchange', () => {
-  const name = pageNameFromHash() || 'dashboard';
-  if (name !== currentPageName) showPage(name, { fromHistory: true });
-});
+window.addEventListener('popstate', () => applyRoute(routeFromHash()));
+window.addEventListener('hashchange', () => applyRoute(routeFromHash()));
 
 function openMobileNav() {
   const nav = document.getElementById('primaryNav');

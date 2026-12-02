@@ -245,3 +245,44 @@ test('skill tree stays contained and keyboard operable on a phone', async ({ pag
   await expect(btn(page, P + 'Fade', 'deactivate')).toBeFocused();
   await expect(btn(page, P + 'Fade', 'deactivate')).toHaveAttribute('aria-disabled', 'false');
 });
+
+test('B3: direct load of #character/5 opens the character detail and keeps the hash', async ({ page }) => {
+  await mockApi(page, girlTree(), girl);
+  await page.goto(`${baseURL}/#character/5`);
+  await expect(page.locator('#page-character')).toBeVisible();
+  await expect(page.locator('.sk-points-value')).toHaveText('43');
+  expect(new URL(page.url()).hash).toBe('#character/5');
+  // reload restores it; back goes to the previous route
+  await page.reload();
+  await expect(page.locator('.sk-points-value')).toHaveText('43');
+  await page.locator('[data-action="show-page"][data-page-target="characters"]').click();
+  await expect(page.locator('#page-characters')).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('#characters');
+  await page.goBack();
+  await expect(page.locator('#page-character')).toBeVisible();
+  await expect(page.locator('.sk-points-value')).toHaveText('43');
+});
+
+test('B3: opening a character from the list sets #character/<id>; #weapon-xp loads directly', async ({ page }) => {
+  await mockApi(page, girlTree(), [{ name: 'Pawn.Player.Girl', characterId: '5', level: 3, xp: 1 }]);
+  await page.goto(`${baseURL}/#characters`);
+  await page.locator('[data-action="show-character"]').click();
+  await expect(page.locator('.sk-points-value')).toHaveText('43');
+  expect(new URL(page.url()).hash).toBe('#character/5');
+  await page.goto(`${baseURL}/#weapon-xp`);
+  await page.reload();
+  await expect(page.locator('#page-weapon-xp')).toBeVisible();
+  await expect(page.locator('[data-page="weapon-xp"]')).toHaveAttribute('aria-current', 'page');
+});
+
+test('B4: Apply skill changes is visibly and semantically disabled when nothing is staged', async ({ page }) => {
+  await mockApi(page, girlTree(), girl);
+  await page.goto(`${baseURL}/#character/5`);
+  const apply = page.locator('[data-action="apply-skill-tree"]');
+  await expect(apply).toBeDisabled();
+  const bg = await apply.evaluate(n => getComputedStyle(n).backgroundColor);
+  const amber = await page.locator('[data-action="skill-stage"][data-op="buy"]:not([aria-disabled="true"])').first().evaluate(n => getComputedStyle(n).backgroundColor);
+  expect(bg).not.toBe(amber);
+  await btn(page, P + 'Fade', 'activate').click();
+  await expect(apply).toBeEnabled();
+});

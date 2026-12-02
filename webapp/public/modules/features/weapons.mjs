@@ -3,7 +3,7 @@ import { entityCard } from '../card-ui.mjs';
 import { levelForXp, weaponIdFromScope, MAX_WEAPON_LEVEL, MAX_WEAPON_LEVEL_XP } from '../weapon-levels.mjs';
 
 // validateInteger is used for the preset-supplied XP path (the per-weapon
-// "100k" / "Set level" buttons passes data-value); it was missing here, so that
+// "Max (Lvl 50)" / "Set level" buttons passes data-value); it was missing here, so that
 // button threw "validateInteger is not defined" instead of setting XP.
 const { api, esc, appIcon, actionIcon, technicalDetails, itemTypeIcon, readIntegerInput, validateInteger, setOperationFeedback, confirmAction, showLoading, setRenderedHtml, filterAndRank, filterSummaryHtml, showToast, userMessage, loadErrorHtml, noMatchesHtml, resetFilterControls } = FW;
 
@@ -370,7 +370,7 @@ function renderWeaponXp() {
   for (const cat of Object.keys(groups).sort()) {
     const list = groups[cat];
     const categoryDone = list.filter(atMax).length;
-    html += `<div class="weapon-cat"><h3>${esc(cat)}</h3><span>${categoryDone} of ${list.length} at Level ${MAX_WEAPON_LEVEL}</span></div>`;
+    html += `<section class="weapon-group" style="--group-span:${Math.min(list.length, 3)}"><div class="weapon-cat"><h3>${esc(cat)}</h3><span>${categoryDone} of ${list.length} at Level ${MAX_WEAPON_LEVEL}</span></div><div class="weapon-cards">`;
     for (const w of list) {
       const currentXp = Number(w.xp) || 0;
       const pct = rowProgress(w);
@@ -388,7 +388,7 @@ function renderWeaponXp() {
       const levelControl = _weaponLevels ? `<div class="weapon-level-set">
           <label class="sr-only" for="lvl-${encodeURIComponent(w.weapon)}">Level for ${esc(w.meta.name)}</label>
           <select id="lvl-${encodeURIComponent(w.weapon)}">${levelOptions.map(l => `<option value="${l.level}"${l.level === info.level ? ' selected' : ''}>Level ${l.level} (${l.cumulativeXp.toLocaleString()} XP)</option>`).join('')}</select>
-          <button type="button" class="mini" data-action="set-weapon-level" data-weapon="${encodeURIComponent(w.weapon)}" title="Set XP to the selected level's XP">${actionIcon('check')}Set level</button>
+          <button type="button" class="mini btn-primary" data-action="set-weapon-level" data-weapon="${encodeURIComponent(w.weapon)}" title="Set XP to the selected level's XP">${actionIcon('check')}Set level</button>
         </div>` : '';
       html += entityCard({
         cardClass: `weapon-card ${done ? 'done' : ''}`,
@@ -402,13 +402,14 @@ function renderWeaponXp() {
         bodyHtml: `<div class="weapon-xp-current"><span>Current XP</span><strong>${currentXp.toLocaleString()}</strong><small>of ${TARGET_XP.toLocaleString()} for Level ${MAX_WEAPON_LEVEL}</small></div>
         <div class="weapon-bar"><span style="width:${pct}%" class="${done ? 'full' : ''}"></span></div>
         ${nextLine}${handling}`,
-        footerHtml: `${levelControl}<div class="weapon-actions value-editor-pair">
-          <input type="number" class="value-editor" id="xp-${encodeURIComponent(w.weapon)}" value="${currentXp}" min="0" step="1" aria-label="XP for ${esc(w.meta.name)}">
-          <button type="button" class="set" data-value-submit data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" title="Set XP to the value above">${actionIcon('check')}Set</button>
-          <button type="button" class="ref mini" data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" data-value="${TARGET_XP}" title="Set XP to 100,000 (Level 50)">${actionIcon('refresh')}100k</button>
-        </div>`
+        footerHtml: `${levelControl}<div class="weapon-exact"><span class="weapon-exact-label" id="xp-label-${encodeURIComponent(w.weapon)}">Exact XP</span><div class="weapon-actions value-editor-pair">
+          <input type="number" class="value-editor" id="xp-${encodeURIComponent(w.weapon)}" value="${currentXp}" min="0" step="1" aria-label="XP for ${esc(w.meta.name)}" aria-describedby="xp-label-${encodeURIComponent(w.weapon)}">
+          <button type="button" class="mini" data-value-submit data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" title="Set XP to the value above">${actionIcon('check')}Set</button>
+          <button type="button" class="ref mini" data-action="set-weapon-xp" data-weapon="${encodeURIComponent(w.weapon)}" data-value="${TARGET_XP}" title="Set XP to 100,000 (Level 50, the maximum)">${actionIcon('refresh')}Max (Lvl ${MAX_WEAPON_LEVEL})</button>
+        </div></div>`
       });
     }
+    html += '</div></section>';
   }
   html += '</div>';
   setRenderedHtml(el, html);
