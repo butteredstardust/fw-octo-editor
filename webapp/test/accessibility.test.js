@@ -62,17 +62,24 @@ test('application dialogs replace blocking browser alert and confirm calls', () 
   assert.match(frontendCss, /\.dialog-actions \{ display:flex; flex-wrap:wrap/);
 });
 
-test('every feature page except Overview uses the shared visual header', () => {
+test('feature pages have a primary heading and use the shared header for section pages', () => {
   const pages = [...html.matchAll(/<div class="page(?: active)?" id="page-([^"]+)">([\s\S]*?)(?=<div class="page(?: active)?" id="page-|<\/main>)/g)];
   for (const [, id, body] of pages) {
     if (id === 'dashboard') {
       assert.doesNotMatch(body, /class="[^"]*feature-page-head/);
       continue;
     }
+    if (id === 'character') {
+      assert.match(body, /<h2 id="characterPageTitle">/);
+      assert.match(body, />Back to characters<\/button>/);
+      assert.equal([...body.matchAll(/<h2[ >]/g)].length, 1);
+      continue;
+    }
     assert.match(body, /class="[^"]*feature-page-head/, `page-${id} should use the shared feature header`);
     assert.match(body, /class="feature-page-icon"/, `page-${id} should have a header icon`);
     assert.match(body, /class="feature-page-copy"/, `page-${id} should have header copy`);
-    assert.match(body, /<span class="eyebrow">[^<]+<\/span><h2[ >]/, `page-${id} should have an eyebrow and h2`);
+    if (id === 'characters') assert.match(body, /<h2>Characters<\/h2>/);
+    else assert.match(body, /<span class="eyebrow">[^<]+<\/span><h2[ >]/, `page-${id} should have an eyebrow and h2`);
   }
 });
 

@@ -564,6 +564,7 @@ test('value editor pairs are named and contained on narrow screens', async ({ pa
   await page.goto(`${baseURL}/#characters`);
   await expect(page.locator('.char-control-group .value-editor')).toHaveCount(2);
   await page.locator('[data-action="show-character"]').click();
+  await page.locator('.char-profile-details > summary').click();
   await expect(page.locator('.char-detail-actions > .value-editor-pair')).toHaveCount(2);
   await expect(page.locator('.char-detail-actions .value-editor').first()).toHaveAttribute('aria-label', /for Gunhead/);
   const pairs = page.locator('#page-character .value-editor-pair');
@@ -815,6 +816,7 @@ test('destructive actions keep the danger tone that routine adds gave up', async
   const mutations = await mockApi(page, { characters: [{ characterId: 'fixture', name: 'Gunhead', level: 3, xp: 0 }] });
   await page.goto(baseURL);
   await page.locator('[data-page="characters"]').click();
+  await page.locator('.char-quick-edit > summary').first().click();
   await page.locator('[data-action="set-prestige"]').first().click();
   await expect(page.locator('#appDialog')).toBeVisible();
   await expect(page.locator('#appDialogTitle')).toHaveText('Set prestige?');

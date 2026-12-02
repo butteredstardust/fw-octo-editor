@@ -97,8 +97,8 @@ Frontend pages check `afterIntegrity.passed` before accepting a result.
 | Page | Route | Purpose |
 |---|---|---|
 | Overview | `#dashboard` | Resources, faction trust, active character/loadout, tracked quests, inventory summary |
-| Characters | `#characters` | Cards: prestige progress vs lifetime XP, skill points + "Skill available" badge, single Set prestige control |
-| Character | `#character/:id` | Details, XP, skills |
+| Characters | `#characters` | Roster with health, prestige progress, available points, and expandable prestige controls |
+| Character | `#character/:id` | Character stats and prestige editing, skill points, expandable active and passive skills |
 | Weapon Builds | `#weapon-builds` | BIS recommendations, add missing parts for owned weapons |
 | Presets | `#presets` | Saved weapon/rig configurations with EXR preview correlation |
 | Weapon XP | `#weapon-xp` | Per-weapon level (1-50), XP, handling multiplier, set XP / set level, batch raise to Level 50 |

@@ -30,7 +30,7 @@ export function prestigeBadgeHtml(level, prestigeXp) {
   return '';
 }
 
-export function xpReadoutHtml(c, level) {
+export function xpReadoutHtml(c, level, { showLifetime = true } = {}) {
   const { lifetimeXp, prestigeXp } = characterXp(c);
   const cap = prestigeXpCap(level);
   const shown = Math.min(prestigeXp, cap);
@@ -38,13 +38,13 @@ export function xpReadoutHtml(c, level) {
   return `<div class="xp-readout" style="grid-column: 1 / -1">
     <div class="xp-line"><span class="k">Prestige progress</span> <span class="v">${fmt(prestigeXp)} <small>/ ${fmt(cap)}</small></span> ${prestigeBadgeHtml(level, prestigeXp)}</div>
     <div class="char-xp-bar" role="progressbar" aria-label="Prestige progress" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${shown}"><span class="char-xp-fill" style="width:${pct}%"></span></div>
-    <div class="xp-line"><span class="k">Lifetime XP</span> <span class="v" title="Lifetime XP drives skill points; it is not capped by the prestige level">${fmt(lifetimeXp)}</span></div>
+    ${showLifetime ? `<div class="xp-line"><span class="k">Lifetime XP</span> <span class="v" title="Lifetime XP drives skill points; it is not capped by the prestige level">${fmt(lifetimeXp)}</span></div>` : ''}
   </div>`;
 }
 
-// "Skill points: N available · M earned" plus the in-game style badge.
+// Roster summary. Earned and spent are shown in the skill editor.
 export function pointsLineHtml(points) {
   if (!points) return '';
   const badge = points.skillAvailable ? ' <span class="xp-badge skill" title="You can afford at least one unlocked skill or passive">Skill available</span>' : '';
-  return `<div class="char-points-row" style="grid-column: 1 / -1"><span class="k">Skill points</span> <span class="v"><b>${esc(points.available)}</b> available &middot; ${esc(points.earned)} earned</span>${badge}</div>`;
+  return `<div class="char-points-row"><span class="k">Skill points</span> <span class="v"><b>${esc(points.available)}</b> available</span>${badge}</div>`;
 }

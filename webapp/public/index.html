@@ -107,7 +107,7 @@
 
     <div class="page" id="page-characters">
       <div class="card">
-        <div class="page-head feature-page-head feature-page-head--amber"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-1a3 3 0 1 0 0-6m-5 17H3v-3a5 5 0 0 1 10 0v3Zm4 0h6v-2.5a4.5 4.5 0 0 0-6.5-4"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Mercenary roster</span><h2>Characters</h2><p>Compare prestige, health, movement, experience, and skill-tree identities across every playable character.</p></div></div>
+        <div class="page-head feature-page-head feature-page-head--amber"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-1a3 3 0 1 0 0-6m-5 17H3v-3a5 5 0 0 1 10 0v3Zm4 0h6v-2.5a4.5 4.5 0 0 0-6.5-4"/></svg></span><div class="feature-page-copy"><h2>Characters</h2></div></div>
         <div id="charactersOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>
         <div id="charactersList">Loading…</div>
       </div>
@@ -115,7 +115,10 @@
 
     <div class="page" id="page-character">
       <div class="card">
-        <div class="page-head feature-page-head feature-page-head--amber"><span class="feature-page-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-7 18v-3a7 7 0 0 1 14 0v3M16 13l2 2 4-4"/></svg></span><div class="feature-page-copy"><span class="eyebrow">Skill editor</span><h2>Character details</h2><p>Review one character’s prestige, XP, bonuses, and the skill tree in detail.</p></div></div>
+        <header class="char-profile-header">
+          <div class="char-detail-head"><span class="char-icon" id="characterPageIcon" hidden></span><div><h2 id="characterPageTitle">Character details</h2><p class="char-role" id="characterPageRole"></p></div></div>
+          <button type="button" class="char-back btn-ghost" data-action="show-page" data-page-target="characters">Back to characters</button>
+        </header>
         <div id="characterOperationStatus" class="operation-banner" data-operation-status role="status" aria-live="polite"></div>
         <div id="characterDetail">Loading…</div>
       </div>
