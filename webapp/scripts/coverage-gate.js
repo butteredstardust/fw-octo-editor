@@ -18,7 +18,8 @@ const tmpCovDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fw-cov-'));
 
 const result = spawnSync(
   process.execPath,
-  ['--test', '--experimental-test-coverage', ...TEST_GLOBS],
+  // Node 22 prints TAP instead of spec when stdout is a pipe, and the table parser below expects spec.
+  ['--test', '--test-reporter=spec', '--experimental-test-coverage', ...TEST_GLOBS],
   {
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, NODE_V8_COVERAGE: tmpCovDir },
