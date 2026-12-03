@@ -123,7 +123,7 @@ jobs:
         working-directory: webapp
 
       - name: Release script tests
-        run: node --test scripts/
+        run: node --test "scripts/*.test.mjs"
 
       # Runs before the build so the installer is stamped with the version it
       # will actually be released under, rather than whatever webapp/package.json

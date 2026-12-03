@@ -50,7 +50,7 @@ jobs:
 
       - name: Release script tests
         working-directory: .
-        run: node --test scripts/
+        run: node --test "scripts/*.test.mjs"
 
   windows:
     runs-on: windows-latest
